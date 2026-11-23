@@ -1,41 +1,28 @@
-#ifndef NET_MINECRAFT_CLIENT_MODEL__GhastModel_H__
-#define NET_MINECRAFT_CLIENT_MODEL__GhastModel_H__
-
-//package net.minecraft.client.model;
-// Ghast: a single large cube. The 64x32 ghast texture is one big square
-// in the head region (0,0); the whole body maps to it.
-
+#ifndef TCPE_GHAST_MODEL_H
+#define TCPE_GHAST_MODEL_H
 #include "Model.h"
-#include "geom/ModelPart.h"
-#include "../../world/entity/Entity.h"
-
-class GhastModel: public Model
-{
-    typedef Model super;
+#include "../../util/Mth.h"
+#include "../../util/Random.h"
+class GhastModel: public Model {
 public:
-    ModelPart cube;
-
-    GhastModel(float g = 0)
-    :   cube(0, 0)
-    {
-        cube.setModel(this);
-        // Big cube centred on origin, textured from (0,0).
-        cube.addBox(-5, -10, -5, 10, 10, 10, g);
-        cube.setPos(0, 10, 0);
+    ModelPart body, tentacles[9];
+    GhastModel(): body(0,0) {
+        texHeight=64; body.setModel(this); body.addBox(-8,-8,-8,16,16,16); body.y=8;
+        Random random(1660);
+        for(int i=0;i<9;++i) {
+            tentacles[i].setModel(this); tentacles[i].texOffs(0,0);
+            tentacles[i].addBox(-1,0,-1,2,random.nextInt(7)+8,2);
+            tentacles[i].setPos(((i%3-(i/3%2)*.5f+.25f)-1)*5,15,((i/3)-1)*5.f);
+        }
     }
-
-    /*@Override*/
-    void render(Entity* entity, float time, float r, float bob, float yRot, float xRot, float scale) {
-        setupAnim(time, r, bob, yRot, xRot, scale);
-        cube.render(scale);
+    void setupAnim(float,float,float bob,float,float,float) override {
+        for(int i=0;i<9;++i)tentacles[i].xRot=.2f*Mth::sin(bob*.3f+i)+.4f;
     }
-
-    void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) {
-        cube.yRot = yRot / (float)(180 / Mth::PI);
-        cube.xRot = xRot / (float)(180 / Mth::PI);
-        // slow drifting bob (ghast floats)
-        cube.y = 10 + Mth::sin(time * 0.3f) * 1.0f;
+    void render(Entity*,float t,float r,float bob,float yaw,float pitch,float s) override {
+        setupAnim(t,r,bob,yaw,pitch,s);
+        glPushMatrix(); glTranslatef(0,.6f,0);
+        body.render(s); for(int i=0;i<9;++i)tentacles[i].render(s);
+        glPopMatrix();
     }
 };
-
-#endif /*NET_MINECRAFT_CLIENT_MODEL__GhastModel_H__*/
+#endif

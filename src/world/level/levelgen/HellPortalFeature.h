@@ -7,6 +7,9 @@
 class HellPortalFeature : public Feature {
 public:
 	virtual bool place(Level* level, Random* random, int x, int y, int z) {
+		return placeIn(level, random, x, y, z);
+	}
+	template<class World> bool placeIn(World* level, Random* random, int x, int y, int z) {
 		if (!level->isEmptyTile(x, y, z)) return false;
 		if (level->getTile(x, y + 1, z) != Tile::netherrack->id) return false;
 		level->setTile(x, y, z, Tile::lightGem->id);

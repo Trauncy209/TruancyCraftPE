@@ -36,6 +36,7 @@ public:
 	bool tesselateBedInWorld(Tile *tt, int x, int y, int z);
 	bool tesselateRowInWorld(Tile* tt, int x, int y, int z);
 	bool tesselateFireInWorld(Tile* tt, int x, int y, int z);
+	bool tesselatePortalInWorld(Tile* tt, int x, int y, int z);
 
 
     void tesselateTorch(Tile* tt, float x, float y, float z, float xxa, float zza);

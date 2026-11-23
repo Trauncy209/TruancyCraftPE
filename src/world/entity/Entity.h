@@ -88,6 +88,7 @@ public:
 
 	virtual bool isAlive();
 	virtual bool isOnFire();
+    bool isFireImmune() const { return fireImmune; }
 
 	virtual bool isPlayer();
 	virtual bool isCreativeModeAllowed();

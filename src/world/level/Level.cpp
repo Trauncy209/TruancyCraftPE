@@ -1111,6 +1111,7 @@ void Level::addParticle(ParticleType::Id id, float x, float y, float z, float xd
 }
 
 bool Level::addEntity(Entity* e) {
+	if (getEntity(e->entityId) == e) return true;
 	Entity* prev = getEntity(e->entityId);
 	if (prev)
 		removeEntity(prev);
@@ -1125,10 +1126,15 @@ bool Level::addEntity(Entity* e) {
 	bool forced = true;
 
 	if (forced/* || hasChunk(xc, zc)*/) {
+        // Loading a chunk reattaches players already registered with the level.
+        // Resolve it before publishing a new player, or load() and this path
+        // both insert that same player into the spatial list on save reopen.
+        LevelChunk* destinationChunk = getChunk(xc, zc);
+        if (!destinationChunk) return false;
 		if (e->isPlayer() && std::find(players.begin(), players.end(), e) == players.end()) {
 			players.push_back( (Player*) e );
 		}
-		getChunk(xc, zc)->addEntity(e);
+		destinationChunk->addEntity(e);
 		entities.push_back(e);
 		entityIdLookup[e->entityId] = e;
 		entityAdded(e);
@@ -1178,6 +1184,20 @@ void Level::removeEntity(Entity* e) {
 	if (e->isPlayer() && e->reallyRemoveIfPlayer) {
 		Util::remove(players, (Player*) e);
     }
+}
+
+void Level::detachEntityForTransfer(Entity* e) {
+    if (e->inChunk && hasChunk(e->xChunk, e->zChunk))
+        getChunk(e->xChunk, e->zChunk)->removeEntity(e);
+    e->inChunk = false;
+    entities.erase(std::remove(entities.begin(), entities.end(), e), entities.end());
+    if (e->isPlayer())
+        players.erase(std::remove(players.begin(), players.end(), static_cast<Player*>(e)), players.end());
+    entityIdLookup.erase(e->entityId);
+    for (PendingList::iterator it = _pendingPlayerRemovals.begin(); it != _pendingPlayerRemovals.end();) {
+        if (it->e == e) it = _pendingPlayerRemovals.erase(it); else ++it;
+    }
+    entityRemoved(e);
 }
 
 void Level::tileEntityChanged(int x, int y, int z, TileEntity* te) {
@@ -1858,8 +1878,12 @@ void Level::explode(Entity* source, float x, float y, float z, float r, bool fir
 		explosion.fire = fire;
 		explosion.explode();
 		explosion.finalizeExplosion();
-		ExplodePacket packet(x, y, z, r, explosion.toBlow);
-		raknetInstance->send(packet);
+        // Native single-player and memory-backed levels need no networking
+        // instance. The real blast above still damages entities and terrain.
+        if (raknetInstance) {
+            ExplodePacket packet(x, y, z, r, explosion.toBlow);
+            raknetInstance->send(packet);
+        }
 	}
 }
 

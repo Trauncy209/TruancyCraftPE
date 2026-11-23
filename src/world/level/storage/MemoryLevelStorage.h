@@ -14,6 +14,9 @@ class Dimension;
 class MemoryLevelStorage: public LevelStorage //public PlayerIO
 {
 public:
+    LevelStorage* createDimensionStorage(int dimension) {
+        return dimension == -1 ? new MemoryLevelStorage() : NULL;
+    }
     MemoryLevelStorage()
 	:	_storage(NULL)
 	{}

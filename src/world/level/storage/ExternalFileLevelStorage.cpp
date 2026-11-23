@@ -184,6 +184,11 @@ ExternalFileLevelStorage::~ExternalFileLevelStorage()
 
 // Username-only native sessions have no authenticated UUID. Use a case-insensitive,
 // hex-encoded name as the stable key; never use a connection GUID or raw path.
+LevelStorage* ExternalFileLevelStorage::createDimensionStorage(int dimension) {
+    if (dimension != -1) return NULL;
+    return new ExternalFileLevelStorage(levelId + "/DIM-1", levelPath + "/DIM-1");
+}
+
 static std::string nativePlayerKey(const std::string& name) {
     static const char hex[] = "0123456789abcdef";
     std::string key;

@@ -1,22 +1,26 @@
-# Experimental native Nether — development status
+# Native Nether candidate — implementation and verification
 
-Base: official GitHub release **v0.5.25.6**, commit `e206bd2b5d1b5167ffb8c5bc215f8040bcb1d6dc`.
-Branch: `nether/latest-v0.5.25.6`. This is NOT a published release or a playable-Nether certification.
+Base: official `v0.5.25.6`, `e206bd2b5d1b5167ffb8c5bc215f8040bcb1d6dc`.
+Branch: `nether/latest-v0.5.25.6`. Local development build; not a public release.
+The original edited tree and the initial stop-ship audit remain preserved separately.
 
-The original Nether changes were three-way applied to this release. Original development trees, source backup and Git bundle were retained. No gameplay repairs were bundled into the base update, so known failures remain reproducible.
+## Implemented and exercised
 
-Fresh Linux client and dedicated builds succeed. Linux client uses the SHA256-checked official v0.5.25.6 Linux release's Rust network shared library; this audit did not rebuild Rust or Android. All twelve newly imported C++ translation units are listed in Android.mk, but Android compilation/device gameplay remain unverified.
+- Real flint-and-steel ignition, both portal axes, non-solid portal collision, neighbor stability, portal particles and registered audio.
+- Queued survival transfer, safe destination/return portals and persisted portal links; exact player/entity/chunk membership and renderer/game-mode/particle rebinding.
+- Separate durable `DIM-1` storage, entity/tile-entity/player state, separate-process reopen, Nether death/Overworld respawn, repeated trips and two-save isolation.
+- Seeded terrain and fortress generation, clipped finite boundaries even for an infinite Overworld; subprocess seed/order/allocator matrix and independent fortress save/reload.
+- Native Blaze, Ghast, Magma Cube and Pig Zombie behavior, projectiles, drops, natural spawning, functional fortress spawners, damaged-health/size/projectile serialization.
+- Buckets, Nether water evaporation, quartz/wart/soul-sand resources, crafting, fuel/remainders, furnace state preservation, Nether bed explosions and ice behavior.
+- Native models, animation, portal geometry/texture animation, Nether fog/no sky, decoded owner-local sound assets. Production-linked GLES3 captures and active OpenAL voices are tested; this is not a human visual or listening certification.
+- Fresh Linux client/server builds and Android arm64-v8a, armeabi-v7a and x86_64 builds. APK dependency, exact payload, GLES3, signature and alignment checks pass. Android constructor/platform audio-registration crash was reproduced and fixed.
+- An isolated x86_64 Android emulator launched the actual APK, opened a disposable survival save, entered the Nether through portal contact, restarted/reopened in the Nether and returned through the portal. Pulled player NBT passes length/CRC checks and records Dimension 0 and the expected return position; the separate Nether region is saved. No personal device, saves or SDK configuration was changed.
 
-## Stop-ship failures
-- Ordinary ignition destroys the newly created portal; the Z orientation fails validation; portal collision is solid.
-- `changeDimension` leaves a real LocalPlayer removed and cross-registered; returning duplicates the Overworld entity entry.
-- Renderer/particles are not rebound by transfer; arrival/return portal search and safe spawning are missing.
-- Nether uses MemoryLevelStorage, with no complete two-world save/reopen/leave ownership.
-- Noise objects use Random before its construction; identical seeds differ with pre-construction memory.
-- Blaze/Ghast projectiles and faithful mob behavior/models/audio are incomplete.
-- New mobs lose damaged health through save/load; virtual wart harvesting drops block 115 rather than seeds 372; quartz drops ore rather than item.
-- Fortress spawner blocks have no working spawner tile entity. Native multiplayer dimension transfer is not implemented.
+## Deliberate limits — do not hide these
 
-Do not test this against valuable saves. Existing `verify_nether.sh` and old portal tests are historical and do not establish playability.
+- Native LAN/remote Nether transfer is NOT supported. The legacy native packet protocol has no dimension transfer contract. Transfers reject remote/client/Java-server authority and multi-player worlds rather than moving the host and corrupting the shared session. Existing native LAN and Java behavior remains separate; this candidate is not a multiplayer-Nether release.
+- ARM APKs are built and structurally verified, not physically played on ARM devices. APKs are development-signed; production update-signature continuity is not established.
+- The historical `native_player_inventory.cpp` Java UI regression still targets GLES1 and an obsolete bag-first layout. A GLES3 harness experiment reached a stale pixel assertion; the experiment was retained outside the source tree and the unrelated test was restored, not weakened. Native gameplay, mob combat and inventory transaction regressions pass.
+- Do not treat old `REPORT.md`/audit ZIP as current implementation evidence. Current evidence is in sibling `implementation-evidence/`, `native-lifecycle-results.json`, `generation-acceptance-final.log`, `gameplay-scene-acceptance.log`, `render-acceptance-final.log`, `audio-acceptance-final.log`, `android-payload-*.json` and Android device logs.
 
-Full fresh evidence and ordered acceptance gates: sibling audit directory `../REPORT.md`, `../probe-results.json`, `../client-probe-results.json`, and build/regression logs. Those files are local development evidence, not files published on GitHub.
+Use backed-up saves for development testing. No public GitHub release has been created.

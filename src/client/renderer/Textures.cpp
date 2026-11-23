@@ -2,6 +2,7 @@
 
 #include "TextureData.h"
 #include "ptexture/DynamicTexture.h"
+#include "ptexture/PortalTexture.h"
 #include "../Options.h"
 #include "../../platform/time.h"
 #include "../../AppPlatform.h"
@@ -17,6 +18,7 @@ Textures::Textures( Options* options_, AppPlatform* platform_ )
 	platform(platform_),
 	lastBoundTexture(Textures::InvalidId)
 {
+    addDynamicTexture(new PortalTexture());
 }
 
 Textures::~Textures()

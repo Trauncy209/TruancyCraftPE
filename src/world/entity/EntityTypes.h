@@ -30,6 +30,8 @@ public:
 	static const int IdSnowball	= 81;
 	static const int IdThrownEgg= 82;
 	static const int IdPainting = 83;
+    static const int IdFireball = 85;
+    static const int IdSmallFireball = 86;
 };
 
 // For now; mobs 0-63
@@ -54,6 +56,7 @@ public:
 	static const int Blaze		= 37;
 	static const int LavaSlime	= 38;
 	static const int Ghast		= 39;
+    static const int Slime = 55;
 };
 
 struct ParticleType {

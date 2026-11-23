@@ -1,51 +1,68 @@
 #include "Ghast.h"
+#include "../projectile/Fireball.h"
+#include "../player/Player.h"
 #include "../../level/Level.h"
-
-Ghast::Ghast(Level* level) : Monster(level) {
-	attackDamage = 4;
-	idleTime = 0;
-	attackDelay = 0;
-	yawTarget = 0;
-	pitchTarget = 0;
-	setSize(10.0f, 10.0f);
-	health = getMaxHealth();
-	textureName = "mob/ghast.png";
-	entityRendererId = ER_GHAST_RENDERER;
+#include "../../Difficulty.h"
+#include "../../../nbt/CompoundTag.h"
+#include "NetherTarget.h"
+#include <cmath>
+Ghast::Ghast(Level* l) : FlyingMob(l), floatDuration(0), targetId(0),retargetTime(0),charge(0),oldCharge(0),xTarget(0),yTarget(0),zTarget(0) {
+    setSize(4,4);health=getMaxHealth();fireImmune=true;
+    textureName="mob/ghast.png";entityRendererId=ER_GHAST_RENDERER;
 }
-
-void Ghast::aiStep() {
-	if (!level->isClientSide) {
-		idleTime++;
-		if (idleTime > 100) {
-			// Pick a new drift direction
-			idleTime = 0;
-			yawTarget = random.nextFloat() * 360.0f;
-			pitchTarget = (random.nextFloat() - 0.5f) * 30.0f;
-		}
-
-		Mob* target = getTarget();
-		if (target && attackDelay <= 0) {
-			// Home toward target
-			yawTarget = (float)(atan2(target->z - z, target->x - x) * 180.0 / 3.14159) - 90.0f;
-			pitchTarget = 0;
-			attackDelay = 20;
-		}
-		if (attackDelay > 0) attackDelay--;
-	}
-
-	// Drift
-	float speed = 0.02f;
-	yd = (yd + (pitchTarget * 0.01f - yd) * 0.1f);
-	yRot = yRot + (yawTarget - yRot) * 0.1f;
-	xd = (float)(sin(yRot * 0.017453292) * speed);
-	zd = (float)(-cos(yRot * 0.017453292) * speed);
-
-	Monster::aiStep();
+void Ghast::tick() {
+    oldCharge=charge;
+    FlyingMob::tick();
+    if(!level->isClientSide && level->difficulty==Difficulty::PEACEFUL) remove();
 }
-
-void Ghast::checkHurtTarget(Entity* target, float distance) {
-	if (attackTime <= 0 && distance < 12.0f) {
-		attackTime = 40;
-		doHurtTarget(target);
-	}
+bool Ghast::canReach(float tx,float ty,float tz,float distance) {
+    if(distance<0.001f) return true;
+    AABB box=bb;
+    for(int i=1;i<distance;++i) {
+        box.move((tx-x)/distance,(ty-y)/distance,(tz-z)/distance);
+        if(!level->getCubes(this,box).empty()) return false;
+    }
+    return true;
 }
+void Ghast::updateAi() {
+    if(level->isClientSide) return;
+    checkDespawn();
+    float dx=xTarget-x,dy=yTarget-y,dz=zTarget-z;
+    float d=std::sqrt(dx*dx+dy*dy+dz*dz);
+    if(d<1 || d>60) {
+        xTarget=x+(random.nextFloat()*2-1)*16;yTarget=y+(random.nextFloat()*2-1)*16;zTarget=z+(random.nextFloat()*2-1)*16;
+        dx=xTarget-x;dy=yTarget-y;dz=zTarget-z;d=std::sqrt(dx*dx+dy*dy+dz*dz);
+    }
+    if(floatDuration--<=0) {
+        floatDuration=random.nextInt(5)+2;
+        if(d>0.001f && canReach(xTarget,yTarget,zTarget,d)) {xd+=dx/d*0.1f;yd+=dy/d*0.1f;zd+=dz/d*0.1f;}
+        else {xTarget=x;yTarget=y;zTarget=z;}
+    }
+    Entity* target=level->getEntity(targetId);
+    if(!target || target->removed || !target->isAlive() || retargetTime--<=0) {
+        target=nearestNetherTarget(this,100);targetId=target?target->entityId:0;retargetTime=20;
+    }
+    if(target && target->distanceToSqr(this)<64*64 && canSee(target)) {
+        float dx=target->x-x,dy=(target->bb.y0+target->bb.y1)/2-(y+bbHeight/2),dz=target->z-z;
+        yRot=-std::atan2(dx,dz)*180/3.14159265f;
+        if(charge==10) level->playSound(this,"mob.ghast.charge",1,1);
+        if(++charge==20) {
+            level->playSound(this,"mob.ghast.fireball",1,1);
+            float horizontal=std::sqrt(dx*dx+dz*dz);
+            float muzzleX=x+(horizontal>0?dx/horizontal*4:0);
+            float muzzleY=y+bbHeight/2+0.5f;
+            float muzzleZ=z+(horizontal>0?dz/horizontal*4:0);
+            Fireball* ball=new Fireball(level,this,target->x-muzzleX,
+                (target->bb.y0+target->bb.y1)/2-muzzleY,target->z-muzzleZ);
+            ball->setPos(muzzleX,muzzleY,muzzleZ);
+            level->addEntity(ball);charge=-40;
+        }
+    } else if(charge>0) --charge;
+}
+bool Ghast::canSpawn() { return level->difficulty>Difficulty::PEACEFUL && random.nextInt(20)==0 && Mob::canSpawn(); }
+void Ghast::dropDeathLoot() {
+    for(int n=random.nextInt(2);n>0;--n) spawnAtLocation(370,1);
+    for(int n=random.nextInt(3);n>0;--n) spawnAtLocation(289,1);
+}
+void Ghast::addAdditonalSaveData(CompoundTag* t) { Mob::addAdditonalSaveData(t);t->putInt("Charge",charge); }
+void Ghast::readAdditionalSaveData(CompoundTag* t) { Mob::readAdditionalSaveData(t);charge=t->getInt("Charge");if(charge < -40 || charge>20) charge=0;oldCharge=charge; }

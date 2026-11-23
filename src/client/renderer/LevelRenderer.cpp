@@ -1291,7 +1291,7 @@ std::string LevelRenderer::gatherStats1() {
 //    IntBuffer resultBuffer = MemoryTracker.createIntBuffer(64);
 
 void LevelRenderer::renderSky(float alpha) {
-    if (mc->level->dimension->foggy) return;
+    if (mc->level->dimension->foggy || mc->level->dimension->hasCeiling) return;
 
     glDisable2(GL_TEXTURE_2D);
 	glDisable2(GL_FOG);
@@ -1356,7 +1356,7 @@ void LevelRenderer::renderSky(float alpha) {
 }
 
 void LevelRenderer::renderClouds( float alpha ) {
-	//if (!mc->level->dimension->isNaturalDimension()) return;
+	if (!mc->level->dimension->isNaturalDimension() || mc->level->dimension->hasCeiling) return;
 	glEnable2(GL_TEXTURE_2D);
 	glDisable(GL_CULL_FACE);
 	float yOffs = (float) (mc->player->yOld + (mc->player->y - mc->player->yOld) * alpha);
@@ -1421,6 +1421,8 @@ void LevelRenderer::playSound(const std::string& name, float x, float y, float z
     }
 }
 
+#include "../particle/PortalParticle.h"
+
 void LevelRenderer::addParticle(const std::string& name, float x, float y, float z, float xa, float ya, float za, int data) {
     if(!mc || !level || !mc->cameraTargetPlayer || !mc->particleEngine || mc->cameraTargetPlayer->level!=level)return;
     if(!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(z)||!std::isfinite(xa)||!std::isfinite(ya)||!std::isfinite(za))return;
@@ -1452,6 +1454,7 @@ void LevelRenderer::addParticle(const std::string& name, float x, float y, float
 	else if (name == "smoke") mc->particleEngine->add(new SmokeParticle(level, x, y, z, xa, ya, za));
     //else if (name == "note") mc->particleEngine->add(new NoteParticle(level, x, y, z, xa, ya, za));
     else if (name == "explode") mc->particleEngine->add(new ExplodeParticle(level, x, y, z, xa, ya, za));
+    else if (name == "portal") mc->particleEngine->add(new PortalParticle(level, x, y, z, xa, ya, za));
     else if (name == "flame") mc->particleEngine->add(new FlameParticle(level, x, y, z, xa, ya, za));
     else if (name == "lava") mc->particleEngine->add(new LavaParticle(level, x, y, z));
     //else if (name == "splash") mc->particleEngine->add(new SplashParticle(level, x, y, z, xa, ya, za));

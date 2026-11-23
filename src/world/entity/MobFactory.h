@@ -48,7 +48,10 @@ public:
 			case MobTypes::LavaSlime:
 				mob = new LavaSlime(level);
 				break;
-			case MobTypes::Ghast:
+			case 55:
+                mob = new Slime(level);
+                break;
+            case MobTypes::Ghast:
 				mob = new Ghast(level);
 				break;
 			default:

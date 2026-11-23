@@ -18,6 +18,8 @@
 class LevelData
 {
 public:
+    struct NativePortalLink { Vec3 overworld, nether; };
+    std::vector<NativePortalLink> nativePortalLinks;
     WeatherState weather;
 	LevelData();
     LevelData(const LevelSettings& settings, const std::string& levelName, int generatorVersion = -1);

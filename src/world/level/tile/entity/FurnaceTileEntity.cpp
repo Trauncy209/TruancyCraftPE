@@ -47,9 +47,14 @@ ItemInstance FurnaceTileEntity::removeItem(int slot, int count) {
 }
 
 void FurnaceTileEntity::setItem(int slot, ItemInstance* item) {
+    if (slot < 0 || slot >= NumItems) return;
+    if (!item || item->isNull()) {
+        items[slot].setNull();
+        return;
+    }
     items[slot] = *item;
-    if (item != NULL && item->count > getMaxStackSize())
-		items[slot].count = getMaxStackSize();
+    items[slot].count = std::min(items[slot].count,
+        std::min(getMaxStackSize(), items[slot].getMaxStackSize()));
 	//LOGI("Furnace: Setting slot %d : %s\n", slot, item->getDescriptionId().c_str());
 }
 
@@ -91,7 +96,9 @@ void FurnaceTileEntity::load(CompoundTag* base) {
 	litTime = std::max(0,int(base->getShort("BurnTime")));
 	tickCount = base->getShort("CookTime");
     if(tickCount<0 || tickCount>=200)tickCount=0;
-	litDuration = getBurnDuration(items[SLOT_FUEL]);
+	litDuration = base->contains("BurnDuration",Tag::TAG_Short) ?
+		std::max(litTime,int(base->getShort("BurnDuration"))) :
+		std::max(litTime,getBurnDuration(items[SLOT_FUEL]));
 }
 
 bool FurnaceTileEntity::save(CompoundTag* base) {
@@ -99,6 +106,7 @@ bool FurnaceTileEntity::save(CompoundTag* base) {
 		return false;
 
 	base->putShort("BurnTime", (short) (litTime));
+	base->putShort("BurnDuration", (short) (litDuration));
 	base->putShort("CookTime", (short) (tickCount));
 	ListTag* listTag = new ListTag();
 
@@ -153,7 +161,11 @@ void FurnaceTileEntity::tick()
 			if (litTime > 0) {
 				changed = true;
 				if (!items[SLOT_FUEL].isNull()) {
-					if (--items[SLOT_FUEL].count == 0) items[SLOT_FUEL].setNull();
+					Item* remainder = items[SLOT_FUEL].getItem()->getCraftingRemainingItem();
+					if (--items[SLOT_FUEL].count == 0) {
+						if (remainder) items[SLOT_FUEL] = ItemInstance(remainder);
+						else items[SLOT_FUEL].setNull();
+					}
 				}
 			}
 		}
@@ -236,9 +248,9 @@ int FurnaceTileEntity::getBurnDuration(const ItemInstance& itemInstance) {
 
 	if (id == Item::stick->id)  return BURN_INTERVAL / 2;
 	if (id == Item::coal->id)   return BURN_INTERVAL * 8;
-		//case Item::bucket_lava->id: return BURN_INTERVAL * 100;
-		//case Tile::sapling->id:     return BURN_INTERVAL / 2;
-		//case Item::blazeRod->id:    return BURN_INTERVAL * 12;
+	if (Item::bucket_lava && id == Item::bucket_lava->id) return BURN_INTERVAL * 100;
+	if (Item::blazeRod && id == Item::blazeRod->id) return BURN_INTERVAL * 12;
+	if (id == Tile::sapling->id) return BURN_INTERVAL / 2;
 
 	return 0;
 }

@@ -1,30 +1,32 @@
 #ifndef NET_MINECRAFT_WORLD_ENTITY_MONSTER__Blaze_H__
 #define NET_MINECRAFT_WORLD_ENTITY_MONSTER__Blaze_H__
-
 #include "Monster.h"
-
+#include "NetherTarget.h"
 class Blaze : public Monster {
 public:
-	Blaze(Level* level);
-	virtual int getMaxHealth() { return 20; }
-	virtual int getEntityTypeId() const { return 37; }
-	virtual void readAdditionalSaveData(CompoundTag* tag) {}
-	virtual void addAdditonalSaveData(CompoundTag* tag) {}
-	virtual void aiStep();
-	virtual bool isOnFire() { return isCharged(); }
-
-	bool isCharged();
-	void setCharged(bool value);
-
+    Blaze(Level* level);
+    int getMaxHealth() override { return 20; }
+    int getEntityTypeId() const override { return 37; }
+    void readAdditionalSaveData(CompoundTag*) override;
+    void addAdditonalSaveData(CompoundTag*) override;
+    void aiStep() override;
+    void die(Entity* source) override;
+    bool isOnFire() override { return isCharged(); }
+    bool canSpawn() override;
+    bool isCharged() { return charged; }
+    void setCharged(bool value) { charged=value; }
 protected:
-	virtual void checkHurtTarget(Entity* target, float distance);
-	virtual void causeFallDamage(float distance) {}
-	virtual bool isDarkEnoughToSpawn() { return true; }
-
-	float allowedHeightOffset;
-	int nextHeightOffsetChangeTick;
-	int attackCounter;
-	bool charged;
+    Entity* findAttackTarget() override { Player* p=nearestNetherTarget(this,30);return p && canSee(p)?p:nullptr; }
+    void checkHurtTarget(Entity*,float) override;
+    void causeFallDamage(float) override {}
+    bool isDarkEnoughToSpawn() override { return true; }
+    void dropDeathLoot() override;
+    const char* getAmbientSound() override { return "mob.blaze.breathe"; }
+    std::string getHurtSound() override { return "mob.blaze.hit"; }
+    std::string getDeathSound() override { return "mob.blaze.death"; }
+    float allowedHeightOffset;
+    int nextHeightOffsetChangeTick, attackCounter;
+    bool charged;
+    bool playerKill;
 };
-
 #endif

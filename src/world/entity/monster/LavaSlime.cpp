@@ -10,5 +10,8 @@ LavaSlime::LavaSlime(Level* level) : Slime(level) {
 }
 
 bool LavaSlime::canSpawn() {
-	return level->isUnobstructed(bb);
+	return level->difficulty>0 && Mob::canSpawn();
+}
+void LavaSlime::dropDeathLoot() {
+    if(slimeSize>1) for(int n=random.nextInt(4)-2;n>0;--n) spawnAtLocation(378,1);
 }

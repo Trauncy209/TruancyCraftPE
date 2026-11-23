@@ -31,11 +31,10 @@ public:
         int targetType = level->getTile(x, y, z);
         if (targetType == 0) {
             level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, "fire.ignite", 1.0f, random.nextFloat() * 0.4f + 0.8f);
-            level->setTile(x, y, z, Tile::fire->id);
-            if (Tile::fire) {
-                Tile::fire->onPlace(level, x, y, z);
-            }
-            instance->hurt(1);
+            // LevelChunk::setTile invokes onPlace; a second call would tick an
+            // already replaced fire cell after portal creation.
+            if (!level->setTile(x, y, z, Tile::fire->id)) return false;
+            if (!player->abilities.instabuild) instance->hurt(1);
             return true;
         }
 

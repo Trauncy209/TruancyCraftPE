@@ -23,6 +23,7 @@ public:
 	virtual ~NetherBridgeFeature();
 
 	void setLevel(Level *l) { level = l; }
+	void apply(ChunkSource*,Level*,int,int,unsigned char*,int);
 	const Biome::MobList& getBridgeEnemies() const { return bridgeEnemies; }
 
 protected:

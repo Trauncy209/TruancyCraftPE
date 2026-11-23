@@ -289,6 +289,9 @@ LOCAL_SRC_FILES += ../../../src/world/level/dimension/HellDimension.cpp \
                    ../../../src/world/level/levelgen/StructurePiece.cpp \
                    ../../../src/world/level/levelgen/StructureStart.cpp \
                    ../../../src/world/level/levelgen/BoundingBox.cpp
+# Native Nether gameplay sources must be built for every Android ABI too.
+LOCAL_SRC_FILES += ../../../src/world/item/BucketItem.cpp \
+                   ../../../src/world/entity/projectile/Fireball.cpp
 LOCAL_SHARED_LIBRARIES += tcpe_java_network
 LOCAL_C_INCLUDES += $(TCPE_PORT_ROOT)/include
 LOCAL_CPP_FEATURES := exceptions rtti

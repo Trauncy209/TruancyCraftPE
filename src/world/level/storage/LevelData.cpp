@@ -1,4 +1,6 @@
 #include "LevelData.h"
+#include "../../../nbt/ListTag.h"
+#include <cmath>
 
 LevelData::LevelData()
 :	xSpawn(128),
@@ -116,6 +118,7 @@ LevelData::LevelData( const LevelData& rhs )
 {
 	//LOGI("c-ctor: %p (%p)\n", this, &rhs);
 	weather = rhs.weather;
+    nativePortalLinks = rhs.nativePortalLinks;
 	setPlayerTag(rhs.loadedPlayerTag);
 	//PlayerData playerData;
 }
@@ -151,6 +154,7 @@ LevelData& LevelData::operator=( const LevelData& rhs )
 			experimentalGameplayFeatures = rhs.experimentalGameplayFeatures;
 			keepInventory = rhs.keepInventory;
 		weather = rhs.weather;
+        nativePortalLinks = rhs.nativePortalLinks;
 	setPlayerTag(rhs.loadedPlayerTag);
 	}
 
@@ -251,6 +255,14 @@ void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )
     tag->putByte("raining", weather.raining?1:0);
     tag->putByte("thundering", weather.thundering?1:0);
 	tag->putInt("Platform", 2);
+    ListTag* links = new ListTag();
+    for (const NativePortalLink& link : nativePortalLinks) {
+        CompoundTag* entry = new CompoundTag();
+        entry->putFloat("OX", link.overworld.x); entry->putFloat("OY", link.overworld.y); entry->putFloat("OZ", link.overworld.z);
+        entry->putFloat("NX", link.nether.x); entry->putFloat("NY", link.nether.y); entry->putFloat("NZ", link.nether.z);
+        links->add(entry);
+    }
+    tag->put("NativePortalLinks", links);
 
 	if (playerTag != NULL) {
 		tag->putCompound("Player", playerTag);
@@ -260,6 +272,23 @@ void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )
 void LevelData::getTagData( const CompoundTag* tag )
 {
 	if (!tag) return;
+    nativePortalLinks.clear();
+    if (tag->contains("NativePortalLinks", Tag::TAG_List)) {
+        ListTag* links = tag->getList("NativePortalLinks");
+        for (int i=0;i<links->size() && i<4096;++i) {
+            Tag* raw=links->get(i);
+            if (!raw || raw->getId()!=Tag::TAG_Compound) continue;
+            CompoundTag* e=static_cast<CompoundTag*>(raw);
+            NativePortalLink link;
+            link.overworld=Vec3(e->getFloat("OX"),e->getFloat("OY"),e->getFloat("OZ"));
+            link.nether=Vec3(e->getFloat("NX"),e->getFloat("NY"),e->getFloat("NZ"));
+            bool valid=true;
+            for (const Vec3& v : {link.overworld,link.nether})
+                valid=valid&&std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z)&&
+                    std::abs(v.x)<32000000.f&&std::abs(v.z)<32000000.f&&v.y>0&&v.y<128;
+            if (valid) nativePortalLinks.push_back(link);
+        }
+    }
     weather=WeatherState();
     if(tag->contains("rainTime",Tag::TAG_Int))weather.rainTicks=tag->getInt("rainTime");
     if(tag->contains("thunderTime",Tag::TAG_Int))weather.thunderTicks=tag->getInt("thunderTime");

@@ -70,6 +70,13 @@ public:
 
 	void toggleDimension();
 	void changeDimension(int targetDimension);
+    void requestDimension(Player* who, int targetDimension);
+    void processPendingDimension();
+    bool loadNativePlayer();
+    Level* getNativeDimension(int targetDimension);
+    void attachNativeDimension(Level* target, float x, float y, float z, bool notifyCallback = true);
+    void saveNativeWorlds();
+    void closeNativeWorlds();
 	static Minecraft* instance;
 	bool isCreativeMode();
 	void setIsCreativeMode(bool isCreative);
@@ -183,6 +190,7 @@ public:
 	Level* level;
 	Level* netherLevel;
 	Level* overworldLevel;
+    int pendingNativeDimension;
 
 	LocalPlayer*	player;
 	IInputHolder*	inputHolder;

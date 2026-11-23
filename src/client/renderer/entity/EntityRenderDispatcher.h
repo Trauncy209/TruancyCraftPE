@@ -71,6 +71,8 @@ private:
 	Font* _font;
 	// For onGraphicsReset etc
 	RendererMap _renderers;
+    // Native types with shared/legacy entityRendererId values need explicit presentation.
+    std::map<int, EntityRenderer*> _nativeTypeRenderers;
 };
 
 #endif /*NET_MINECRAFT_CLIENT_RENDERER_ENTITY__EntityRenderDispatcher_H__*/

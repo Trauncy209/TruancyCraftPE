@@ -655,7 +655,7 @@ void GameRenderer::setupFog(int i) {
             glFogf(GL_FOG_END, renderDistance * 1.0f);
         }
 
-        if (mc->level->dimension->foggy) {
+        if (mc->level->dimension->foggy || mc->level->dimension->hasCeiling) {
             glFogf(GL_FOG_START, 0);
         }
     }
@@ -906,6 +906,7 @@ void GameRenderer::setupClearColor(float a) {
 
     float whiteness = 1.0f / (4 - mc->options.viewDistance);
     whiteness = 1 - (float) pow(whiteness, 0.25f);
+    if (level->dimension->hasCeiling) whiteness = 0; // Hell fog is not Overworld sky
 
     Vec3 skyColor = level->getSkyColor(mc->cameraTargetPlayer, a);
     float sr = (float) skyColor.x;

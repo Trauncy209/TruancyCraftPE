@@ -50,6 +50,7 @@ public:
 	~SoundEngine();
 
     void init(Minecraft* mc, Options* options);
+    void initPlatformSounds();
 	void destroy();
 
 	void enable(bool status);

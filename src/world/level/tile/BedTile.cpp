@@ -42,20 +42,23 @@ bool BedTile::use(Level* level, int x, int y, int z, Player* player) {
 		data = level->getData(x, y, z);
 	}
 	if(!level->dimension->mayRespawn()) {
-		float xc = x + 0.5f;
-		float yc = y + 0.5f;
-		float zc = z + 0.5f;
-		level->setTile(x, y, z, 0);
-		int direction = DirectionalTile::getDirection(data);
-		x += HEAD_DIRECTION_OFFSETS[direction][0];
-		y += HEAD_DIRECTION_OFFSETS[direction][1];
-		if(level->getTile(x, y, z) == id) {
-			level->setTile(x, y, z, 0);
-			xc = (xc + x + 0.5f) / 2;
-			yc = (yc + y + 0.5f) / 2;
-			zc = (zc + z + 0.5f) / 2;
+		const int direction = DirectionalTile::getDirection(data);
+		const int footX = x - HEAD_DIRECTION_OFFSETS[direction][0];
+		const int footZ = z - HEAD_DIRECTION_OFFSETS[direction][1];
+		const bool hasFoot = level->getTile(footX,y,footZ) == id;
+		const float xc = x + .5f - (hasFoot ? HEAD_DIRECTION_OFFSETS[direction][0]*.5f : 0);
+		const float yc = y + .5f;
+		const float zc = z + .5f - (hasFoot ? HEAD_DIRECTION_OFFSETS[direction][1]*.5f : 0);
+		const bool previousUpdates = level->noNeighborUpdate;
+		level->noNeighborUpdate = true;
+		level->setTile(x,y,z,0);
+		if (hasFoot) level->setTile(footX,y,footZ,0);
+		level->noNeighborUpdate = previousUpdates;
+		if (!previousUpdates) {
+			level->updateNeighborsAt(x,y,z,0);
+			if (hasFoot) level->updateNeighborsAt(footX,y,footZ,0);
 		}
-		level->explode(NULL, x + 0.5f, y + 0.5f, z + 0.5f, 5, true);
+		level->explode(NULL,xc,yc,zc,5,true);
 		return true;
 	}
 	if(isOccupied(data)) {

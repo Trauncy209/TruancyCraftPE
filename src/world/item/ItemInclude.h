@@ -12,6 +12,7 @@
 #include "TilePlanterItem.h"
 
 #include "AuxDataTileItem.h"
+#include "BucketItem.h"
 #include "BowlFoodItem.h"
 #include "ClothTileItem.h"
 #include "DyePowderItem.h"
@@ -30,6 +31,7 @@
 #include "WeaponItem.h"
 
 #include "SeedItem.h"
+#include "NetherStalkSeedItem.h"
 #include "HangingEntityItem.h"
 #include "SignItem.h"
 

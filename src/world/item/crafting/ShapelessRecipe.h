@@ -38,23 +38,14 @@ public:
             for (int x = 0; x < 3; x++) {
                 ItemInstance* item = craftSlots->getItem(x, y);
 
-                if (item) {
-                    bool found = false;
-					for (unsigned int i = 0; i < ingredients.size(); ++i) {
-						const ItemInstance& ingredient = ingredients[i];
-                        if (item->id == ingredient.id && (ingredient.getAuxValue() == Recipe::ANY_AUX_VALUE || item->getAuxValue() == ingredient.getAuxValue())) {
-                            found = true;
-
-							Ingredients::iterator it = std::find(tempList.begin(), tempList.end(), ingredient);
-							if (it != tempList.end())
-								tempList.erase(it);
-
-                            break;
-                        }
+                if (item && !item->isNull()) {
+                    Ingredients::iterator match = tempList.end();
+                    for (Ingredients::iterator i=tempList.begin(); i!=tempList.end(); ++i) {
+                        if (item->id == i->id && (i->getAuxValue() == Recipe::ANY_AUX_VALUE ||
+                            item->getAuxValue() == i->getAuxValue())) { match=i; break; }
                     }
-                    if (!found) {
-                        return false;
-                    }
+                    if (match == tempList.end()) return false;
+                    tempList.erase(match);
                 }
             }
         }

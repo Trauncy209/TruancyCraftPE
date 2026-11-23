@@ -43,12 +43,19 @@ public:
 	Biome::MobList getMobsAt(const MobCategory& mobCategory, int x, int y, int z);
 
 private:
+	friend struct NativeNetherGenerationProbe;
 	void prepareHeights(int xOffs, int zOffs, unsigned char* blocks);
 	void buildSurfaces(int xOffs, int zOffs, unsigned char* blocks);
 	float* getHeights(float* buffer, int x, int y, int z, int xSize, int ySize, int zSize);
 
 	LargeHellCaveFeature caveFeature;
 	NetherBridgeFeature fortressFeature;
+
+	// C++ initializes members in declaration order. Noise consumes random in
+	// its constructor, so the seeded generator must exist first.
+	Level* level;
+	Random random;
+	Random pprandom;
 
 	PerlinNoise lperlinNoise1;
 	PerlinNoise lperlinNoise2;
@@ -58,11 +65,14 @@ private:
 	PerlinNoise scaleNoise;
 	PerlinNoise depthNoise;
 
-	Level* level;
-	Random random;
-	Random pprandom;
-
 	ChunkMap chunkMap;
+	// Immutable terrain and source-owned decoration deltas. No feature reads
+	// live chunks, so exploration order and saved player edits cannot seed terrain.
+	struct Decoration { int x, y, z, tile; };
+	std::map<int, std::vector<unsigned char> > baseTerrain;
+	std::map<int, std::vector<Decoration> > decorations;
+	const std::vector<unsigned char>& getBaseTerrain(int x, int z);
+	const std::vector<Decoration>& getDecorations(int x, int z);
 
 	float* buffer;
 	float* pnr;

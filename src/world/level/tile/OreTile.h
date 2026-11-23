@@ -21,6 +21,7 @@ public:
         if (id == Tile::coalOre->id) return Item::coal->id;
         if (id == Tile::emeraldOre->id) return Item::emerald->id;
         if (id == Tile::lapisOre->id) return Item::dye_powder->id;
+        if (Tile::netherQuartz && id == Tile::netherQuartz->id) return Item::netherQuartz->id;
         return id;
     }
 

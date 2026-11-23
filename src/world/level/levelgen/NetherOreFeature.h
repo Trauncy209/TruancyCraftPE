@@ -18,6 +18,9 @@ public:
 	}
 
 	bool place(Level* level, Random* random, int x, int y, int z) {
+		return placeIn(level, random, x, y, z);
+	}
+	template<class World> bool placeIn(World* level, Random* random, int x, int y, int z) {
 		float dir = random->nextFloat() * Mth::PI;
 		float x0 = x + 8 + Mth::sin(dir) * count / 8;
 		float x1 = x + 8 - Mth::sin(dir) * count / 8;

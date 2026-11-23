@@ -41,18 +41,15 @@ public:
 		level->setData(x, y, z, MAX_AGE);
 	}
 
-	// 4jcraft: spawnResources — drops netherStalkSeeds on break
-	virtual void spawnResources(Level* level, int x, int y, int z, int data, float odds, int playerBonus) {
+	int getResource(int, Random*) override { return Item::netherStalkSeeds->id; }
+	int getTexture(int, int age) override { return tex + (age >= MAX_AGE ? 2 : age > 0 ? 1 : 0); }
+
+	void spawnResources(Level* level, int x, int y, int z, int data, float odds) override {
 		if (level->isClientSide) return;
-		int count = 1;
-		if (data >= MAX_AGE) {
-			count = 2 + level->random.nextInt(3);
-			if (playerBonus > 0) {
-				count += level->random.nextInt(playerBonus + 1);
-			}
-		}
-		for (int i = 0; i < count; i++) {
-			popResource(level, x, y, z, ItemInstance(Item::netherStalkSeeds));
+		const int count = data >= MAX_AGE ? 2 + level->random.nextInt(3) : 1;
+		for (int i = 0; i < count; ++i) {
+			if (level->random.nextFloat() <= odds)
+				popResource(level, x, y, z, ItemInstance(Item::netherStalkSeeds));
 		}
 	}
 

@@ -20,6 +20,38 @@
 #include "../../../util/Mth.h"
 
 #include <string.h>
+#include <stdint.h>
+#include <algorithm>
+
+namespace {
+// Scratch terrain has an explicit finite domain; no Level cache access, wrapping,
+// callbacks, lighting or random state from an already explored chunk.
+struct NetherFeatureRegion {
+    int x0, z0;
+    std::vector<unsigned char> blocks;
+    NetherFeatureRegion(int x, int z) : x0(x), z0(z), blocks(48*48*Level::DEPTH, 7) {}
+    bool contains(int x, int y, int z) const {
+        return x >= 0 && z >= 0 && x < LEVEL_WIDTH && z < LEVEL_DEPTH &&
+            x >= x0 && x < x0+48 && z >= z0 && z < z0+48 && y > 0 && y < Level::DEPTH-1;
+    }
+    int index(int x,int y,int z) const { return ((x-x0)*48+(z-z0))*Level::DEPTH+y; }
+    int getTile(int x,int y,int z) const { return contains(x,y,z) ? blocks[index(x,y,z)] : 7; }
+    bool isEmptyTile(int x,int y,int z) const { return getTile(x,y,z)==0; }
+    bool setTile(int x,int y,int z,int tile) {
+        if (!contains(x,y,z)) return false;
+        blocks[index(x,y,z)]=(unsigned char)tile; return true;
+    }
+    bool setTileNoUpdate(int x,int y,int z,int tile) { return setTile(x,y,z,tile); }
+};
+// Unsigned arithmetic deliberately specifies modulo-2^64 seed mixing.
+long netherChunkSeed(long seed, int x, int z) {
+    return (long)(uint64_t(seed) ^ (uint64_t(int64_t(x))*UINT64_C(341873128712)) ^
+        (uint64_t(int64_t(z))*UINT64_C(132897987541)));
+}
+bool supportedNetherChunk(int x,int z) {
+    return x>=0 && z>=0 && x<CHUNK_CACHE_WIDTH && z<CHUNK_CACHE_WIDTH;
+}
+}
 
 HellRandomLevelSource::HellRandomLevelSource(Level* level, long seed)
 	: level(level),
@@ -129,9 +161,9 @@ void HellRandomLevelSource::buildSurfaces(int xOffs, int zOffs, unsigned char* b
 
 	for (int x = 0; x < 16; x++) {
 		for (int z = 0; z < 16; z++) {
-			bool sand = (sandBuffer[x + z * 16] + random.nextFloat() * 0.2f) > 0;
-			bool gravel = (gravelBuffer[x + z * 16] + random.nextFloat() * 0.2f) > 0;
-			int runDepth = (int) (depthBuffer[x + z * 16] / 3 + 3 + random.nextFloat() * 0.25f);
+			bool sand = (sandBuffer[x * 16 + z] + random.nextFloat() * 0.2f) > 0;
+			bool gravel = (gravelBuffer[x * 16 + z] + random.nextFloat() * 0.2f) > 0;
+			int runDepth = (int) (depthBuffer[x * 16 + z] / 3 + 3 + random.nextFloat() * 0.25f);
 
 			int run = -1;
 
@@ -139,7 +171,7 @@ void HellRandomLevelSource::buildSurfaces(int xOffs, int zOffs, unsigned char* b
 			char material = (char) Tile::netherrack->id;
 
 			for (int y = Level::DEPTH - 1; y >= 0; y--) {
-				int offs = (z * 16 + x) * Level::DEPTH + y;
+				int offs = (x * 16 + z) * Level::DEPTH + y;
 
 				if (y >= Level::DEPTH - 1 - random.nextInt(5) || y <= 0 + random.nextInt(5)) {
 					blocks[offs] = (unsigned char) Tile::unbreakable->id;
@@ -159,17 +191,10 @@ void HellRandomLevelSource::buildSurfaces(int xOffs, int zOffs, unsigned char* b
 								if (gravel) top = (char) Tile::gravel->id;
 								if (gravel) material = (char) Tile::netherrack->id;
 								if (sand) {
-									if (random.nextInt(16) == 0) {
-										// nether stalk on top of the sand
-										top = (char) Tile::netherStalk->id;
-										int ny = y + 1;
-										if (ny > Level::DEPTH - 1) ny = Level::DEPTH - 1;
-										runDepth += 1;
-										blocks[(z * 16 + x) * Level::DEPTH + ny] = (unsigned char) top;
-									} else {
-										top = (char) Tile::hellSand->id;
-									}
-									if (sand) material = (char) Tile::hellSand->id;
+									// Wart belongs to cultivated fortress beds, never replaces
+									// its own soul-sand support in natural terrain.
+									top = (char) Tile::hellSand->id;
+									material = (char) Tile::hellSand->id;
 								}
 							}
 
@@ -194,21 +219,25 @@ LevelChunk* HellRandomLevelSource::create(int x, int z) {
 }
 
 LevelChunk* HellRandomLevelSource::getChunk(int xOffs, int zOffs) {
+	if (!supportedNetherChunk(xOffs,zOffs)) return NULL;
 	int hashedPos = ChunkPos::hashCode(xOffs, zOffs);
 
 	ChunkMap::iterator it = chunkMap.find(hashedPos);
-	if (it != chunkMap.end())
-		return it->second;
-
-	random.setSeed((long)(xOffs * 341873128712L + zOffs * 132897987541L));
-
+	if (it != chunkMap.end()) return it->second;
+	const std::vector<unsigned char>& base = getBaseTerrain(xOffs,zOffs);
 	unsigned char* blocks = new unsigned char[LevelChunk::ChunkBlockCount];
-	memset(blocks, 0, LevelChunk::ChunkBlockCount);
-
-	prepareHeights(xOffs, zOffs, blocks);
-	buildSurfaces(xOffs, zOffs, blocks);
-
-	caveFeature.apply(this, level, xOffs, zOffs, blocks, LevelChunk::ChunkBlockCount);
+	memcpy(blocks, &base[0], LevelChunk::ChunkBlockCount);
+	// Each source feature is simulated once on immutable terrain. Merge its
+	// complete cross-boundary delta in canonical order, into this chunk only.
+	for (int sx=xOffs-1;sx<=xOffs+1;++sx) for(int sz=zOffs-1;sz<=zOffs+1;++sz) {
+		if (!supportedNetherChunk(sx,sz)) continue;
+		const std::vector<Decoration>& ds=getDecorations(sx,sz);
+		for(size_t i=0;i<ds.size();++i) {
+			const Decoration& d=ds[i];
+			if (d.x/16==xOffs && d.z/16==zOffs)
+				blocks[((d.x&15)*16+(d.z&15))*Level::DEPTH+d.y]=(unsigned char)d.tile;
+		}
+	}
 
 	LevelChunk* levelChunk = new LevelChunk(level, blocks, xOffs, zOffs);
 	chunkMap.insert(std::make_pair(hashedPos, levelChunk));
@@ -217,16 +246,35 @@ LevelChunk* HellRandomLevelSource::getChunk(int xOffs, int zOffs) {
 	return levelChunk;
 }
 
-void HellRandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
-	level->isGeneratingTerrain = true;
-	HeavyTile::instaFall = true;
+const std::vector<unsigned char>& HellRandomLevelSource::getBaseTerrain(int x,int z) {
+	int key=ChunkPos::hashCode(x,z);
+	std::map<int,std::vector<unsigned char> >::iterator it=baseTerrain.find(key);
+	if(it!=baseTerrain.end()) return it->second;
+	std::vector<unsigned char>& blocks=baseTerrain[key];
+	blocks.resize(LevelChunk::ChunkBlockCount,0);
+	random.setSeed(netherChunkSeed(level->getSeed(),x,z));
+	prepareHeights(x,z,&blocks[0]);
+	buildSurfaces(x,z,&blocks[0]);
+	caveFeature.apply(this,level,x,z,&blocks[0],blocks.size());
+	return blocks;
+}
+
+const std::vector<HellRandomLevelSource::Decoration>& HellRandomLevelSource::getDecorations(int xt,int zt) {
+	int key=ChunkPos::hashCode(xt,zt);
+	std::map<int,std::vector<Decoration> >::iterator found=decorations.find(key);
+	if(found!=decorations.end()) return found->second;
+	NetherFeatureRegion region((xt-1)*16,(zt-1)*16);
+	for(int cx=xt-1;cx<=xt+1;++cx) for(int cz=zt-1;cz<=zt+1;++cz) {
+		if(!supportedNetherChunk(cx,cz)) continue;
+		const std::vector<unsigned char>& base=getBaseTerrain(cx,cz);
+		for(int x=0;x<16;++x) for(int z=0;z<16;++z)
+			memcpy(&region.blocks[region.index(cx*16+x,0,cz*16+z)],
+				&base[(x*16+z)*Level::DEPTH],Level::DEPTH);
+	}
+	const std::vector<unsigned char> before=region.blocks;
 	int xo = xt * 16;
 	int zo = zt * 16;
-
-	pprandom.setSeed(level->getSeed());
-	long xScale = pprandom.nextLong() / 2 * 2 + 1;
-	long zScale = pprandom.nextLong() / 2 * 2 + 1;
-	pprandom.setSeed(((xt * xScale) + (zt * zScale)) ^ level->getSeed());
+	pprandom.setSeed(netherChunkSeed(level->getSeed(),xt,zt));
 
 	// Nether springs: lava (HellSpringFeature — requires netherrack above/below + 4 netherrack sides)
 	for (int i = 0; i < 8; i++) {
@@ -234,7 +282,7 @@ void HellRandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 		int y = pprandom.nextInt(Level::DEPTH - 8) + 4;
 		int z = zo + pprandom.nextInt(16) + 8;
 		HellSpringFeature feature(Tile::calmLava->id);
-		feature.place(level, &pprandom, x, y, z);
+		feature.placeIn(&region, &pprandom, x, y, z);
 	}
 
 	// Nether fire patches (HellFireFeature — 64 random fire blocks on netherrack surfaces)
@@ -244,7 +292,7 @@ void HellRandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 		int y = pprandom.nextInt(Level::DEPTH - 8) + 4;
 		int z = zo + pprandom.nextInt(16) + 8;
 		HellFireFeature feature;
-		feature.place(level, &pprandom, x, y, z);
+		feature.placeIn(&region, &pprandom, x, y, z);
 	}
 
 	// Glowstone veins in Nether (HellPortalFeature — downward-growing glowstone from ceiling)
@@ -254,23 +302,20 @@ void HellRandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 		int y = pprandom.nextInt(Level::DEPTH - 8) + 4;
 		int z = zo + pprandom.nextInt(16) + 8;
 		HellPortalFeature feature;
-		feature.place(level, &pprandom, x, y, z);
+		feature.placeIn(&region, &pprandom, x, y, z);
 	}
 
-	// Nether mushrooms (mushroom1 red, mushroom2 brown) — 50% chance each
-	if (pprandom.nextInt(1) == 0) {
-		int x = xo + pprandom.nextInt(16) + 8;
-		int y = pprandom.nextInt(Level::DEPTH);
-		int z = zo + pprandom.nextInt(16) + 8;
-		FlowerFeature feature(Tile::mushroom1->id);
-		feature.place(level, &pprandom, x, y, z);
-	}
-	if (pprandom.nextInt(1) == 0) {
-		int x = xo + pprandom.nextInt(16) + 8;
-		int y = pprandom.nextInt(Level::DEPTH);
-		int z = zo + pprandom.nextInt(16) + 8;
-		FlowerFeature feature(Tile::mushroom2->id);
-		feature.place(level, &pprandom, x, y, z);
+	// Mushroom scatter, using the same bounded scratch terrain as resources.
+	for(int kind=0;kind<2;++kind) if(pprandom.nextInt(2)==0) {
+		int x=xo+pprandom.nextInt(16)+8, y=pprandom.nextInt(Level::DEPTH), z=zo+pprandom.nextInt(16)+8;
+		for(int i=0;i<64;++i) {
+			int xx=x+pprandom.nextInt(8)-pprandom.nextInt(8);
+			int yy=y+pprandom.nextInt(4)-pprandom.nextInt(4);
+			int zz=z+pprandom.nextInt(8)-pprandom.nextInt(8);
+			int below=region.getTile(xx,yy-1,zz);
+			if(region.isEmptyTile(xx,yy,zz) && (below==Tile::netherrack->id || below==Tile::hellSand->id))
+				region.setTile(xx,yy,zz,kind?Tile::mushroom2->id:Tile::mushroom1->id);
+		}
 	}
 
 	// Nether quartz ore (16 veins of 13 per chunk, replacing netherrack)
@@ -279,26 +324,38 @@ void HellRandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
 		int x = xo + pprandom.nextInt(16);
 		int y = pprandom.nextInt(Level::DEPTH - 20) + 10;
 		int z = zo + pprandom.nextInt(16);
-		quartzFeature.place(level, &pprandom, x, y, z);
+		quartzFeature.placeIn(&region, &pprandom, x, y, z);
 	}
 
-	// Nether fortress (NetherBridgeFeature) — the signature Nether structure
-	// apply() populates cachedStructures by scanning the 8-chunk radius;
-	// postProcess() then stamps blocks for any structure intersecting this chunk.
+	std::vector<Decoration>& result=decorations[key];
+	for(int x=region.x0;x<region.x0+48;++x) for(int z=region.z0;z<region.z0+48;++z)
+		for(int y=1;y<Level::DEPTH-1;++y) if(region.contains(x,y,z)) {
+			int i=region.index(x,y,z);
+			if(region.blocks[i]!=before[i]) result.push_back(Decoration{x,y,z,region.blocks[i]});
+		}
+	return result;
+}
+
+void HellRandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
+	if(!supportedNetherChunk(xt,zt)) return;
+	const bool generating=level->isGeneratingTerrain;
+	const bool instaFall=HeavyTile::instaFall;
+	level->isGeneratingTerrain=true;
+	HeavyTile::instaFall=true;
+	pprandom.setSeed(netherChunkSeed(level->getSeed(),xt,zt));
 	fortressFeature.setLevel(level);
 	fortressFeature.apply(this, level, xt, zt, NULL, 0);
 	fortressFeature.postProcess(level, &pprandom, xt, zt);
-
-	HeavyTile::instaFall = false;
-	level->isGeneratingTerrain = false;
+	HeavyTile::instaFall=instaFall;
+	level->isGeneratingTerrain=generating;
 }
 
-bool HellRandomLevelSource::hasChunk(int x, int y) {
-	return true;
+bool HellRandomLevelSource::hasChunk(int x, int z) {
+	return supportedNetherChunk(x,z);
 }
 
 bool HellRandomLevelSource::hasChunkNow(int x, int z) {
-	return chunkMap.find(ChunkPos::hashCode(x, z)) != chunkMap.end();
+	return supportedNetherChunk(x,z) && chunkMap.find(ChunkPos::hashCode(x, z)) != chunkMap.end();
 }
 
 bool HellRandomLevelSource::tick() {
@@ -314,6 +371,9 @@ std::string HellRandomLevelSource::gatherStats() {
 }
 
 Biome::MobList HellRandomLevelSource::getMobsAt(const MobCategory& mobCategory, int x, int y, int z) {
+	if(x<0 || z<0 || x>=LEVEL_WIDTH || z>=LEVEL_DEPTH || y<=0 || y>=Level::DEPTH-1) return Biome::MobList();
+	fortressFeature.setLevel(level);
+	fortressFeature.apply(this,level,x/16,z/16,NULL,0);
 	// 4jcraft: if inside the Nether fortress, return fortress-specific enemies (Blaze/PigZombie/LavaSlime)
 	if (mobCategory.getBaseClassId() == MobCategory::monster.getBaseClassId() && fortressFeature.isInsideFeature(x, y, z)) {
 		return fortressFeature.getBridgeEnemies();

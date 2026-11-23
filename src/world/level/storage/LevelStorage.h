@@ -17,6 +17,8 @@ class LevelStorage
 {
 public:
 	virtual ~LevelStorage() {}
+	// Caller owns independent storage; unsupported backends reject transfer.
+	virtual LevelStorage* createDimensionStorage(int dimension) { return NULL; }
 	
     virtual LevelData* prepareLevel(Level* level) = 0;
 

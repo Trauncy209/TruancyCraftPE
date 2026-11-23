@@ -1,0 +1,128 @@
+[
+  {
+    "event": "mob.blaze.breathe",
+    "source": "mob/blaze/breathe1.ogg",
+    "frames": 55125,
+    "rate": 22050,
+    "bytes": 110266
+  },
+  {
+    "event": "mob.blaze.hit",
+    "source": "mob/blaze/hit1.ogg",
+    "frames": 10897,
+    "rate": 22050,
+    "bytes": 21810
+  },
+  {
+    "event": "mob.blaze.death",
+    "source": "mob/blaze/death.ogg",
+    "frames": 77175,
+    "rate": 22050,
+    "bytes": 154366
+  },
+  {
+    "event": "mob.ghast.moan",
+    "source": "mob/ghast/moan1.ogg",
+    "frames": 15648,
+    "rate": 22050,
+    "bytes": 31312
+  },
+  {
+    "event": "mob.ghast.scream",
+    "source": "mob/ghast/scream1.ogg",
+    "frames": 21986,
+    "rate": 22050,
+    "bytes": 43988
+  },
+  {
+    "event": "mob.ghast.death",
+    "source": "mob/ghast/death.ogg",
+    "frames": 67529,
+    "rate": 22050,
+    "bytes": 135074
+  },
+  {
+    "event": "mob.ghast.fireball",
+    "source": "mob/ghast/fireball4.ogg",
+    "frames": 15785,
+    "rate": 22050,
+    "bytes": 31586
+  },
+  {
+    "event": "mob.ghast.charge",
+    "source": "mob/ghast/charge.ogg",
+    "frames": 23429,
+    "rate": 22050,
+    "bytes": 46874
+  },
+  {
+    "event": "mob.slime.small",
+    "source": "mob/slime/small1.ogg",
+    "frames": 8141,
+    "rate": 22050,
+    "bytes": 16298
+  },
+  {
+    "event": "mob.slime.big",
+    "source": "mob/slime/big1.ogg",
+    "frames": 16604,
+    "rate": 22050,
+    "bytes": 33224
+  },
+  {
+    "event": "mob.slime.attack",
+    "source": "mob/slime/attack1.ogg",
+    "frames": 9583,
+    "rate": 22050,
+    "bytes": 19182
+  },
+  {
+    "event": "mob.magmacube.small",
+    "source": "mob/magmacube/small1.ogg",
+    "frames": 8141,
+    "rate": 22050,
+    "bytes": 16298
+  },
+  {
+    "event": "mob.magmacube.big",
+    "source": "mob/magmacube/big1.ogg",
+    "frames": 16604,
+    "rate": 22050,
+    "bytes": 33224
+  },
+  {
+    "event": "mob.magmacube.jump",
+    "source": "mob/magmacube/jump1.ogg",
+    "frames": 20125,
+    "rate": 22050,
+    "bytes": 40266
+  },
+  {
+    "event": "portal.portal",
+    "source": "portal/portal.ogg",
+    "frames": 109610,
+    "rate": 22050,
+    "bytes": 219236
+  },
+  {
+    "event": "portal.travel",
+    "source": "portal/travel.ogg",
+    "frames": 209475,
+    "rate": 22050,
+    "bytes": 418966
+  },
+  {
+    "event": "portal.trigger",
+    "source": "portal/trigger.ogg",
+    "frames": 88200,
+    "rate": 22050,
+    "bytes": 176416
+  },
+  {
+    "event": "fire.ignite",
+    "source": "fire/ignite.ogg",
+    "frames": 9824,
+    "rate": 22050,
+    "bytes": 19664
+  }
+]

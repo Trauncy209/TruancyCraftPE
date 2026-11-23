@@ -20,16 +20,18 @@ class LargeHellCaveFeature: public LargeFeature
 {
 protected:
 	void addRoom(int xOffs, int zOffs, unsigned char* blocks, float xRoom, float yRoom, float zRoom) {
-		addTunnel(xOffs, zOffs, blocks, xRoom, yRoom, zRoom, 1 + random.nextFloat() * 6, 0, 0, -1, -1, 0.5);
+		float thickness=1+random.nextFloat()*6;
+		long seed=random.nextLong();
+		addTunnel(xOffs, zOffs, blocks, xRoom, yRoom, zRoom, thickness, 0, 0, -1, -1, 0.5, seed);
 	}
 
-	void addTunnel(int xOffs, int zOffs, unsigned char* blocks, float xCave, float yCave, float zCave, float thickness, float yRot, float xRot, int step, int dist, float yScale) {
+	void addTunnel(int xOffs, int zOffs, unsigned char* blocks, float xCave, float yCave, float zCave, float thickness, float yRot, float xRot, int step, int dist, float yScale, long seed) {
 		float xMid = (float)(xOffs * 16 + 8);
 		float zMid = (float)(zOffs * 16 + 8);
 
 		float yRota = 0;
 		float xRota = 0;
-		Random rnd(this->random.nextLong());
+		Random rnd(seed);
 
 		if (dist <= 0) {
 			int max = radius * 16 - 16;
@@ -65,8 +67,12 @@ protected:
 			yRota += (rnd.nextFloat() - rnd.nextFloat()) * rnd.nextFloat() * 4;
 
 			if (!singleStep && step == splitPoint && thickness > 1) {
-				addTunnel(xOffs, zOffs, blocks, xCave, yCave, zCave, rnd.nextFloat() * 0.5f + 0.5f, yRot - Mth::PI / 2, xRot / 3, step, dist, 1.0);
-				addTunnel(xOffs, zOffs, blocks, xCave, yCave, zCave, rnd.nextFloat() * 0.5f + 0.5f, yRot + Mth::PI / 2, xRot / 3, step, dist, 1.0);
+				float left=rnd.nextFloat()*0.5f+0.5f;
+				long leftSeed=rnd.nextLong();
+				float right=rnd.nextFloat()*0.5f+0.5f;
+				long rightSeed=rnd.nextLong();
+				addTunnel(xOffs, zOffs, blocks, xCave, yCave, zCave, left, yRot-Mth::PI/2, xRot/3, step, dist, 1.0, leftSeed);
+				addTunnel(xOffs, zOffs, blocks, xCave, yCave, zCave, right, yRot+Mth::PI/2, xRot/3, step, dist, 1.0, rightSeed);
 				return;
 			}
 			if (!singleStep && rnd.nextInt(4) == 0) continue;
@@ -113,7 +119,7 @@ protected:
 				float xd = ((xx + xOffs * 16 + 0.5f) - xCave) / rad;
 				for (int zz = z0; zz < z1; zz++) {
 					float zd = ((zz + zOffs * 16 + 0.5f) - zCave) / rad;
-					int p = (xx * 16 + zz) * Level::DEPTH + y1;
+					int p = (xx * 16 + zz) * Level::DEPTH + y1 - 1;
 					for (int yy = y1 - 1; yy >= y0; yy--) {
 						float yd = (yy + 0.5f - yCave) / yRad;
 						if (yd > -0.7 && xd * xd + yd * yd + zd * zd < 1) {
@@ -149,7 +155,8 @@ protected:
 				float yRot = random.nextFloat() * Mth::PI * 2;
 				float xRot = ((random.nextFloat() - 0.5f) * 2) / 8;
 				float thickness = random.nextFloat() * 2 + random.nextFloat();
-				addTunnel(xOffs, zOffs, blocks, xCave, yCave, zCave, thickness * 2, yRot, xRot, 0, 0, 0.5);
+				long seed=random.nextLong();
+				addTunnel(xOffs, zOffs, blocks, xCave, yCave, zCave, thickness * 2, yRot, xRot, 0, 0, 0.5, seed);
 			}
 		}
 	}

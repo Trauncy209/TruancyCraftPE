@@ -101,9 +101,9 @@ Item* Item::painting = NULL;
 Item* Item::sign = NULL;
 Item* Item::door_wood = NULL;
 
-//Item* Item::bucket_empty = NULL;
-//Item* Item::bucket_water = NULL;
-//Item* Item::bucket_lava = NULL;
+Item* Item::bucket_empty = NULL;
+Item* Item::bucket_water = NULL;
+Item* Item::bucket_lava = NULL;
 
 //Item* Item::minecart = NULL;
 //Item* Item::saddle = NULL;
@@ -151,6 +151,12 @@ Item* Item::chicken_cooked = NULL;
 Item* Item::netherbrick = NULL;
 Item* Item::netherQuartz = NULL;
 Item* Item::netherStalkSeeds = NULL;
+Item* Item::rottenFlesh = NULL;
+Item* Item::blazeRod = NULL;
+Item* Item::ghastTear = NULL;
+Item* Item::goldNugget = NULL;
+Item* Item::blazePowder = NULL;
+Item* Item::magmaCream = NULL;
 
 //Item* Item::record_01 = NULL;
 //Item* Item::record_02 = NULL;
@@ -241,9 +247,9 @@ void Item::initItems() {
 	//Item::apple_gold = (new FoodItem(66, 42, false))->setIcon(11, 0)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("appleGold");
 	Item::sign = (new SignItem(67))->setIcon(10, 2)->setCategory(ItemCategory::Decorations)->setDescriptionId("sign");
 	Item::door_wood = (new DoorItem(68, Material::wood))->setIcon(11, 2)->setCategory(ItemCategory::Structures)->setDescriptionId("doorWood");
-	//Item::bucket_empty = (new BucketItem(69, 0))->setIcon(10, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("bucket");
-	//Item::bucket_water = (new BucketItem(70, Tile::water.id))->setIcon(11, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("bucketWater")->setCraftingRemainingItem(Item.bucket_empty);
-	//Item::bucket_lava = (new BucketItem(71, Tile::lava.id))->setIcon(12, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("bucketLava")->setCraftingRemainingItem(Item.bucket_empty);
+	Item::bucket_empty = (new BucketItem(69, 0))->setIcon(10, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("bucket");
+	Item::bucket_water = (new BucketItem(70, Tile::water->id))->setIcon(11, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("bucketWater")->setCraftingRemainingItem(Item::bucket_empty);
+	Item::bucket_lava = (new BucketItem(71, Tile::lava->id))->setIcon(12, 4)->setCategory(ItemCategory::Tools)->setDescriptionId("bucketLava")->setCraftingRemainingItem(Item::bucket_empty);
 	//Item::minecart = (new MinecartItem(72, Minecart.RIDEABLE))->setIcon(7, 8)->setCategory(ItemCategory::Mechanisms)->setDescriptionId("minecart");
 	//Item::saddle = (new SaddleItem(73))->setIcon(8, 6)->setCategory(ItemCategory::Mechanisms)->setDescriptionId("saddle");
 	Item::door_iron = (new DoorItem(74, Material::metal))->setIcon(12, 2)->setCategory(ItemCategory::Structures)->setDescriptionId("doorIron");
@@ -283,7 +289,18 @@ void Item::initItems() {
 
 	Item::netherbrick = (new Item(149))->setIcon(5, 9)->setDescriptionId("netherbrickItem")->setCategory(ItemCategory::Structures);
 	Item::netherQuartz = (new Item(150))->setIcon(5, 10)->setDescriptionId("netherquartz")->setCategory(ItemCategory::Mechanisms);
-	Item::netherStalkSeeds = (new SeedItem(116, Tile::netherStalk->id, Tile::hellSand->id))->setIcon(6, 7)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("netherStalkSeeds");
+	Item::netherStalkSeeds = (new NetherStalkSeedItem(116))->setIcon(6, 7)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("netherStalkSeeds");
+	Item::blazeRod = (new Item(113))->setIcon(12, 6)->setCategory(ItemCategory::Tools)->setDescriptionId("blazeRod")->handEquipped();
+	Item::rottenFlesh = (new FoodItem(111,4,true))->setIcon(11,6)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("rottenFlesh");
+	Item::ghastTear = (new Item(114))->setIcon(11, 7)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("ghastTear");
+	Item::goldNugget = (new Item(115))->setIcon(12, 7)->setCategory(ItemCategory::Decorations)->setDescriptionId("goldNugget");
+	Item::blazePowder = (new Item(121))->setIcon(13, 7)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("blazePowder");
+	Item::magmaCream = (new Item(122))->setIcon(14, 7)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("magmaCream");
+	// Raw materials are stackable ingredients, never repairable equipment.
+	Item* netherIngredients[] = { netherbrick, netherQuartz, netherStalkSeeds,
+		blazeRod, ghastTear, goldNugget, blazePowder, magmaCream };
+	for (unsigned i = 0; i < sizeof(netherIngredients) / sizeof(netherIngredients[0]); ++i)
+		netherIngredients[i]->maxDamage = 0;
 
 	//Item::record_01 = (new RecordingItem(2000, "13"))->setIcon(0, 15)->setCategory(ItemCategory::Decorations)->setDescriptionId("record");
 	//Item::record_02 = (new RecordingItem(2001, "cat"))->setIcon(1, 15)->setCategory(ItemCategory::Decorations)->setDescriptionId("record");

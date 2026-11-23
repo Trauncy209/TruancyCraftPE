@@ -5,6 +5,10 @@
 #include "../../Direction.h"
 #include <cstddef>
 #include <cstdlib>
+#include "../tile/entity/MobSpawnerTileEntity.h"
+#include "../tile/entity/ChestTileEntity.h"
+#include "../../item/Item.h"
+#include <stdint.h>
 
 // ---- PieceWeight statics ----
 NetherBridgePieces::PieceWeight *NetherBridgePieces::bridgePieceWeights[NetherBridgePieces::BRIDGE_PIECEWEIGHTS_COUNT] =
@@ -50,6 +54,22 @@ NetherBridgePieces::NetherBridgePiece *NetherBridgePieces::findAndCreateBridgePi
 }
 
 NetherBridgePieces::NetherBridgePiece::NetherBridgePiece(int genDepth) : StructurePiece(genDepth) {}
+
+void NetherBridgePieces::NetherBridgePiece::placeBlock(Level* level,int block,int data,int x,int y,int z,BoundingBox* chunkBB) {
+    int wx=getWorldX(x,z),wy=getWorldY(y),wz=getWorldZ(x,z);
+    if(!chunkBB->isInside(wx,wy,wz) || wy<=0 || wy>=Level::DEPTH-1 || wx<0 || wz<0 || wx>=LEVEL_WIDTH || wz>=LEVEL_DEPTH) return;
+    int old=level->getTile(wx,wy,wz);
+    if((old==Tile::chest->id || old==Tile::mobSpawner->id) && level->getTileEntity(wx,wy,wz)) return;
+    level->setTileAndDataNoUpdate(wx,wy,wz,block,data);
+}
+
+void NetherBridgePieces::NetherBridgePiece::generateBox(Level* level,BoundingBox* clip,int x0,int y0,int z0,int x1,int y1,int z1,int edge,int fill,bool skipAir) {
+    for(int y=y0;y<=y1;++y) for(int x=x0;x<=x1;++x) for(int z=z0;z<=z1;++z) {
+        if(skipAir && getBlock(level,x,y,z,clip)==0) continue;
+        bool boundary=y==y0 || y==y1 || x==x0 || x==x1 || z==z0 || z==z1;
+        placeBlock(level,boundary?edge:fill,0,x,y,z,clip);
+    }
+}
 
 int NetherBridgePieces::NetherBridgePiece::updatePieceWeight(std::list<PieceWeight *> *currentPieces)
 {
@@ -155,7 +175,8 @@ StructurePiece *NetherBridgePieces::NetherBridgePiece::generateChildRight(StartP
 bool NetherBridgePieces::NetherBridgePiece::isOkBox(BoundingBox *box, StartPiece *startPiece)
 {
 	if (box == NULL) return false;
-	return box->y0 > LOWEST_Y_POSITION;
+	return box->y0 > LOWEST_Y_POSITION && box->y1 < Level::DEPTH-5 &&
+		box->x0 >= 1 && box->z0 >= 1 && box->x1 < LEVEL_WIDTH-1 && box->z1 < LEVEL_DEPTH-1;
 }
 
 void NetherBridgePieces::NetherBridgePiece::generateLightPost(Level *level, Random *random, BoundingBox *chunkBB, int x, int y, int z, int xOff, int zOff)
@@ -347,18 +368,62 @@ NetherBridgePieces::StartPiece::StartPiece(Random *random, int west, int north, 
 	isLibraryAdded = false;
 	previousPiece = NULL;
 	m_level = level;
+	ownedBridgeWeights.reserve(BRIDGE_PIECEWEIGHTS_COUNT);
+	ownedCastleWeights.reserve(CASTLE_PIECEWEIGHTS_COUNT);
 	for (int i = 0; i < BRIDGE_PIECEWEIGHTS_COUNT; i++)
 	{
-		PieceWeight *p = bridgePieceWeights[i];
+		ownedBridgeWeights.push_back(*bridgePieceWeights[i]);
+		PieceWeight *p = &ownedBridgeWeights.back();
 		p->placeCount = 0;
 		availableBridgePieces.push_back(p);
 	}
 	for (int i = 0; i < CASTLE_PIECEWEIGHTS_COUNT; i++)
 	{
-		PieceWeight *p = castlePieceWeights[i];
+		ownedCastleWeights.push_back(*castlePieceWeights[i]);
+		PieceWeight *p = &ownedCastleWeights.back();
 		p->placeCount = 0;
 		availableCastlePieces.push_back(p);
 	}
+}
+
+void NetherBridgePieces::StartPiece::addChildren(StructurePiece*,std::list<StructurePiece*>* pieces,Random* random) {
+	// A bounded mobile world must always contain its blaze encounter. Reserve
+	// the forward branch before random expansion can consume or obstruct it.
+	int x=boundingBox->x0+8,z=boundingBox->z0-1;
+	if(orientation==Direction::SOUTH) z=boundingBox->z1+1;
+	if(orientation==Direction::WEST) { x=boundingBox->x0-1; z=boundingBox->z0+8; }
+	if(orientation==Direction::EAST) { x=boundingBox->x1+1; z=boundingBox->z0+8; }
+	MonsterThrone* throne=MonsterThrone::createPiece(pieces,random,x,boundingBox->y0+3,z,orientation,1);
+	if(throne) pieces->push_back(throne);
+	generateChildLeft(this,pieces,random,3,8,false);
+	generateChildRight(this,pieces,random,3,8,false);
+}
+
+bool NetherBridgePieces::StartPiece::postProcess(Level* level,Random* random,BoundingBox* chunkBB) {
+	BridgeCrossing::postProcess(level,random,chunkBB);
+	int x=getWorldX(8,8),y=getWorldY(5),z=getWorldZ(8,8);
+	if(chunkBB->isInside(x,y,z) && !level->getTileEntity(x,y,z)) {
+		level->setTile(x,y,z,Tile::chest->id);
+		ChestTileEntity* chest=dynamic_cast<ChestTileEntity*>(level->getTileEntity(x,y,z));
+		if(chest) {
+			// Native subset of reference fortress loot: no unsupported horse armor,
+			// saddle or enchantment IDs. Coordinate seed is independent of stamping order.
+			Random loot((long)(uint64_t(level->getSeed()) ^ uint64_t(x)*341873128712ULL ^ uint64_t(z)*132897987541ULL));
+			Item* items[]={Item::emerald,Item::ironIngot,Item::goldIngot,Item::sword_gold,Item::chestplate_gold,Item::flintAndSteel};
+			const int weights[]={5,5,15,5,5,5};
+			int count=2+loot.nextInt(3);
+			for(int i=0;i<count;++i) {
+				int w=loot.nextInt(40),which=0;
+				while(which<5 && (w-=weights[which])>=0) ++which;
+				int amount=which<3?1+loot.nextInt(which==1?5:3):1;
+				int slot=loot.nextInt(27);
+				while(chest->getItem(slot) && chest->getItem(slot)->count>0) slot=(slot+1)%27;
+				chest->setItem(slot,new ItemInstance(items[which],amount,0));
+			}
+			chest->setChanged();
+		}
+	}
+	return true;
 }
 
 // ===================== RoomCrossing =====================
@@ -492,8 +557,9 @@ bool NetherBridgePieces::MonsterThrone::postProcess(Level *level, Random *random
 		int y = getWorldY(5), x = getWorldX(3, 5), z = getWorldZ(3, 5);
 		if (chunkBB->isInside(x, y, z))
 		{
-			hasPlacedMobSpawner = true;
 			level->setTile(x, y, z, Tile::mobSpawner->id);
+			MobSpawnerTileEntity* spawner=dynamic_cast<MobSpawnerTileEntity*>(level->getTileEntity(x,y,z));
+			if(spawner) { spawner->setEntityType(MobTypes::Blaze); hasPlacedMobSpawner=true; }
 		}
 	}
 	for (int x = 0; x <= 6; x++)

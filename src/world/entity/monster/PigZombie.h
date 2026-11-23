@@ -7,8 +7,10 @@ class PigZombie : public Zombie {
 	typedef Zombie super;
 public:
 	PigZombie(Level* level);
+    int getMaxHealth() override { return 20; }
 	bool useNewAi();
 	void tick();
+    void aiStep() override { Monster::aiStep(); }
 	std::string getTexture();
 	bool canSpawn();
 	void addAdditonalSaveData(CompoundTag* entityTag);

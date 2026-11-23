@@ -201,6 +201,12 @@ public:
 	static Item* netherbrick;
 	static Item* netherQuartz;
 	static Item* netherStalkSeeds;
+	static Item* rottenFlesh;
+	static Item* blazeRod;
+	static Item* ghastTear;
+	static Item* goldNugget;
+	static Item* blazePowder;
+	static Item* magmaCream;
 
     static Item* record_01;
     static Item* record_02;

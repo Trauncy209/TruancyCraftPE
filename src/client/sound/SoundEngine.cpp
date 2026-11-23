@@ -1,5 +1,8 @@
 #include "SoundEngine.h"
 #include "JavaSoundBank.h"
+#if !defined(__APPLE__) && !defined(RPI)
+#include "NetherAudioBridge.h"
+#endif
 #include <cmath>
 #include <cstdlib>
 #include <sstream>
@@ -46,6 +49,9 @@ void SoundEngine::init( Minecraft* mc, Options* options )
 		loadLibrary();
 	}
 
+#if !defined(__APPLE__) && !defined(RPI)
+    registerNetherSounds(sounds);
+#endif
 #if !defined(PRE_ANDROID23) && !defined(__APPLE__) && !defined(RPI)
 	sounds.add("step.cloth", SA_cloth1);
 	sounds.add("step.cloth", SA_cloth2);
@@ -162,6 +168,20 @@ void SoundEngine::init( Minecraft* mc, Options* options )
 #endif
 }
 
+void SoundEngine::initPlatformSounds() {
+#if defined(PRE_ANDROID23) && !defined(__APPLE__) && !defined(RPI)
+    // App::init supplies the platform only after Minecraft's constructor.
+    if (!mc || !mc->platform()) return;
+    std::set<std::string> uploaded;
+    for (const auto& entry : netherSoundFiles()) {
+        if (!uploaded.insert(entry.second).second) continue;
+        SoundDesc sample;
+        if (sounds.get(entry.first,sample))
+            mc->platform()->playSound("register|"+entry.second+"|"+javaAudioBase64(netherSoundWav(sample)),0,1);
+    }
+#endif
+}
+
 void SoundEngine::enable( bool status )
 {
 #if defined(__APPLE__)
@@ -204,8 +224,19 @@ float SoundEngine::_getVolumeMult( float x, float y, float z )
 }
 
 #if defined(PRE_ANDROID23)
-void SoundEngine::play(const std::string& name,float x,float y,float z,float volume,float pitch){playServerSound("tcpe:"+name,x,y,z,volume,pitch,uint64_t(random.nextInt()));}
-void SoundEngine::playUI(const std::string& name,float volume,float pitch){playServerSound("tcpe:"+name,_x,_y,_z,volume,pitch,uint64_t(random.nextInt()));}
+void SoundEngine::play(const std::string& name,float x,float y,float z,float volume,float pitch){
+    const std::string native=netherPlayCommand(name);
+    if (!native.empty()) {
+        const float gain=Mth::clamp(volume*options->sound*_getVolumeMult(x,y,z),0.f,1.f);
+        if(gain>0)mc->platform()->playSound(native,gain,pitch);return;
+    }
+    playServerSound("tcpe:"+name,x,y,z,volume,pitch,uint64_t(random.nextInt()));
+}
+void SoundEngine::playUI(const std::string& name,float volume,float pitch){
+    const std::string native=netherPlayCommand(name);
+    if(!native.empty()) {const float gain=Mth::clamp(volume*options->sound,0.f,1.f);if(gain>0)mc->platform()->playSound(native,gain,pitch);return;}
+    playServerSound("tcpe:"+name,_x,_y,_z,volume,pitch,uint64_t(random.nextInt()));
+}
 #elif defined(__APPLE__)
 void SoundEngine::play(const std::string& name, float x, float y, float z, float volume, float pitch) {
 	if ((volume *= options->sound) <= 0) return;

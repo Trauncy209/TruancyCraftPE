@@ -82,6 +82,8 @@ public:
     static const int SHAPE_CROSS_TEXTURE = 1;
     static const int SHAPE_TORCH = 2;
     static const int SHAPE_FIRE = 3;
+    static const int SHAPE_PORTAL = 23; // thin, double-sided translucent plane
+    static const int TEXTURE_PORTAL = 14; // independently animated native atlas slot
     static const int SHAPE_WATER = 4;
     static const int SHAPE_RED_DUST = 5;
     static const int SHAPE_ROWS = 6;

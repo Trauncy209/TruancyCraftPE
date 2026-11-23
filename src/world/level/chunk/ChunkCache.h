@@ -25,7 +25,7 @@ public:
 	:	xLast(-999999999),
 		zLast(-999999999),
 		last(NULL),
-		cacheWidth(level_ && level_->getLevelData() && level_->getLevelData()->getGeneratorVersion() == LGV_INFINITE ? INFINITE_CACHE_WIDTH : CHUNK_CACHE_WIDTH),
+		cacheWidth(level_ && level_->dimension->id != Dimension::NETHER && level_->getLevelData() && level_->getLevelData()->getGeneratorVersion() == LGV_INFINITE ? INFINITE_CACHE_WIDTH : CHUNK_CACHE_WIDTH),
 		chunks(NULL),
 		level(level_),
 		storage(storage_),
@@ -91,6 +91,8 @@ public:
     size_t residentChunkCount() const { return authorityCoordinates()?authorityChunks.size():ownedChunks.size()-retiredChunks.size(); }
 
     bool fits(int x, int z) {
+        if (level->dimension->id == Dimension::NETHER)
+            return x >= 0 && z >= 0 && x < CHUNK_CACHE_WIDTH && z < CHUNK_CACHE_WIDTH;
         if (level->getLevelData()->getGeneratorVersion() == LGV_INFINITE)
             return true;
         return x >= 0 && z >= 0 && x < CHUNK_CACHE_WIDTH && z < CHUNK_CACHE_WIDTH;
@@ -210,10 +212,16 @@ public:
                 resident->load();
             }
 
+            if (!remoteNative && level->dimension->id == Dimension::NETHER) {
+                // Bounded Nether generation/population is clipped to this chunk.
+                // Its final row/column must not wait for nonexistent +1 neighbors.
+                if (!resident->terrainPopulated) postProcess(this, x, z);
+            } else {
             if (!remoteNative && !resident->terrainPopulated && hasChunk(x + 1, z + 1) && hasChunk(x, z + 1) && hasChunk(x + 1, z)) postProcess(this, x, z);
             if (!remoteNative && hasChunk(x - 1, z) && !getChunk(x - 1, z)->terrainPopulated && hasChunk(x - 1, z + 1) && hasChunk(x, z + 1) && hasChunk(x - 1, z)) postProcess(this, x - 1, z);
             if (!remoteNative && hasChunk(x, z - 1) && !getChunk(x, z - 1)->terrainPopulated && hasChunk(x + 1, z - 1) && hasChunk(x, z - 1) && hasChunk(x + 1, z)) postProcess(this, x, z - 1);
             if (!remoteNative && hasChunk(x - 1, z - 1) && !getChunk(x - 1, z - 1)->terrainPopulated && hasChunk(x - 1, z - 1) && hasChunk(x, z - 1) && hasChunk(x - 1, z)) postProcess(this, x - 1, z - 1);
+            }
         }
         xLast = x;
         zLast = z;
@@ -321,7 +329,7 @@ private:
     std::map<Coordinate,LevelChunk*> authorityChunks;
     std::map<Coordinate,uint64_t> authorityAccess;
     uint64_t accessClock=0;
-    bool authorityCoordinates() const { return !level->isClientSide&&level->getLevelData()->getGeneratorVersion()==LGV_INFINITE; }
+    bool authorityCoordinates() const { return !level->isClientSide&&level->dimension->id!=Dimension::NETHER&&level->getLevelData()->getGeneratorVersion()==LGV_INFINITE; }
     bool isResident(LevelChunk* chunk) const {
         if(authorityCoordinates()) {auto found=authorityChunks.find(Coordinate(chunk->x,chunk->z));return found!=authorityChunks.end()&&found->second==chunk;}
         return chunks[(chunk->x&(cacheWidth-1))+(chunk->z&(cacheWidth-1))*cacheWidth]==chunk;

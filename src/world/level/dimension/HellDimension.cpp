@@ -6,10 +6,20 @@
 #include "../tile/Tile.h"
 #include "../levelgen/HellRandomLevelSource.h"
 #include "../../../util/Mth.h"
+#include "../../entity/MobCategory.h"
+#include "../../entity/EntityTypes.h"
 
 void HellDimension::init()
 {
 	// Fixed nether biome (port of 4jcraft HellDimension::init).
+	// Never inherit the default Overworld enemies from Biome's constructor.
+	Biome::hell->getMobs(MobCategory::monster).clear();
+	Biome::hell->getMobs(MobCategory::creature).clear();
+	Biome::hell->getMobs(MobCategory::waterCreature).clear();
+	Biome::MobList& enemies=Biome::hell->getMobs(MobCategory::monster);
+	enemies.push_back(Biome::MobSpawnerData(MobTypes::Ghast,50,4,4));
+	enemies.push_back(Biome::MobSpawnerData(MobTypes::PigZombie,100,4,4));
+	enemies.push_back(Biome::MobSpawnerData(MobTypes::LavaSlime,1,4,4));
 	biomeSource = new FixedBiomeSource(level, Biome::hell, 1.0f, 0.0f);
 	ultraWarm = true;
 	hasCeiling = true;

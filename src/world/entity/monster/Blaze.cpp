@@ -1,5 +1,8 @@
 #include "Blaze.h"
 #include "../../level/Level.h"
+#include "../projectile/Fireball.h"
+#include "../../../nbt/CompoundTag.h"
+#include <cmath>
 
 Blaze::Blaze(Level* level) : Monster(level) {
 	fireImmune = true;
@@ -8,6 +11,7 @@ Blaze::Blaze(Level* level) : Monster(level) {
 	nextHeightOffsetChangeTick = 0;
 	attackCounter = 0;
 	charged = false;
+    playerKill = false;
 	setSize(0.9f, 1.8f);
 	health = getMaxHealth();
 	textureName = "mob/blaze.png";
@@ -16,13 +20,14 @@ Blaze::Blaze(Level* level) : Monster(level) {
 
 void Blaze::aiStep() {
 	if (!level->isClientSide) {
+        if(isInWater()) hurt(NULL,1);
 		nextHeightOffsetChangeTick--;
 		if (nextHeightOffsetChangeTick <= 0) {
 			nextHeightOffsetChangeTick = 100;
 			allowedHeightOffset = 0.5f + (float)random.nextGaussian() * 3.0f;
 		}
 
-		Mob* target = getTarget();
+		Entity* target = getAttackTarget();
 		if (target && (target->y + target->getHeadHeight()) > (y + getHeadHeight() + allowedHeightOffset)) {
 			yd = yd + (0.3f - yd) * 0.3f;
 		}
@@ -37,23 +42,43 @@ void Blaze::aiStep() {
 }
 
 void Blaze::checkHurtTarget(Entity* target, float distance) {
-	if (attackTime <= 0 && distance < 2.0f) {
-		attackTime = 20;
-		doHurtTarget(target);
-	} else if (distance < 30.0f) {
-		attackCounter++;
-		if (attackCounter == 1) {
-			attackTime = 60;
-			charged = true;
-		} else if (attackCounter <= 4) {
-			attackTime = 20;
-		} else {
-			attackTime = 100;
-			attackCounter = 0;
-			charged = false;
-		}
-	}
+    if (attackTime <= 0 && distance < 2 && target->bb.y1 > bb.y0 && target->bb.y0 < bb.y1) {
+        attackTime=20; doHurtTarget(target);
+    } else if (distance < 30) {
+        // Aim from the same muzzle height used by Fireball's constructor.
+        float dx=target->x-x, dy=(target->bb.y0+target->bb.y1)/2-(y+bbHeight/2+0.5f), dz=target->z-z;
+        if (attackTime == 0) {
+            ++attackCounter;
+            if (attackCounter==1) { attackTime=60; charged=true; }
+            else if (attackCounter<=4) attackTime=6;
+            else { attackTime=100;attackCounter=0;charged=false; }
+            if (attackCounter>1) {
+                float spread=std::sqrt(distance)*0.5f;
+                level->playSound(this,"mob.ghast.fireball",1,1);
+                level->addEntity(new Fireball(level,this,dx+random.nextGaussian()*spread,dy,dz+random.nextGaussian()*spread,true));
+            }
+        }
+        yRot=std::atan2(dz,dx)*180/3.14159265f-90;
+        holdGround=true;
+    }
 }
+bool Blaze::canSpawn() { return level->difficulty>0 && Mob::canSpawn(); }
 
-bool Blaze::isCharged() { return charged; }
-void Blaze::setCharged(bool value) { charged = value; }
+void Blaze::die(Entity* source) {
+    playerKill=source && source->isPlayer();
+    Monster::die(source);
+}
+void Blaze::dropDeathLoot() {
+    if(!playerKill) return;
+    // Native IDs: blaze rod 369, glowstone dust 348 (4J finite-world supplement).
+    for(int n=random.nextInt(2);n>0;--n) spawnAtLocation(369,1);
+    for(int n=random.nextInt(3);n>0;--n) spawnAtLocation(348,1);
+}
+void Blaze::addAdditonalSaveData(CompoundTag* t) {
+    Mob::addAdditonalSaveData(t); t->putInt("Volley",attackCounter);t->putByte("Charged",charged);
+}
+void Blaze::readAdditionalSaveData(CompoundTag* t) {
+    Mob::readAdditionalSaveData(t);attackCounter=t->getInt("Volley");
+    if(attackCounter<0 || attackCounter>4) attackCounter=0;
+    charged=attackCounter>0 && t->getByte("Charged");
+}

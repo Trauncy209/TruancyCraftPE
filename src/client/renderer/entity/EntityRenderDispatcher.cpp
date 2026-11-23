@@ -27,6 +27,8 @@
 #include "SheepRenderer.h"
 #include "ArrowRenderer.h"
 #include "PaintingRenderer.h"
+#include "NetherRenderers.h"
+#include "FireballRenderer.h"
 
 #include "../../model/BlazeModel.h"
 #include "../../model/GhastModel.h"
@@ -60,9 +62,14 @@ EntityRenderDispatcher::EntityRenderDispatcher()
 	assign( ER_PLAYER_RENDERER,		new PlayerRenderer(new HumanoidModel(), 0));
  assign(ER_JAVA_PLAYER_RENDERER,new PlayerRenderer(new JavaPlayerModel(false),0));
  assign(ER_JAVA_SLIM_RENDERER,new PlayerRenderer(new JavaPlayerModel(true),0));
-	assign( ER_BLAZE_RENDERER,    new MobRenderer(new BlazeModel(), 0));
-	assign( ER_GHAST_RENDERER,    new MobRenderer(new GhastModel(), 0));
-	assign( ER_SLIME_RENDERER,    new MobRenderer(new SlimeModel(), 0));
+	assign( ER_BLAZE_RENDERER,    new BlazeRenderer());
+	assign( ER_GHAST_RENDERER,    new GhastRenderer());
+	assign( ER_SLIME_RENDERER,    new SlimeRenderer());
+    _nativeTypeRenderers[int(MobTypes::PigZombie)] = new PigZombieRenderer();
+    _nativeTypeRenderers[38] = new MagmaCubeRenderer();
+    _nativeTypeRenderers[85] = new FireballRenderer();
+    _nativeTypeRenderers[86] = new FireballRenderer();
+    for (auto& entry : _nativeTypeRenderers) entry.second->init(this);
 	assign( ER_THROWNEGG_RENDERER,  new ItemSpriteRenderer(Item::egg->getIcon(0)));
 	assign( ER_SNOWBALL_RENDERER,   new ItemSpriteRenderer(Item::snowBall->getIcon(0)));
 	assign( ER_PAINTING_RENDERER,   new PaintingRenderer());
@@ -91,6 +98,7 @@ EntityRenderDispatcher* EntityRenderDispatcher::getInstance()
 
 EntityRenderDispatcher::~EntityRenderDispatcher()
 {
+    for (auto& entry : _nativeTypeRenderers) delete entry.second;
 	std::set<EntityRenderer*> destroyed;
 	for (RendererCIterator cit = _renderers.begin(); cit != _renderers.end(); ++cit) {
 		if (destroyed.find(cit->second) == destroyed.end()) {
@@ -151,6 +159,8 @@ void EntityRenderDispatcher::render( Entity* entity, float x, float y, float z, 
 
 EntityRenderer* EntityRenderDispatcher::getRenderer( Entity* entity )
 {
+    auto native = _nativeTypeRenderers.find(entity->getEntityTypeId());
+    if (native != _nativeTypeRenderers.end()) return native->second;
 	bool slim=false;if(javaPlayerSkinModel(entity,slim))return getRenderer(slim?ER_JAVA_SLIM_RENDERER:ER_JAVA_PLAYER_RENDERER);
 	EntityRendererId rendererId = entity->entityRendererId;
 
@@ -196,6 +206,7 @@ Font* EntityRenderDispatcher::getFont()
 
 void EntityRenderDispatcher::onGraphicsReset()
 {
+    for (auto& entry : _nativeTypeRenderers) entry.second->onGraphicsReset();
 	for (RendererIterator it = _renderers.begin(); it != _renderers.end(); ++it) {
 		it->second->onGraphicsReset();
 	}

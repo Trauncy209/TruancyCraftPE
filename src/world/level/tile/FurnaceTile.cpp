@@ -26,6 +26,8 @@ int FurnaceTile::getResource( int data, Random* random/*, int playerBonusLevel*/
 
 void FurnaceTile::onPlace( Level* level, int x, int y, int z )
 {
+	// A lit-state transition must not create a second, empty storage entity.
+	if (noDrop) return;
 	super::onPlace(level, x, y, z);
 	recalcLockDir(level, x, y, z);
 }
@@ -91,21 +93,13 @@ bool FurnaceTile::use( Level* level, int x, int y, int z, Player* player )
 void FurnaceTile::setLit( bool lit, Level* level, int x, int y, int z )
 {
 	int data = level->getData(x, y, z);
-	TileEntity* te = level->getTileEntity(x, y, z);
-
+	const bool previousNoDrop = noDrop;
 	noDrop = true;
 	if (lit) level->setTile(x, y, z, Tile::furnace_lit->id);
 	else level->setTile(x, y, z, Tile::furnace->id);
-	noDrop = false;
+	noDrop = previousNoDrop;
 
 	level->setData(x, y, z, data);
-
-	LOGI("lit? %d @ %d, %d, %d\n", lit, x, y, z);
-
-	if (te != NULL) {
-		te->clearRemoved();
-		level->setTileEntity(x, y, z, te);
-	}
 }
 
 TileEntity* FurnaceTile::newTileEntity()
@@ -125,6 +119,10 @@ void FurnaceTile::setPlacedBy( Level* level, int x, int y, int z, Mob* by )
 
 void FurnaceTile::onRemove( Level* level, int x, int y, int z )
 {
+	// EntityTile::onRemove deletes storage immediately outside its tick loop.
+	// Removing it for a lit-state change loses contents and leaves a freed
+	// pointer for the old setLit implementation to restore.
+	if (noDrop) return;
 	if (!noDrop && !level->isClientSide) {
 		FurnaceTileEntity* container = (FurnaceTileEntity*) level->getTileEntity(x, y, z);
 		if (container != NULL) {

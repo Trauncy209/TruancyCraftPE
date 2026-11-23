@@ -158,6 +158,7 @@ public:
     HitResult clip(const Vec3& a, const Vec3& b, bool liquid = false, bool solidOnly = false);
 
     bool addEntity(Entity* e);
+    void detachEntityForTransfer(Entity* e);
     void removeEntity(Entity* e);
 	void removePlayer( Player* player );
     //void removeEntityImmediately(Entity* e);

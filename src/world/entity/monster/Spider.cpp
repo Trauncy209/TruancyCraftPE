@@ -7,7 +7,8 @@ Spider::Spider( Level* level )
 :   super(level),
 	fireCheckTick(0)
 {
-	entityRendererId = ER_SPIDER_RENDERER;
+	health = getMaxHealth();
+    entityRendererId = ER_SPIDER_RENDERER;
 	this->textureName = "mob/spider.png";
 
 	this->setSize(1.4f, 0.9f);

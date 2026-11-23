@@ -37,7 +37,7 @@ public:
 protected:
 	Entity* findAttackTarget();
 
-	bool isDarkEnoughToSpawn();
+	virtual bool isDarkEnoughToSpawn();
     /**
      * Performs hurt action, returns if successful
      * 

@@ -9,10 +9,10 @@ import subprocess
 import zipfile
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--abi', choices=['arm64-v8a','armeabi-v7a'], default='arm64-v8a')
+parser.add_argument('--abi', choices=['arm64-v8a','armeabi-v7a','x86_64'], default='arm64-v8a')
 parser.add_argument('--output', type=Path)
 parser.add_argument('--sdk', default=os.environ.get('ANDROID_HOME', os.environ.get('ANDROID_SDK_ROOT')))
-parser.add_argument('--build-tools', default='36.0.0')
+parser.add_argument('--build-tools', default='34.0.0')
 parser.add_argument('--platform', default='android-34')
 parser.add_argument('--work', type=Path)
 parser.add_argument('--native-libs', type=Path, help='Separate NDK_LIBS_OUT directory for a coherent renderer checkpoint')
@@ -43,23 +43,28 @@ def run(*cmd):
     subprocess.run([str(x) for x in cmd], check=True)
 
 images = native_root/'data/images'
+# Stage assets per invocation: parallel ABI packaging must not mutate project inputs.
+assets = work/'assets'
+if assets.exists(): shutil.rmtree(assets)
+if (project/'assets').is_dir(): shutil.copytree(project/'assets', assets)
+assets.mkdir(parents=True, exist_ok=True)
 # Android loads image assets from its asset root; retain all generated models/fonts.
-shutil.copytree(images, project/'assets', dirs_exist_ok=True)
+shutil.copytree(images, assets, dirs_exist_ok=True)
 for data_folder in ('app', 'fonts', 'lang', 'sound', 'sounds'):
     source_folder = native_root/'data'/data_folder
     if source_folder.is_dir():
-        shutil.copytree(source_folder, project/'assets'/data_folder, dirs_exist_ok=True)
+        shutil.copytree(source_folder, assets/data_folder, dirs_exist_ok=True)
 for name in ('java-terrain.png', 'java-items.png', 'java-hud.png', 'java-bossbars.png', 'java-hearts.png'):
-    shutil.copy2(images/name, project/'assets'/name)
-shutil.copytree(images/'java-font', project/'assets/java-font', dirs_exist_ok=True)
-shutil.copytree(images/'java-items', project/'assets/java-items', dirs_exist_ok=True)
+    shutil.copy2(images/name, assets/name)
+shutil.copytree(images/'java-font', assets/'java-font', dirs_exist_ok=True)
+shutil.copytree(images/'java-items', assets/'java-items', dirs_exist_ok=True)
 sound_bank = (args.sound_bank or native_root/'data/sounds/java').resolve()
-sound_assets = project/'assets/sounds/java'
+sound_assets = assets/'sounds/java'
 if sound_assets.exists(): shutil.rmtree(sound_assets)
 shutil.copytree(sound_bank, sound_assets)
 entity_assets = [images/'item/java_arrow.png', images/'item/java-shield.png', images/'item/java-shield-patterned-base.png', *sorted((images/'item/java-shield-patterns').glob('*.png')), images/'mob/java-armor-stand.png', images/'mob/java-wind-charge.png', *sorted((images/'armor').glob('java-*.png')), *sorted((images/'particle').glob('java-gust-*.png')), *sorted((images/'particle').glob('java-firework-*.png'))]
 for asset in entity_assets:
-    target = project/'assets'/asset.relative_to(images)
+    target = assets/asset.relative_to(images)
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(asset, target)
 manifest = project/'AndroidManifest.xml'
@@ -67,7 +72,7 @@ if args.gles3:
     import xml.etree.ElementTree as ET
     ET.register_namespace('android','http://schemas.android.com/apk/res/android'); tree=ET.parse(manifest); ET.SubElement(tree.getroot(),'uses-feature',{'{http://schemas.android.com/apk/res/android}glEsVersion':'0x00030000','{http://schemas.android.com/apk/res/android}required':'true'})
     manifest=work/'gles3-manifest/AndroidManifest.xml'; manifest.parent.mkdir(parents=True,exist_ok=True); tree.write(manifest,encoding='utf-8',xml_declaration=True)
-run(tools/'aapt', 'package', '-f', '-m', '--custom-package', 'com.mojang.minecraftpe', '-J', work/'generated', '-M', manifest, '-S', project/'res', '-A', project/'assets', '-I', android_jar, '-F', work/'resources.apk')
+run(tools/'aapt', 'package', '-f', '-m', '--custom-package', 'com.mojang.minecraftpe', '-J', work/'generated', '-M', manifest, '-S', project/'res', '-A', assets, '-I', android_jar, '-F', work/'resources.apk')
 # The Verizon flavor references an obsolete external licensing SDK and is not
 # declared in this manifest. Preserve its source, but omit that unused flavor.
 sources = sorted(p for p in (project/'src').rglob('*.java') if p.name != 'Minecraft_Verizon.java')
@@ -90,7 +95,9 @@ with zipfile.ZipFile(work/'unsigned.apk', 'a', compression=zipfile.ZIP_DEFLATED)
         apk.write(library, 'lib/'+args.abi+'/'+library.name)
 run(tools/'zipalign', '-f', '-P', '16', '4', work/'unsigned.apk', work/'aligned.apk')
 release_signing = bool(os.environ.get('TCPE_RELEASE_KEYSTORE'))
-name = 'TruancyCraftPE-0.5.23.2-Android-'+args.abi+('' if release_signing else '-development')+'.apk'
+import xml.etree.ElementTree as ET
+version = ET.parse(project/'AndroidManifest.xml').getroot().get('{http://schemas.android.com/apk/res/android}versionName')
+name = 'TruancyCraftPE-'+version+'-Android-'+args.abi+('-GLES3' if args.gles3 else '')+('' if release_signing else '-development')+'.apk'
 output = (args.output or work/name).resolve()
 output.parent.mkdir(parents=True, exist_ok=True)
 if release_signing:
@@ -104,6 +111,12 @@ else:
 run(tools/'apksigner', 'verify', '--verbose', output)
 run(tools/'zipalign', '-c', '-P', '16', '4', output)
 with zipfile.ZipFile(output) as apk:
+    for asset in sorted(images.rglob('*')):
+        if asset.is_file() and apk.read('assets/'+asset.relative_to(images).as_posix()) != asset.read_bytes():
+            raise RuntimeError('Packaged image differs: '+str(asset))
+    for sound in sorted((native_root/'data/sound').rglob('*')):
+        if sound.is_file() and apk.read('assets/sound/'+sound.relative_to(native_root/'data/sound').as_posix()) != sound.read_bytes():
+            raise RuntimeError('Packaged native sound differs: '+str(sound))
     for asset in [*(images/name for name in ('java-terrain.png', 'java-items.png', 'java-hud.png', 'java-bossbars.png')), *entity_assets]:
         if apk.read('assets/'+asset.relative_to(images).as_posix()) != asset.read_bytes():
             raise RuntimeError('Packaged entity/atlas asset differs: '+str(asset))

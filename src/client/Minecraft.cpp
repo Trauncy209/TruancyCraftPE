@@ -15,6 +15,8 @@
 #endif
 #endif
 #include "Minecraft.h"
+#include "../world/level/portal/PortalForcer.h"
+#include <set>
 #ifndef STANDALONE_SERVER
 #include "gui/screens/ChatScreen.h"
 #endif
@@ -182,9 +184,11 @@ Minecraft* Minecraft::instance = NULL;
 
 Minecraft::Minecraft()
 :	user(NULL),
+    storageSource(NULL),
 	level(NULL),
 	netherLevel(NULL),
 	overworldLevel(NULL),
+    pendingNativeDimension(-2),
     javaSession(NULL),
 	player(NULL),
 	cameraTargetPlayer(NULL),
@@ -264,7 +268,17 @@ Minecraft::Minecraft()
 Minecraft::~Minecraft()
 {
     stopJavaServer();
+    while (isGeneratingLevel) CThread::sleep(1);
+    delete generateLevelThread;
+    generateLevelThread = NULL;
+	saveNativeWorlds();
+    if (level && level->isClientSide && !level->isJavaServerLevel()) {
+        level->saveGame();
+        level->getChunkSource()->saveAll(true);
+    }
 	delete netCallback;
+	netCallback = NULL;
+	closeNativeWorlds();
 	delete raknetInstance;
 #ifndef STANDALONE_SERVER
 	delete levelRenderer;
@@ -283,14 +297,6 @@ Minecraft::~Minecraft()
 		screen = NULL;
 	}
 #endif
-	if (level != NULL) {
-		level->saveGame();
-		if (level->getChunkSource())
-			level->getChunkSource()->saveAll(true);
-		delete level->getLevelStorage();
-		delete level;
-		level = NULL;
-	}
 
 	//delete player;
 	delete user;
@@ -306,6 +312,7 @@ Minecraft::~Minecraft()
 #ifndef STANDALONE_SERVER
 	EntityRenderDispatcher::destroy();
 #endif
+    if (instance == this) instance = NULL;
 }
 
 // Only called by server
@@ -379,62 +386,188 @@ void Minecraft::toggleDimension() {
 	changeDimension(level->dimension->id == Dimension::NETHER ? 0 : Dimension::NETHER);
 }
 
+void Minecraft::requestDimension(Player* who, int targetDimension) {
+    // Native multiplayer needs a respawn protocol; never transfer the singleton
+    // on behalf of a remote player or interfere with Java server dimensions.
+    if (who && who == player && level && !level->isClientSide && !level->isJavaServerLevel() &&
+        level->players.size() == 1 && who->level == level && !who->removed && who->health > 0 &&
+        level->getEntity(who->entityId) == who)
+        pendingNativeDimension = targetDimension;
+}
+
+void Minecraft::processPendingDimension() {
+    if (pendingNativeDimension == -2) return;
+    int destination = pendingNativeDimension;
+    pendingNativeDimension = -2;
+    changeDimension(destination);
+}
+
+bool Minecraft::loadNativePlayer() {
+    if (!level || !player || level->isClientSide || level->isJavaServerLevel()) return false;
+    bool saved = level->getLevelData()->getLoadedPlayerTag() != NULL || level->getLevelData()->playerDataVersion == 1;
+    level->loadPlayer(player, true);
+    if (player->dimension == Dimension::NETHER) {
+        Level* target = getNativeDimension(Dimension::NETHER);
+        if (target) attachNativeDimension(target, player->x, player->y-player->heightOffset, player->z, false);
+    }
+    return saved;
+}
+
+Level* Minecraft::getNativeDimension(int targetDimension) {
+    if (!level || level->isClientSide || level->isJavaServerLevel()) return NULL;
+    if (targetDimension != 0 && targetDimension != Dimension::NETHER) return NULL;
+    if (!overworldLevel && level->dimension->id == 0) overworldLevel = level;
+    if (targetDimension == 0) return overworldLevel;
+    if (!netherLevel && overworldLevel) {
+        LevelStorage* storage = overworldLevel->getLevelStorage()->createDimensionStorage(Dimension::NETHER);
+        if (!storage) return NULL;
+        LevelSettings settings(overworldLevel->getSeed(), overworldLevel->getLevelData()->getGameType());
+        // Native Nether terrain has finite bounds even for an infinite native
+        // Overworld. Never send a player into the generator's empty exterior.
+        const int generator = overworldLevel->getLevelData()->getGeneratorVersion() == LGV_INFINITE ? LGV_ORIGINAL : overworldLevel->getLevelData()->getGeneratorVersion();
+        netherLevel = new ServerLevel(storage, overworldLevel->getLevelData()->getLevelName(), settings,
+            generator, Dimension::getNew(Dimension::NETHER));
+        netherLevel->getLevelData()->setDimension(Dimension::NETHER);
+        netherLevel->difficulty = overworldLevel->difficulty;
+        netherLevel->loadEntities();
+    }
+    if (netherLevel && overworldLevel) {
+        netherLevel->getLevelData()->setGameType(overworldLevel->getLevelData()->getGameType());
+        netherLevel->getLevelData()->setKeepInventory(overworldLevel->getLevelData()->getKeepInventory());
+        netherLevel->getLevelData()->setExperimentalGameplayFeatures(overworldLevel->getLevelData()->getExperimentalGameplayFeatures());
+    }
+    return netherLevel;
+}
+
+void Minecraft::attachNativeDimension(Level* target, float x, float y, float z, bool notifyCallback) {
+    Level* source = level;
+    target->getChunkAt(Mth::floor(x), Mth::floor(z));
+    if (gameMode) gameMode->stopDestroyBlock();
+    if (player->containerMenu) player->closeContainer();
+    hitResult = HitResult();
+    // Detach before changing coordinates: the source chunk uses the old slot.
+    source->detachEntityForTransfer(player);
+    if (ServerSideNetworkHandler* handler = dynamic_cast<ServerSideNetworkHandler*>(netCallback))
+        source->removeListener(handler);
+    player->level = target;
+    player->dimension = target->dimension->id;
+    player->removed = false;
+    player->moveTo(x, y, z, player->yRot, player->xRot);
+    player->xo = player->xOld = player->x;
+    player->yo = player->yOld = player->y;
+    player->zo = player->zOld = player->z;
+    player->xd = player->yd = player->zd = 0;
+    player->fallDistance = 0;
+    target->addEntity(player);
+    level = target;
+    target->raknetInstance = raknetInstance;
+    if (gameMode) gameMode->initLevel(target);
+#ifndef STANDALONE_SERVER
+    if (levelRenderer) levelRenderer->setLevel(target);
+    if (particleEngine) particleEngine->setLevel(target);
+#endif
+    cameraTargetPlayer = player;
+    if (netCallback && notifyCallback) netCallback->levelGenerated(target);
+    player->isInsidePortal = false;
+    player->portalTime = 0;
+    player->changingDimensionDelay = 80;
+    pendingNativeDimension = -2;
+}
+
 void Minecraft::changeDimension(int targetDimension) {
-	if (!level || !player) return;
-	int currentDim = level->dimension->id;
-	if (currentDim == targetDimension) return;
+    if (!level || !player || player->removed || player->health <= 0 || player->level != level ||
+        level->getEntity(player->entityId) != player || level->isClientSide ||
+        level->isJavaServerLevel() || level->players.size() != 1 ||
+        targetDimension == level->dimension->id) return;
+    Level* target = getNativeDimension(targetDimension);
+    if (!target) return;
+    const float scale = targetDimension == Dimension::NETHER ? .125f : 8.f;
+    Vec3 arrival;
+    Vec3 sourceArrival;
+    const bool sourcePortal = PortalForcer::find(level, player->x, player->y-player->heightOffset, player->z, sourceArrival, 4);
+    auto& links = overworldLevel->getLevelData()->nativePortalLinks;
+    bool linked = false;
+    float closest = 25.f;
+    for (const auto& link : links) {
+        const Vec3& from = targetDimension == Dimension::NETHER ? link.overworld : link.nether;
+        const Vec3& to = targetDimension == Dimension::NETHER ? link.nether : link.overworld;
+        const float distance = (from.x-player->x)*(from.x-player->x) +
+            (from.y-(player->y-player->heightOffset))*(from.y-(player->y-player->heightOffset)) +
+            (from.z-player->z)*(from.z-player->z);
+        Vec3 candidate;
+        if (sourcePortal && distance < closest && PortalForcer::find(target,to.x,to.y,to.z,candidate,3)) {
+            closest=distance; arrival=candidate; linked=true;
+        }
+    }
+    if (!linked && !PortalForcer::prepare(target, player->x * scale, player->y-player->heightOffset, player->z * scale, arrival)) return;
+    if (sourcePortal && !linked && links.size()<4096) {
+        LevelData::NativePortalLink link;
+        link.overworld=targetDimension==Dimension::NETHER?sourceArrival:arrival;
+        link.nether=targetDimension==Dimension::NETHER?arrival:sourceArrival;
+        links.push_back(link);
+    }
+    attachNativeDimension(target, arrival.x, arrival.y, arrival.z);
+#ifndef STANDALONE_SERVER
+    // The first destination event precedes the next rendered frame. Rebase
+    // attenuation now: the old Overworld listener is far from Nether coords.
+    if (soundEngine) soundEngine->update(player, 1.f);
+#endif
+    target->playSound(player, "portal.travel", 1.f, 1.f);
+    saveNativeWorlds();
+}
 
-	// Create the Nether level on first entry
-	if (targetDimension == Dimension::NETHER && !netherLevel) {
-		MemoryLevelStorage* netherStorage = new MemoryLevelStorage();
-		Dimension* hellDim = Dimension::getNew(Dimension::NETHER);
-		LevelSettings netherSettings(level->getLevelData()->getSeed(),
-			level->getLevelData()->getGameType());
-		netherLevel = new ServerLevel(netherStorage, "nether", netherSettings,
-			level->getLevelData()->getGeneratorVersion(), hellDim);
-	}
+void Minecraft::saveNativeWorlds() {
+    if (!level || level->isJavaServerLevel() || level->isClientSide) return;
+    Level* root = overworldLevel ? overworldLevel : level;
+    if (netherLevel && netherLevel != root) {
+        netherLevel->saveGame();
+        netherLevel->getChunkSource()->saveAll(true);
+    }
+    if (player) {
+        CompoundTag snapshot;
+        player->saveWithoutId(&snapshot);
+        root->getLevelData()->setPlayerTag(&snapshot);
+        snapshot.deleteChildren();
+    }
+    root->saveGame();
+    root->getChunkSource()->saveAll(true);
+    // The root save is the authoritative local-player record even while that
+    // player belongs exclusively to DIM-1. Never fake root list membership.
+    if (player) {
+        std::vector<Player*> local(1, player);
+        root->getLevelStorage()->saveLevelData(*root->getLevelData(), &local);
+    }
+}
 
-	// Track the overworld level explicitly so the return trip works
-	if (overworldLevel == NULL) overworldLevel = level;
-
-	Level* target = (targetDimension == Dimension::NETHER) ? netherLevel : overworldLevel;
-	Level* source = (targetDimension == Dimension::NETHER) ? overworldLevel : netherLevel;
-
-	// Save player position from source
-	float px = player->x, py = player->y, pz = player->z;
-
-	// Remove player from source level
-	source->removeEntity(player);
-
-	// Scale coordinates for Nether (1:8 ratio)
-	if (targetDimension == Dimension::NETHER) {
-		px /= 8.0f; pz /= 8.0f;
-	} else {
-		px *= 8.0f; pz *= 8.0f;
-	}
-
-	// Add player to target level
-	target->addEntity(player);
-	player->moveTo(px, py, pz, player->yRot, player->xRot);
-	player->level = target;
-
-	// Switch the active level pointer
-	this->level = target;
-
-	// Update player's dimension field
-	player->dimension = targetDimension;
-
-	// Reset portal state
-	player->isInsidePortal = false;
-	player->portalTime = 0;
-	player->changingDimensionDelay = 20;
+void Minecraft::closeNativeWorlds() {
+    delete netCallback;
+    netCallback = NULL;
+#ifndef STANDALONE_SERVER
+    if (levelRenderer) levelRenderer->setLevel(NULL);
+    if (particleEngine) particleEngine->setLevel(NULL);
+#endif
+    std::set<Level*> worlds;
+    if (level) worlds.insert(level);
+    if (overworldLevel) worlds.insert(overworldLevel);
+    if (netherLevel) worlds.insert(netherLevel);
+    for (Level* world : worlds) {
+        LevelStorage* storage = world->getLevelStorage();
+        // Chunk cache destruction still accesses storage; destroy it last.
+        delete world;
+        storage->closeAll();
+        delete storage;
+    }
+    level = overworldLevel = netherLevel = NULL;
+    player = NULL;
+    cameraTargetPlayer = NULL;
+    pendingNativeDimension = -2;
 }
 
 void Minecraft::leaveGame(bool renameLevel /*=false*/)
 {
     stopJavaServer();
     if (level && (isGeneratingLevel || !_hasSignaledGeneratingLevelFinished)) {
-        if (!level->isClientSide || level->isJavaServerLevel()) return;
+        if (level->isJavaServerLevel()) return;
         // The detached worker still owns the remote snapshot. Remember OK and
         // clean up after its atomic completion, without finalizing a cancelled
         // world or requiring the user to press the button a second time.
@@ -457,7 +590,9 @@ bool saveLevel = level && (!level->isClientSide || renameLevel);
 	if (saveLevel) {
         // Native metadata/entities must be written before level destruction;
         // saving chunks alone loses the remaining weather timers on shutdown.
-        if (!level->isJavaServerLevel()) level->saveGame();
+        if (!level->isJavaServerLevel()) {
+            if (level->isClientSide) level->saveGame(); else saveNativeWorlds();
+        }
 		// If server or wanting to save level as client, save all unsaved chunks!
 		level->getChunkSource()->saveAll(true);
 	}
@@ -474,11 +609,7 @@ bool saveLevel = level && (!level->isClientSide || renameLevel);
 	netCallback = NULL;
 
 	LOGI("Erasing level\n");
-	if (level != NULL) {
-		delete level->getLevelStorage();
-		delete level;
-		level = NULL;
-	}
+	closeNativeWorlds();
 	//delete player;
 	player = NULL;
 	cameraTargetPlayer = NULL;
@@ -724,6 +855,7 @@ void Minecraft::tick(int nTick, int maxTick) {
 
 			TIMER_POP_PUSH("level");
 			level->tickEntities();
+            processPendingDimension();
 #ifdef ANDROID
             if (level->isClientSide && !level->isJavaServerLevel() && player) {
                 static unsigned lastNativeState = 0;
@@ -1284,8 +1416,8 @@ void Minecraft::setScreen( Screen* screen )
 		screen->init(this, screenWidth, screenHeight);
 
 		if (screen->isInGameScreen() && level && !level->isJavaServerLevel()) {
-			level->saveLevelData();
-            level->saveGame();
+            if (!level->isClientSide) saveNativeWorlds();
+            else { level->saveLevelData(); level->saveGame(); }
         }
 
 		//noRender = false;
@@ -1332,6 +1464,7 @@ void Minecraft::init()
 {
 	options.minecraft = this;
 #ifndef STANDALONE_SERVER
+    if (soundEngine) soundEngine->initPlatformSounds();
 #ifdef PLATFORM_DESKTOP
 	// A desktop can provide mouse/keyboard alongside an optional touch UI.
 	// Touch capability must not force every desktop into touch-only input.
@@ -1601,15 +1734,15 @@ void Minecraft::_levelGenerated()
 #endif
 
 	if (!level->isClientSide && !level->isJavaServerLevel()) level->validateSpawn();
-	const bool hadSavedPlayerData = level->getLevelData()->getLoadedPlayerTag() != NULL || level->getLevelData()->playerDataVersion == 1;
-	if (!level->isClientSide && !level->isJavaServerLevel()) level->loadPlayer(player, true);
-	else if (level->isClientSide && !level->isJavaServerLevel() && player &&
+	const bool hadSavedPlayerData = !level->isClientSide && !level->isJavaServerLevel() ? loadNativePlayer() : false;
+	if (level->isClientSide && !level->isJavaServerLevel() && player &&
 		level->getEntity(player->entityId) != player) level->addEntity(player);
+
 	// If we are client side, we trust the server to have given us a correct position.
 	// For local saved worlds, also trust the stored player position instead of always
 	// running collision-based resetPos(), which can shove underground saves upward
 	// while chunks/collision are still settling during load.
-	if (player && !level->isClientSide && (!hadSavedPlayerData || level->isNew())) {
+	if (player && !level->isClientSide && !hadSavedPlayerData) {
 		player->resetPos(false);
 	}
 
@@ -1647,11 +1780,19 @@ Player* Minecraft::respawnPlayer(int playerId) {
 }
 
 void Minecraft::resetPlayer(Player* player) {
+    if (player == this->player && !level->isClientSide && !level->isJavaServerLevel() &&
+        !level->dimension->mayRespawn()) {
+        Level* home = getNativeDimension(0);
+        if (home) {
+            Pos spawn = home->getSharedSpawnPos();
+            attachNativeDimension(home, spawn.x+.5f, spawn.y+1.f, spawn.z+.5f);
+        }
+    }
 	level->validateSpawn();
 	player->reset();
 
 	Pos p;
-	if(player->hasRespawnPosition()) {
+	if(player->hasRespawnPosition() && (level->isJavaServerLevel() || level->dimension->mayRespawn())) {
 		p = player->getRespawnPosition();
 	}
 	else {
@@ -1659,6 +1800,14 @@ void Minecraft::resetPlayer(Player* player) {
 	}
 	player->setPos((float)p.x + 0.5f, (float)p.y + 1.0f, (float)p.z + 0.5f);
 	player->resetPos(true);
+    if (!level->isClientSide && !level->isJavaServerLevel()) {
+        level->detachEntityForTransfer(player);
+        player->removed = false;
+        level->addEntity(player);
+        player->isInsidePortal = false;
+        player->portalTime = 0;
+        player->changingDimensionDelay = 80;
+    }
 
 	if (isCreativeMode())
 		player->inventory->clearInventoryWithDefault();

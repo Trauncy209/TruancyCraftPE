@@ -64,6 +64,10 @@ private:
 	{
 	protected:
 		NetherBridgePiece(int genDepth);
+		// Nether-only stamping: preserve persisted loot/spawner state without
+		// changing generic StructurePiece behavior for other dimensions.
+		void placeBlock(Level*, int block, int data, int x, int y, int z, BoundingBox*);
+		void generateBox(Level*, BoundingBox*, int x0, int y0, int z0, int x1, int y1, int z1, int edgeTile, int fillTile, bool skipAir);
 	private:
 		int updatePieceWeight(std::list<PieceWeight *> *currentPieces);
 		NetherBridgePiece *generatePiece(StartPiece *startPiece, std::list<PieceWeight *> *currentPieces, std::list<StructurePiece *> *pieces, Random *random, int footX, int footY, int footZ, int direction, int depth);
@@ -134,6 +138,9 @@ public:
 		std::list<PieceWeight *> availableCastlePieces;
 		std::vector<StructurePiece *> pendingChildren;
 		StartPiece(Random *random, int west, int north, Level *level);
+		std::vector<PieceWeight> ownedBridgeWeights, ownedCastleWeights;
+		void addChildren(StructurePiece*,std::list<StructurePiece*>*,Random*);
+		bool postProcess(Level*,Random*,BoundingBox*);
 	};
 
 private:
@@ -167,7 +174,7 @@ private:
 	{
 	private:
 		static const int width = 7;
-		static const int height = 8;
+		static const int height = 9;
 		static const int depth = 9;
 		bool hasPlacedMobSpawner;
 	public:

@@ -17,7 +17,8 @@ Zombie::Zombie( Level* level )
 	fireCheckTick(0),
 	_useNewAi(false)
 {
-	entityRendererId = ER_ZOMBIE_RENDERER;
+	health = getMaxHealth();
+    entityRendererId = ER_ZOMBIE_RENDERER;
 	this->textureName = "mob/zombie.png";
 	//pathfinderMask |= CAN_OPEN_DOORS;
 	//navigation->canOpenDoors = true;

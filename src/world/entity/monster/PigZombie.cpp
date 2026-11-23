@@ -10,7 +10,8 @@ PigZombie::PigZombie( Level* level )
 	,  playAngrySoundIn(0)
 	, weapon(Item::sword_gold)
     , stunedTime(SharedConstants::TicksPerSecond * 3){
-	textureName = "mob/pigzombie.png";
+	health=getMaxHealth();
+    textureName = "mob/pigzombie.png";
 	runSpeed = 0.7f;
 	fireImmune = true;
 	attackDamage = 5;
@@ -21,7 +22,9 @@ bool PigZombie::useNewAi() {
 }
 
 void PigZombie::tick() {
-	//runSpeed = attackTargetId != 0 ? 0.95f : 0.5f;
+	if(angerTime > 0 && --angerTime == 0) { attackTargetId=0; }
+    runSpeed=angerTime>0?0.95f:0.5f;
+    //runSpeed = attackTargetId != 0 ? 0.95f : 0.5f;
 	if(stunedTime > 0)
 		stunedTime--;
 	if(playAngrySoundIn > 0) {
@@ -37,7 +40,7 @@ std::string PigZombie::getTexture() {
 }
 
 bool PigZombie::canSpawn() {
-	return level->difficulty > Difficulty::PEACEFUL && level->isUnobstructed(bb) && level->getCubes(this, bb).empty();
+	return level->difficulty > Difficulty::PEACEFUL && Mob::canSpawn();
 }
 
 void PigZombie::addAdditonalSaveData( CompoundTag* entityTag ) {
@@ -48,18 +51,15 @@ void PigZombie::addAdditonalSaveData( CompoundTag* entityTag ) {
 void PigZombie::readAdditionalSaveData( CompoundTag* tag ) {
 	super::readAdditionalSaveData(tag);
 	angerTime = tag->getShort("Anger");
+    if(angerTime<0) angerTime=0;
+    stunedTime=0;
+    attackTargetId=0; // Runtime entity IDs do not survive reloading.
 }
 
 Entity* PigZombie::findAttackTarget() {
 	if(stunedTime != 0)
 		return NULL;
-	if(angerTime == 0) {
-		Entity* potentialTarget = super::findAttackTarget();
-		if(potentialTarget != NULL && potentialTarget->distanceTo(x, y, z) < 5) {
-			return potentialTarget;
-		}
-		return NULL;
-	}
+	if(angerTime <= 0) return NULL;
 	return super::findAttackTarget();
 }
 
@@ -73,27 +73,31 @@ bool PigZombie::hurt( Entity* sourceEntity, int dmg ) {
 			Arrow* arrow = (Arrow*)sourceEntity;
 			if(arrow->ownerId != 0) {
 				attacker = level->getEntity(arrow->ownerId);
-				if(!attacker->isPlayer())
+				if(!attacker || !attacker->isPlayer())
 					attacker = NULL;
 			}
 		}
 	}
 	
-	if(attacker != NULL) {
+	bool accepted = super::hurt(attacker ? attacker : sourceEntity, dmg);
+    if(!accepted) return false;
+    if(attacker != NULL) {
+        alert(attacker);
 		EntityList nearby =  level->getEntities(this, bb.grow(12, 12, 12));
 		for(EntityList::iterator it = nearby.begin(); it != nearby.end(); ++it) {
 			if((*it)->isEntityType(MobTypes::PigZombie)) {
 				PigZombie* pigZombie = (PigZombie*)(*it);
-				pigZombie->alert(sourceEntity);
+				pigZombie->alert(attacker);
 			}
 		}
 	}
-	return super::hurt(sourceEntity, dmg);
+	return true;
 }
 
 void PigZombie::alert( Entity* target ) {
 	attackTargetId = target->entityId;
-	angerTime = 20 * 20 * random.nextInt(20 * 20);
+	angerTime = 400 + random.nextInt(400);
+    stunedTime=0;
 	playAngrySoundIn = random.nextInt(20 * 2);
 }
 
@@ -110,11 +114,8 @@ std::string PigZombie::getDeathSound() {
 }
 
 void PigZombie::dropDeathLoot() {
-	int count = random.nextInt(2);
-	for(int i = 0; i < count; ++i) {
-		// We really should spawn gold nuggets instead of ingots.
-		spawnAtLocation(Item::goldIngot->id, 1);
-	}
+	for(int n=random.nextInt(3);n>0;--n) spawnAtLocation(367,1);
+    for(int n=random.nextInt(3);n>0;--n) spawnAtLocation(371,1);
 }
 
 bool PigZombie::interact( Player* player ) {

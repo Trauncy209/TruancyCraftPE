@@ -26,7 +26,7 @@ public:
 	}
 
     ItemInstance* getItem(int slot) {
-        if (slot >= getContainerSize()) {
+        if ((unsigned int)slot >= (unsigned int)getContainerSize()) {
             return NULL;
         }
         return &items[slot];
@@ -41,12 +41,18 @@ public:
     }
 
 	//@itodo
+    void setItem(int slot, ItemInstance* item) override {
+        setItem(slot,item ? *item : ItemInstance());
+    }
+
     void setItem(int slot, const ItemInstance& item) {
+        if ((unsigned int)slot >= (unsigned int)size) return;
         items[slot] = item;
         //menu->slotsChanged(this);
     }
 
     ItemInstance removeItem(int slot, int count) {
+        if ((unsigned int)slot >= (unsigned int)size || count<=0) return ItemInstance();
         if (!items[slot].isNull()) {
             if (items[slot].count <= count) {
                 ItemInstance item = items[slot];

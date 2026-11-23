@@ -35,6 +35,7 @@ class ExternalFileLevelStorage:
 public:
     ExternalFileLevelStorage(const std::string& levelId, const std::string& fullPath);
 	virtual ~ExternalFileLevelStorage();
+	LevelStorage* createDimensionStorage(int dimension);
 
     LevelData* prepareLevel(Level* level);
 

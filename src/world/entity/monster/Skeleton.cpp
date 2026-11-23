@@ -6,7 +6,8 @@ Skeleton::Skeleton( Level* level )
 	bow(Item::bow, 1),
 	fireCheckTick(0)
 {
-	entityRendererId = ER_SKELETON_RENDERER;
+	health = getMaxHealth();
+    entityRendererId = ER_SKELETON_RENDERER;
 	this->textureName = "mob/skeleton.png";
 }
 

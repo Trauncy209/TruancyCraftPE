@@ -30,12 +30,22 @@ bool NetherBridgeFeature::isFeatureChunk(int x, int z, bool bIsSuperflat)
 	{
 		Random r(level->getSeed());
 		r.nextInt();
-		int chunk = r.nextInt(49);
-		netherFortressX = chunk % 7;
-		netherFortressZ = chunk / 7;
+		int chunk = r.nextInt(25);
+		netherFortressX = 5 + chunk % 5;
+		netherFortressZ = 5 + chunk / 5;
 		isSpotSelected = true;
 	}
 	return (x == netherFortressX && z == netherFortressZ);
+}
+
+void NetherBridgeFeature::apply(ChunkSource*,Level* l,int x,int z,unsigned char*,int) {
+	level=l;
+	if(x<0 || z<0 || x>=CHUNK_CACHE_WIDTH || z>=CHUNK_CACHE_WIDTH) return;
+	isFeatureChunk(x,z,false); // select the single bounded-world origin
+	// Discover the fortress even if its origin lies outside LargeFeature's
+	// search radius of the first explored chunk.
+	random.setSeed(level->getSeed());
+	addFeature(level,netherFortressX,netherFortressZ,x,z,NULL,0);
 }
 
 StructureStart *NetherBridgeFeature::createStructureStart(int x, int z)
@@ -60,5 +70,7 @@ NetherBridgeFeature::NetherBridgeStart::NetherBridgeStart(Level *level, Random *
 	}
 
 	calculateBoundingBox();
-	moveInsideHeights(level, random, 48, 70);
+	int low=48;
+	if(low+boundingBox->getYSpan()>=Level::DEPTH-5) low=Level::DEPTH-6-boundingBox->getYSpan();
+	moveInsideHeights(level, random, low, 70);
 }

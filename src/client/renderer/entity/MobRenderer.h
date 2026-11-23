@@ -38,6 +38,7 @@ public:
 	virtual void renderName(Mob* mob, float x, float y, float z);
 	virtual void renderNameTag(Mob* mob, const std::string& name, float x, float y, float z, int maxDist);
 	virtual void additionalRendering(Mob* mob, float a);
+    virtual std::string getTexture(Mob* mob);
 
 	virtual void onGraphicsReset();
 protected:

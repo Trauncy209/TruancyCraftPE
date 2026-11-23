@@ -244,6 +244,8 @@ bool TileRenderer::tesselateInWorld( Tile* tt, int x, int y, int z )
 		return tesselateRowInWorld(tt, x, y, z);
 	} else if (shape == Tile::SHAPE_TORCH) {
 		return tesselateTorchInWorld(tt, x, y, z);
+	} else if (shape == Tile::SHAPE_PORTAL) {
+		return tesselatePortalInWorld(tt, x, y, z);
 	} else if (shape == Tile::SHAPE_FIRE) {
 		return tesselateFireInWorld(tt, x, y, z);
 		//} else if (shape == Tile::SHAPE_RED_DUST) {
@@ -307,6 +309,20 @@ bool TileRenderer::tesselateTorchInWorld( Tile* tt, int x, int y, int z )
 		tesselateTorch(tt, (float)x, (float)y, (float)z, 0, 0);
 	}
 	return true;
+}
+
+#include "PortalGeometry.h"
+
+bool TileRenderer::tesselatePortalInWorld(Tile* tt, int x, int y, int z)
+{
+    // Infer the same axis from adjoining portal blocks as frame validation.
+    bool alongX = level->getTile(x-1,y,z)==tt->id || level->getTile(x+1,y,z)==tt->id;
+    PortalVertex vertices[8];
+    portalVertices(alongX, float(x), float(y), float(z), vertices);
+    Tesselator& t = Tesselator::instance;
+    t.color(1.f,1.f,1.f,1.f); // emissive purple comes from the animated RGBA texture
+    for (int i=0;i<8;++i) t.vertexUV(vertices[i].x,vertices[i].y,vertices[i].z,vertices[i].u,vertices[i].v);
+    return true;
 }
 
 bool TileRenderer::tesselateFireInWorld( Tile* tt, int x, int y, int z )

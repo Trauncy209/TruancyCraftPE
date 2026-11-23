@@ -177,16 +177,14 @@ public:
     }
 
     void onPlace(Level* level, int x, int y, int z) {
+        // Portal creation replaces this very cell. Never clear it afterwards.
+        if (!level->isClientSide && !level->isJavaServerLevel() &&
+            PortalTile::trySpawnPortal(level, x, y, z, true)) return;
         if (!level->isSolidBlockingTile(x, y - 1, z) && !isValidFireLocation(level, x, y, z)) {
             level->setTile(x, y, z, 0);
             return;
         }
         level->addToTickNextTick(x, y, z, id, getTickDelay());
-
-        // Check if this fire is inside a valid obsidian frame → spawn portal
-        if (PortalTile::trySpawnPortal(level, x, y, z, true)) {
-            level->setTile(x, y, z, 0); // fire is consumed by the portal
-        }
     }
 
     bool isFlammable(int tile) {

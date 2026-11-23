@@ -85,7 +85,7 @@ int Player::startSleepInBed( int x, int y, int z ) {
 		if(Mth::abs(this->x - x) > 3 || Mth::abs(this->y - y) > 4 || Mth::abs(this->z - z) > 3) {
 			return BedSleepingResult::TOO_FAR_AWAY;
 		}
-		if(level->dimension->isNaturalDimension()) {
+		if(level->isJavaServerLevel() ? level->dimension->isNaturalDimension() : !level->dimension->mayRespawn()) {
 			return BedSleepingResult::NOT_POSSIBLE_HERE;
 		}
 		if(level->isDay()) {
@@ -254,32 +254,30 @@ void Player::tick() {
 	if (!level->isClientSide) {
 		foodData.tick(this);
 
-		// Nether portal dimension switch (mirrors 4jcraft ServerPlayer)
-		int tileBelow = level->getTile((int)x, (int)y, (int)z);
-		if (tileBelow == Tile::portalTile->id) {
-			if (changingDimensionDelay > 0) {
-				changingDimensionDelay = 10;
-			} else {
-				isInsidePortal = true;
-			}
-		}
-
-		if (isInsidePortal) {
-			portalTime += 1.0f / 80.0f;
-			if (portalTime >= 1.0f) {
-				portalTime = 1.0f;
-				changingDimensionDelay = 10;
-				int targetDim = (level->dimension->id == -1) ? 0 : -1;
-				if (Minecraft::instance) {
-					Minecraft::instance->changeDimension(targetDim);
-				}
-				isInsidePortal = false;
-			}
-		} else {
-			if (portalTime > 0) portalTime -= 1.0f / 20.0f;
-			if (portalTime < 0) portalTime = 0;
-		}
-		if (changingDimensionDelay > 0) changingDimensionDelay--;
+        // Derive occupancy from the actual body each tick (including negative
+        // coordinates), not a latched tile callback. Switch only after the
+        // entity iteration completes on the owning client thread.
+        bool contact = false;
+        if (!level->isClientSide && !level->isJavaServerLevel() && health > 0) {
+            for (int px=Mth::floor(bb.x0+.001f);px<=Mth::floor(bb.x1-.001f);++px)
+            for (int pz=Mth::floor(bb.z0+.001f);pz<=Mth::floor(bb.z1-.001f);++pz)
+            for (int py=Mth::floor(bb.y0+.001f);py<=Mth::floor(bb.y1-.001f);++py)
+                if (level->getTile(px,py,pz)==Tile::portalTile->id) contact=true;
+        }
+        isInsidePortal = contact;
+        if (changingDimensionDelay > 0) {
+            if (contact) changingDimensionDelay = 80;
+            else --changingDimensionDelay;
+            portalTime = 0;
+        } else if (contact) {
+            // PortalTile owns the first-contact trigger sound; do not emit a
+            // second voice here or depend on a client LocalPlayer type.
+            portalTime = std::min(1.f, portalTime + 1.f/80.f);
+            if (portalTime >= .9999f && Minecraft::instance) {
+                Minecraft::instance->requestDimension(this, level->dimension->id == -1 ? 0 : -1);
+                portalTime = 0;
+            }
+        } else portalTime = std::max(0.f, portalTime - 1.f/20.f);
 	//	if (containerMenu != NULL && !containerMenu->stillValid(this)) {
 	//		closeContainer();
 	//	}
@@ -828,6 +826,7 @@ Pos Player::getRespawnPosition() {
 }
 
 void Player::setRespawnPosition(const Pos& respawnPosition) { // @attn WARNING CHECK THIS THROUGH @fix @todo: rewrite
+    if (respawnPosition.y >= 0 && !level->isJavaServerLevel() && !level->dimension->mayRespawn()) return;
 	if (respawnPosition.y < 0) {
 		playerHasRespawnPosition = false;
 	}

@@ -26,6 +26,19 @@ Recipes::Recipes()
 	ArmorRecipes::addRecipes(this);
 	ClothDyeRecipes::addRecipes(this);
 
+	// Native Nether resource loop: obtained loot must be usable, not dead IDs.
+	addShapelessRecipe(ItemInstance(Item::blazePowder, 2), definition('#', Item::blazeRod));
+	addShapelessRecipe(ItemInstance(Item::magmaCream),
+		definition('#', Item::blazePowder, 'S', Item::slimeBall));
+	addShapedRecipe(ItemInstance(Item::goldIngot), "###", "###", "###", definition('#', Item::goldNugget));
+	addShapelessRecipe(ItemInstance(Item::goldNugget,9), definition('#', Item::goldIngot));
+	addShapedRecipe(ItemInstance(Item::bucket_empty), "# #", " # ", definition('#', Item::ironIngot));
+	addShapedRecipe(ItemInstance(Tile::netherBrick), "##", "##", definition('#', Item::netherbrick));
+	addShapedRecipe(ItemInstance(Tile::netherFence,6), "###", "###", definition('#', Tile::netherBrick));
+	addShapedRecipe(ItemInstance(Tile::quartzBlock), "##", "##", definition('#', Item::netherQuartz));
+	addShapedRecipe(ItemInstance(Tile::quartzBlock,2,2), "#", "#", definition('#', ItemInstance(Tile::quartzBlock,1,0)));
+	addShapedRecipe(ItemInstance(Tile::stairs_quartz,4), "#  ", "## ", "###", definition('#', ItemInstance(Tile::quartzBlock,1,0)));
+
 	addShapedRecipe(ItemInstance(Item::paper, 3), //
 		"###", //
 

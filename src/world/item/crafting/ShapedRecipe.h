@@ -75,9 +75,9 @@ private:
                     else expected = recipeItems[xs + ys * width];
                 }
                 ItemInstance* item = craftSlots->getItem(x, y);
-                if (!item && expected.isNull())
+                if ((!item || item->isNull()) && expected.isNull())
                     continue;
-                if ((item == NULL) ^ expected.isNull())
+                if ((!item || item->isNull()) != expected.isNull())
                     return false;
                 if (expected.id != item->id)
                     return false;

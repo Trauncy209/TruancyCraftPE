@@ -480,6 +480,7 @@ void LevelChunk::load()
             (entity->type==TileEntityType::Chest && tile==Tile::chest->id) ||
             (entity->type==TileEntityType::Furnace && (tile==Tile::furnace->id || tile==Tile::furnace_lit->id)) ||
             (entity->type==TileEntityType::Sign && (tile==Tile::sign->id || tile==Tile::wallSign->id)) ||
+            (entity->type==TileEntityType::MobSpawner && tile==Tile::mobSpawner->id) ||
             (entity->type==TileEntityType::NetherReactor && tile==Tile::netherReactor->id);
         if (matches) setTileEntity(entity->x-xt,entity->y,entity->z-zt,entity);
     };

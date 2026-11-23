@@ -207,7 +207,7 @@ void Mob::baseTick()
 
 	TIMER_POP();
 
-	if (!level->isClientSide) {
+	if (!level->isClientSide && level->raknetInstance) {
 		if (autoSendPosRot) {
 			if (autoSendPosRot && (std::abs(x - sentX) > .1f || std::abs(y - sentY) > .05f || std::abs(z - sentZ) > .1f || std::abs(sentRotX - xRot) > 1 || std::abs(sentRotY - yRot) > 1)) {
 				MoveEntityPacket_PosRot packet(this);
@@ -384,7 +384,7 @@ void Mob::heal( int heal )
 {
 	if (health <= 0) return;
 	health += heal;
-	if (health > 20) health = 20;
+	if (health > getMaxHealth()) health = getMaxHealth();
 	invulnerableTime = invulnerableDuration / 2;
 }
 
@@ -661,7 +661,7 @@ void Mob::addAdditonalSaveData( CompoundTag* entityTag )
 
 void Mob::readAdditionalSaveData( CompoundTag* tag )
 {
-	health = tag->getShort("Health");
+	health = tag->contains("Health") ? tag->getShort("Health") : getMaxHealth();
 	hurtTime = tag->getShort("HurtTime");
 	deathTime = tag->getShort("DeathTime");
 	attackTime = tag->getShort("AttackTime");

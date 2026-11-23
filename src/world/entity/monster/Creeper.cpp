@@ -10,7 +10,8 @@ Creeper::Creeper( Level* level )
 	oldSwell(0),
 	swellDir(-1)
 {
-	entityRendererId = ER_CREEPER_RENDERER;
+	health = getMaxHealth();
+    entityRendererId = ER_CREEPER_RENDERER;
 	this->textureName = "mob/creeper.png";
 
 	entityData.define(DATA_SWELL_DIR, (SynchedEntityData::TypeChar) -1);

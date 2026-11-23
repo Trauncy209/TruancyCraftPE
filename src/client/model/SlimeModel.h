@@ -1,41 +1,21 @@
-#ifndef NET_MINECRAFT_CLIENT_MODEL__SlimeModel_H__
-#define NET_MINECRAFT_CLIENT_MODEL__SlimeModel_H__
-
-//package net.minecraft.client.model;
-// Slime + Magma cube (LavaSlime) share this model. Box maps to the
-// head-region UV (0,0) of the 64x32 / 64x64 slime texture.
-
+#ifndef TCPE_SLIME_MODEL_H
+#define TCPE_SLIME_MODEL_H
 #include "Model.h"
-#include "geom/ModelPart.h"
-#include "../../world/entity/Entity.h"
-
-class SlimeModel: public Model
-{
-    typedef Model super;
+class SlimeModel: public Model {
 public:
-    ModelPart cube;
-
-    SlimeModel(float g = 0)
-    :   cube(0, 0)
-    {
+    ModelPart cube,leftEye,rightEye,mouth;
+    bool shell;
+    explicit SlimeModel(bool shell=false):cube(0,shell?0:16),leftEye(32,0),rightEye(32,4),mouth(32,8),shell(shell) {
         cube.setModel(this);
-        // Single 8x8x8 block centred on origin, textured from (0,0).
-        cube.addBox(-4, -8, -4, 8, 8, 8, g);
-        cube.setPos(0, 8, 0);
+        if(shell)cube.addBox(-4,16,-4,8,8,8);
+        else {
+            cube.addBox(-3,17,-3,6,6,6);
+            leftEye.setModel(this); rightEye.setModel(this); mouth.setModel(this);
+            leftEye.addBox(-3.25f,18,-3.5f,2,2,2);rightEye.addBox(1.25f,18,-3.5f,2,2,2);mouth.addBox(0,21,-3.5f,1,1,1);
+        }
     }
-
-    /*@Override*/
-    void render(Entity* entity, float time, float r, float bob, float yRot, float xRot, float scale) {
-        setupAnim(time, r, bob, yRot, xRot, scale);
-        cube.render(scale);
-    }
-
-    void setupAnim(float time, float r, float bob, float yRot, float xRot, float scale) {
-        cube.yRot = yRot / (float)(180 / Mth::PI);
-        cube.xRot = xRot / (float)(180 / Mth::PI);
-        // gentle idle bob
-        cube.y = 8 + Mth::sin(time * 0.4f) * 0.5f * r;
+    void render(Entity*,float,float,float,float,float,float s) override {
+        cube.render(s);if(!shell){leftEye.render(s);rightEye.render(s);mouth.render(s);}
     }
 };
-
-#endif /*NET_MINECRAFT_CLIENT_MODEL__SlimeModel_H__*/
+#endif
