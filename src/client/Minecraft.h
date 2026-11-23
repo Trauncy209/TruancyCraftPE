@@ -68,7 +68,9 @@ public:
 
 	void handleBuildAction(BuildActionIntention*);
 
-	void toggleDimension(){}
+	void toggleDimension();
+	void changeDimension(int targetDimension);
+	static Minecraft* instance;
 	bool isCreativeMode();
 	void setIsCreativeMode(bool isCreative);
 	void toggleGameMode(bool persistToLevel = true);
@@ -179,6 +181,8 @@ public:
 
 	User*  user;
 	Level* level;
+	Level* netherLevel;
+	Level* overworldLevel;
 
 	LocalPlayer*	player;
 	IInputHolder*	inputHolder;

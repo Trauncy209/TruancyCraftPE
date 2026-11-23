@@ -169,6 +169,11 @@ public:
     std::string name;
     int dimension;
 
+    // Portal dimension-switch state (mirrors 4jcraft ServerPlayer)
+    bool isInsidePortal;
+    float portalTime;
+    int changingDimensionDelay;
+
 	Abilities abilities;
 	SimpleFoodData foodData;
     //Stats stats;

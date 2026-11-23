@@ -20,6 +20,7 @@ Biome* Biome::desert		 = NULL;
 Biome* Biome::plains		 = NULL;
 Biome* Biome::iceDesert		 = NULL;
 Biome* Biome::tundra		 = NULL;
+Biome* Biome::hell		 = NULL;
 
 /*static*/
 Biome::MobList Biome::_emptyMobList;
@@ -122,6 +123,14 @@ void Biome::initBiomes() {
 	plains			= (new FlatBiome())->setColor(0xFFD910)->setName("Plains");
 	iceDesert		= (new FlatBiome())->setColor(0xFFED93)->clearMobs(true, false, false)->setName("Ice Desert")->setSnowCovered()->setLeafColor(0xC4D339);
 	tundra			= (new Biome())->setColor(0x57EBF9)->setName("Tundra")->setSnowCovered()->setLeafColor(0xC4D339);
+	hell				= (new Biome())->setColor(0x351010)->clearMobs(true, true, false)->setName("Nether");
+	hell->topMaterial = (char) Tile::netherrack->id;
+	hell->material = (char) Tile::netherrack->id;
+	// Nether biome mob table — exact 4jcraft HellBiome reference:
+	//   Ghast 50, PigZombie 100, LavaSlime 1 (Blaze is fortress-only via getBridgeEnemies)
+	hell->getMobs(MobCategory::monster).push_back(MobSpawnerData(MobTypes::Ghast, 50, 4, 4));
+	hell->getMobs(MobCategory::monster).push_back(MobSpawnerData(MobTypes::PigZombie, 100, 4, 4));
+	hell->getMobs(MobCategory::monster).push_back(MobSpawnerData(MobTypes::LavaSlime, 1, 4, 4));
 	
 	recalc();
 }
@@ -138,6 +147,7 @@ void Biome::teardownBiomes() {
 	delete plains;			plains    = NULL;
 	delete iceDesert;		iceDesert = NULL;
 	delete tundra;			tundra	  = NULL;
+	delete hell;			hell      = NULL;
 }
 
 Feature* Biome::getTreeFeature( Random* random )

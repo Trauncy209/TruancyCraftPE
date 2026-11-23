@@ -9,6 +9,7 @@
 #include "../WeatherEcology.h"
 
 #include "Tile.h"
+#include "PortalTile.h"
 
 class FireTile: public Tile
 {
@@ -181,6 +182,11 @@ public:
             return;
         }
         level->addToTickNextTick(x, y, z, id, getTickDelay());
+
+        // Check if this fire is inside a valid obsidian frame → spawn portal
+        if (PortalTile::trySpawnPortal(level, x, y, z, true)) {
+            level->setTile(x, y, z, 0); // fire is consumed by the portal
+        }
     }
 
     bool isFlammable(int tile) {

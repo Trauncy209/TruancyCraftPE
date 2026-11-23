@@ -51,6 +51,9 @@ public:
 	static const int Skeleton	= 34;
 	static const int Spider		= 35;
 	static const int PigZombie	= 36;
+	static const int Blaze		= 37;
+	static const int LavaSlime	= 38;
+	static const int Ghast		= 39;
 };
 
 struct ParticleType {

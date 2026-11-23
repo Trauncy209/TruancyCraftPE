@@ -28,6 +28,10 @@
 #include "ArrowRenderer.h"
 #include "PaintingRenderer.h"
 
+#include "../../model/BlazeModel.h"
+#include "../../model/GhastModel.h"
+#include "../../model/SlimeModel.h"
+
 
 /*static*/
 EntityRenderDispatcher* EntityRenderDispatcher::instance = NULL;
@@ -56,6 +60,9 @@ EntityRenderDispatcher::EntityRenderDispatcher()
 	assign( ER_PLAYER_RENDERER,		new PlayerRenderer(new HumanoidModel(), 0));
  assign(ER_JAVA_PLAYER_RENDERER,new PlayerRenderer(new JavaPlayerModel(false),0));
  assign(ER_JAVA_SLIM_RENDERER,new PlayerRenderer(new JavaPlayerModel(true),0));
+	assign( ER_BLAZE_RENDERER,    new MobRenderer(new BlazeModel(), 0));
+	assign( ER_GHAST_RENDERER,    new MobRenderer(new GhastModel(), 0));
+	assign( ER_SLIME_RENDERER,    new MobRenderer(new SlimeModel(), 0));
 	assign( ER_THROWNEGG_RENDERER,  new ItemSpriteRenderer(Item::egg->getIcon(0)));
 	assign( ER_SNOWBALL_RENDERER,   new ItemSpriteRenderer(Item::snowBall->getIcon(0)));
 	assign( ER_PAINTING_RENDERER,   new PaintingRenderer());

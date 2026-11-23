@@ -207,6 +207,8 @@ public:
     static Tile* pumpkin;
     static Tile* hellRock;
     static Tile* hellSand;
+    static Tile* soulSand;
+    static Tile* netherStalk;
     static Tile* lightGem;
 	static Tile* portalTile;
     static Tile* litPumpkin;
@@ -224,6 +226,8 @@ public:
 
 	static Tile* stairs_stoneBrickSmooth;
 	static Tile* netherBrick;
+	static Tile* netherFence;
+	static Tile* netherQuartz;
 	static Tile* netherrack;
 	static Tile* stairs_netherBricks;
 	static Tile* stairs_sandStone;

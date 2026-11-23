@@ -1,6 +1,7 @@
 #include "OptionsFile.h"
 #include <stdio.h>
 #include <string.h>
+#include <cerrno>
 #include <set>
 #include <platform/log.h>
 

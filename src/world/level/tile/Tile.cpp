@@ -5,6 +5,9 @@
 #include "../../entity/item/ItemEntity.h"
 #include "../../item/Item.h"
 #include "../../item/TileItem.h"
+#include "NetherStalkTile.h"
+#include "PortalTile.h"
+#include "OreTile.h"
 
 #include "../../../util/Random.h"
 //#include "locale/Descriptive.h"
@@ -110,6 +113,7 @@ Tile* Tile::water       = NULL;
 Tile* Tile::lava        = NULL;
 FireTile* Tile::fire    = NULL;
 Tile* Tile::invisible_bedrock = NULL;
+Tile* Tile::portalTile  = NULL;
 Tile* Tile::goldBlock   = NULL;
 Tile* Tile::ironBlock   = NULL;
 Tile* Tile::emeraldBlock= NULL;
@@ -151,7 +155,12 @@ Tile* Tile::glowingObsidian = NULL;
 
 Tile* Tile::stairs_stoneBrickSmooth   = NULL;
 Tile* Tile::netherBrick   = NULL;
+Tile* Tile::netherFence   = NULL;
+Tile* Tile::netherQuartz  = NULL;
+Tile* Tile::mobSpawner    = NULL;
 Tile* Tile::netherrack   = NULL;
+Tile* Tile::hellSand     = NULL;
+Tile* Tile::netherStalk  = NULL;
 Tile* Tile::stairs_netherBricks   = NULL;
 Tile* Tile::stairs_sandStone   = NULL;
 Tile* Tile::quartzBlock   = NULL;
@@ -234,7 +243,8 @@ void Tile::initTiles() {
 	fence		= (new FenceTile(85, 4))->init()->setDestroyTime(2.0f)->setExplodeable(5)->setSoundType(SOUND_WOOD)->setCategory(ItemCategory::Structures)->setDescriptionId("fence");
 
 	netherrack = (new Tile(87, 7 + 6 * 16, Material::stone))->init()->setDestroyTime(0.4f)->setSoundType(SOUND_STONE)->setDescriptionId("hellrock");
-	//hellSand = (new HellSandTile(88, 8 + 6 * 16, Material::sand))->init()->setDestroyTime(0.5f)->setSoundType(SOUND_SAND)->setDescriptionId("hellsand");
+	netherQuartz = (new OreTile(153, 11 + 13 * 16))->init()->setDestroyTime(3.0f)->setExplodeable(5)->setSoundType(SOUND_STONE)->setCategory(ItemCategory::Structures)->setDescriptionId("netherQuartz");
+	hellSand = (new Tile(88, 8 + 6 * 16, Material::sand))->init()->setDestroyTime(0.5f)->setSoundType(SOUND_SAND)->setCategory(ItemCategory::Structures)->setDescriptionId("hellsand");
 
 	lightGem	= (new LightGemTile(89, 9 + 16 * 6, Material::glass))->init()->setDestroyTime(0.3f)->setCategory(ItemCategory::Structures)->setSoundType(SOUND_GLASS)->setLightEmission(1.0f)->setDescriptionId("lightgem");
 	invisible_bedrock = (new InvisibleTile(95, 0, Material::stone))->init()->setDestroyTime(-1)->setExplodeable(6000000);//->setSoundType(SOUND_SILENT);
@@ -250,6 +260,10 @@ void Tile::initTiles() {
 
 	stairs_stoneBrickSmooth = (new StairTile(109, Tile::stoneBrickSmooth))->init()->setCategory(ItemCategory::Structures)->setDescriptionId("stairsStoneBrickSmooth");//->sendTileData();
 	netherBrick    = (new Tile(112, 0 + 14 * 16, Material::stone))->init()->setDestroyTime(2.0f)->setExplodeable(10)->setSoundType(SOUND_STONE)->setCategory(ItemCategory::Structures)->setDescriptionId("netherBrick");
+	netherFence    = (new FenceTile(113, 0 + 14 * 16, Material::stone))->init()->setDestroyTime(2.0f)->setExplodeable(10)->setSoundType(SOUND_STONE)->setCategory(ItemCategory::Structures)->setDescriptionId("netherFence");
+	mobSpawner     = (new Tile(52, 4 + 3 * 16, Material::metal))->init()->setDestroyTime(5.0f)->setSoundType(SOUND_METAL)->setCategory(ItemCategory::Structures)->setDescriptionId("mobSpawner");
+	netherStalk    = (new NetherStalkTile(115, 6 + 16 * 7))->init()->setDestroyTime(0.0f)->setSoundType(SOUND_GRAVEL)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("netherStalk");
+	portalTile     = (new PortalTile(90, 12))->init()->setDestroyTime(-1.0f)->setExplodeable(0)->setSoundType(SOUND_STONE)->setCategory(ItemCategory::Mechanisms)->setDescriptionId("portal");
 	stairs_netherBricks = (new StairTile(114, Tile::netherBrick))->init()->setCategory(ItemCategory::Structures)->setDescriptionId("stairsNetherBrick");//->sendTileData();
 	stairs_sandStone = (new StairTile(128, Tile::sandStone))->init()->setCategory(ItemCategory::Structures)->setDescriptionId("stairsSandStone");//->sendTileData();
 

@@ -42,6 +42,15 @@ public:
 			case MobTypes::PigZombie:
 				mob = new PigZombie(level);
 				break;
+			case MobTypes::Blaze:
+				mob = new Blaze(level);
+				break;
+			case MobTypes::LavaSlime:
+				mob = new LavaSlime(level);
+				break;
+			case MobTypes::Ghast:
+				mob = new Ghast(level);
+				break;
 			default:
                 LOGE("Unknown mob type requested: %d\n", mobType);
                 break;

@@ -1,0 +1,83 @@
+#ifndef NET_MINECRAFT_WORLD_LEVEL_LEVELGEN__HellRandomLevelSource_H__
+#define NET_MINECRAFT_WORLD_LEVEL_LEVELGEN__HellRandomLevelSource_H__
+
+//package net.minecraft.world.level.levelgen;
+
+#include "../chunk/ChunkSource.h"
+#include "LargeHellCaveFeature.h"
+#include "NetherBridgeFeature.h"
+#include "synth/PerlinNoise.h"
+#include "../../../SharedConstants.h"
+
+#include <map>
+
+class Level;
+class LevelChunk;
+
+typedef std::map<int, LevelChunk*> ChunkMap;
+
+// Nether terrain generator (port of 4jcraft Minecraft.World/HellRandomLevelSource,
+// adapted to the TCPE ChunkSource / unsigned-char blocks / float PerlinNoise API).
+// Produces a lava floor, netherrack terrain with soul-sand patches and nether
+// stalk, carved by LargeHellCaveFeature. The fortress (NetherBridgeFeature) is
+// layered in postProcess once that structure framework is ported.
+class HellRandomLevelSource: public ChunkSource
+{
+    static const int CHUNK_HEIGHT = 8;
+    static const int CHUNK_WIDTH = 4;
+
+public:
+	HellRandomLevelSource(Level* level, long seed);
+	~HellRandomLevelSource();
+
+	bool hasChunk(int x, int y);
+	bool hasChunkNow(int x, int z);
+	LevelChunk* create(int x, int z);
+	LevelChunk* getChunk(int xOffs, int zOffs);
+	void postProcess(ChunkSource* parent, int xt, int zt);
+
+	bool tick();
+	bool shouldSave();
+	std::string gatherStats();
+
+	Biome::MobList getMobsAt(const MobCategory& mobCategory, int x, int y, int z);
+
+private:
+	void prepareHeights(int xOffs, int zOffs, unsigned char* blocks);
+	void buildSurfaces(int xOffs, int zOffs, unsigned char* blocks);
+	float* getHeights(float* buffer, int x, int y, int z, int xSize, int ySize, int zSize);
+
+	LargeHellCaveFeature caveFeature;
+	NetherBridgeFeature fortressFeature;
+
+	PerlinNoise lperlinNoise1;
+	PerlinNoise lperlinNoise2;
+	PerlinNoise perlinNoise1;
+	PerlinNoise perlinNoise2;
+	PerlinNoise perlinNoise3;
+	PerlinNoise scaleNoise;
+	PerlinNoise depthNoise;
+
+	Level* level;
+	Random random;
+	Random pprandom;
+
+	ChunkMap chunkMap;
+
+	float* buffer;
+	float* pnr;
+	float* ar;
+	float* br;
+	float* sr;
+	float* dr;
+	float* fi;
+	float* fis;
+
+	float sandBuffer[16 * 16];
+	float gravelBuffer[16 * 16];
+	float depthBuffer[16 * 16];
+
+	static const int MAX_BUFFER_SIZE = 1024;
+};
+
+#endif /*NET_MINECRAFT_WORLD_LEVEL_LEVELGEN__HellRandomLevelSource_H__*/

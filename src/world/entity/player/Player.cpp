@@ -16,6 +16,8 @@
 #include "../EntityEvent.h"
 #include "../../Difficulty.h"
 #include "../../item/ArmorItem.h"
+#include "../../level/tile/Tile.h"
+#include "../../../client/Minecraft.h"
 
 const float Player::DEFAULT_WALK_SPEED = 0.1f;
 const float Player::DEFAULT_FLY_SPEED = 0.02f;
@@ -37,7 +39,10 @@ Player::Player(Level* level, bool isCreative)
 	bedOffsetY(0),
 	bedOffsetZ(0),
 	respawnPosition(0, -1, 0),
-	allPlayersSleeping(false)
+	allPlayersSleeping(false),
+	isInsidePortal(false),
+	portalTime(0),
+	changingDimensionDelay(20)
 {
 	canRemove = false;
 
@@ -248,6 +253,33 @@ void Player::tick() {
 
 	if (!level->isClientSide) {
 		foodData.tick(this);
+
+		// Nether portal dimension switch (mirrors 4jcraft ServerPlayer)
+		int tileBelow = level->getTile((int)x, (int)y, (int)z);
+		if (tileBelow == Tile::portalTile->id) {
+			if (changingDimensionDelay > 0) {
+				changingDimensionDelay = 10;
+			} else {
+				isInsidePortal = true;
+			}
+		}
+
+		if (isInsidePortal) {
+			portalTime += 1.0f / 80.0f;
+			if (portalTime >= 1.0f) {
+				portalTime = 1.0f;
+				changingDimensionDelay = 10;
+				int targetDim = (level->dimension->id == -1) ? 0 : -1;
+				if (Minecraft::instance) {
+					Minecraft::instance->changeDimension(targetDim);
+				}
+				isInsidePortal = false;
+			}
+		} else {
+			if (portalTime > 0) portalTime -= 1.0f / 20.0f;
+			if (portalTime < 0) portalTime = 0;
+		}
+		if (changingDimensionDelay > 0) changingDimensionDelay--;
 	//	if (containerMenu != NULL && !containerMenu->stillValid(this)) {
 	//		closeContainer();
 	//	}

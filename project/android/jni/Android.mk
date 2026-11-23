@@ -276,6 +276,19 @@ LOCAL_SRC_FILES += ../../../src/world/level/WeatherEcology.cpp \
 # Java connection, authoritative world, lighting, entities and model rendering.
 LOCAL_SRC_FILES += ../../../src/network/JavaServerConnection.cpp
 LOCAL_SRC_FILES += $(patsubst $(LOCAL_PATH)/%,%,$(wildcard $(LOCAL_PATH)/../../../src/network/java/*.cpp))
+# Nether port (4jcraft -> TCPE): new dimension, mobs, levelgen and structure sources.
+LOCAL_SRC_FILES += ../../../src/world/level/dimension/HellDimension.cpp \
+                   ../../../src/world/entity/monster/Blaze.cpp \
+                   ../../../src/world/entity/monster/Ghast.cpp \
+                   ../../../src/world/entity/monster/LavaSlime.cpp \
+                   ../../../src/world/entity/monster/Slime.cpp \
+                   ../../../src/world/level/levelgen/HellRandomLevelSource.cpp \
+                   ../../../src/world/level/levelgen/NetherBridgeFeature.cpp \
+                   ../../../src/world/level/levelgen/NetherBridgePieces.cpp \
+                   ../../../src/world/level/levelgen/StructureFeature.cpp \
+                   ../../../src/world/level/levelgen/StructurePiece.cpp \
+                   ../../../src/world/level/levelgen/StructureStart.cpp \
+                   ../../../src/world/level/levelgen/BoundingBox.cpp
 LOCAL_SHARED_LIBRARIES += tcpe_java_network
 LOCAL_C_INCLUDES += $(TCPE_PORT_ROOT)/include
 LOCAL_CPP_FEATURES := exceptions rtti

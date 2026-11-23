@@ -108,6 +108,7 @@
 #ifdef CREATORMODE
 #include "../server/CreatorLevel.h"
 #endif
+#include "../world/level/dimension/Dimension.h"
 #include "../network/packet/AdventureSettingsPacket.h"
 #include "../network/packet/SetSpawnPositionPacket.h"
 #include "../network/command/CommandServer.h"
@@ -177,9 +178,13 @@ int Minecraft::customDebugId = Minecraft::CDI_NONE;
 
 bool Minecraft::useAmbientOcclusion = false;
 
+Minecraft* Minecraft::instance = NULL;
+
 Minecraft::Minecraft()
 :	user(NULL),
 	level(NULL),
+	netherLevel(NULL),
+	overworldLevel(NULL),
     javaSession(NULL),
 	player(NULL),
 	cameraTargetPlayer(NULL),
@@ -253,6 +258,7 @@ Minecraft::Minecraft()
 	soundEngine->init(this, &options);
 #endif
 	//setupPieces();
+	instance = this;
 }
 
 Minecraft::~Minecraft()
@@ -369,6 +375,61 @@ void Minecraft::setLevel(Level* level, const std::string& message /* ="" */, Loc
 	this->_running = true;
 }
 
+void Minecraft::toggleDimension() {
+	changeDimension(level->dimension->id == Dimension::NETHER ? 0 : Dimension::NETHER);
+}
+
+void Minecraft::changeDimension(int targetDimension) {
+	if (!level || !player) return;
+	int currentDim = level->dimension->id;
+	if (currentDim == targetDimension) return;
+
+	// Create the Nether level on first entry
+	if (targetDimension == Dimension::NETHER && !netherLevel) {
+		MemoryLevelStorage* netherStorage = new MemoryLevelStorage();
+		Dimension* hellDim = Dimension::getNew(Dimension::NETHER);
+		LevelSettings netherSettings(level->getLevelData()->getSeed(),
+			level->getLevelData()->getGameType());
+		netherLevel = new ServerLevel(netherStorage, "nether", netherSettings,
+			level->getLevelData()->getGeneratorVersion(), hellDim);
+	}
+
+	// Track the overworld level explicitly so the return trip works
+	if (overworldLevel == NULL) overworldLevel = level;
+
+	Level* target = (targetDimension == Dimension::NETHER) ? netherLevel : overworldLevel;
+	Level* source = (targetDimension == Dimension::NETHER) ? overworldLevel : netherLevel;
+
+	// Save player position from source
+	float px = player->x, py = player->y, pz = player->z;
+
+	// Remove player from source level
+	source->removeEntity(player);
+
+	// Scale coordinates for Nether (1:8 ratio)
+	if (targetDimension == Dimension::NETHER) {
+		px /= 8.0f; pz /= 8.0f;
+	} else {
+		px *= 8.0f; pz *= 8.0f;
+	}
+
+	// Add player to target level
+	target->addEntity(player);
+	player->moveTo(px, py, pz, player->yRot, player->xRot);
+	player->level = target;
+
+	// Switch the active level pointer
+	this->level = target;
+
+	// Update player's dimension field
+	player->dimension = targetDimension;
+
+	// Reset portal state
+	player->isInsidePortal = false;
+	player->portalTime = 0;
+	player->changingDimensionDelay = 20;
+}
+
 void Minecraft::leaveGame(bool renameLevel /*=false*/)
 {
     stopJavaServer();
@@ -390,9 +451,8 @@ void Minecraft::leaveGame(bool renameLevel /*=false*/)
     }
     _hasSignaledGeneratingLevelFinished = true;
 
-	isGeneratingLevel = false;
-	bool saveLevel = level && (!level->isClientSide || renameLevel);
-
+isGeneratingLevel = false;
+bool saveLevel = level && (!level->isClientSide || renameLevel);
 	raknetInstance->disconnect();
 	if (saveLevel) {
         // Native metadata/entities must be written before level destruction;
