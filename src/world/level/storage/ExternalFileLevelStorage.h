@@ -76,6 +76,7 @@ public:
 private:
 	std::string levelId;
 	std::string levelPath;
+    std::string networkPlayerPath;
 	LevelData* loadedLevelData;
 	RegionFile* regionFile;
 	RegionFile* entitiesFile;

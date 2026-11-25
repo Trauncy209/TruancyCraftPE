@@ -13,6 +13,8 @@ public:
 
 	int entityId;
 	float x, y, z;
+    unsigned nativeEpoch = 0;
+    int nativeDimension = 0;
 
 	StartGamePacket()
 	{
@@ -40,6 +42,7 @@ public:
 		bitStream->Write(x);
 		bitStream->Write(y);
 		bitStream->Write(z);
+        if (nativeEpoch) { bitStream->Write(uint32_t(0x4e445631)); bitStream->Write(nativeEpoch); bitStream->Write(nativeDimension); }
 	}
 
 	void read(RakNet::BitStream* bitStream)
@@ -51,6 +54,11 @@ public:
 		bitStream->Read(x);
 		bitStream->Read(y);
 		bitStream->Read(z);
+        uint32_t magic = 0;
+        if (bitStream->Read(magic) && magic == 0x4e445631) {
+            if (!bitStream->Read(nativeEpoch) || !bitStream->Read(nativeDimension) ||
+                (nativeDimension != 0 && nativeDimension != -1)) nativeEpoch = 0;
+        }
 	}
 
 	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)

@@ -69,7 +69,7 @@ class DedicatedApp:public NinecraftApp {
 public:
     ~DedicatedApp(){close();}
     void finishLoading(){if(level&&!isGeneratingLevel&&!_hasSignaledGeneratingLevelFinished)_levelGenerated();}
-    void save(){if(level){level->saveGame();level->getChunkSource()->saveAll(true);}}
+    void save(){saveNativeWorlds();}
     void close(){if(level){finishLoading();leaveGame();}}
 };
 }

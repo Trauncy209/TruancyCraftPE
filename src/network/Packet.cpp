@@ -3,6 +3,7 @@
 #include "../world/level/chunk/LevelChunk.h"
 
 #include "packet/PacketInclude.h"
+#include "packet/NativeDimensionPacket.h"
 
 Packet::Packet()
 :	priority(HIGH_PRIORITY),
@@ -14,6 +15,7 @@ Packet* MinecraftPackets::createPacket(int id)
 	Packet* packet = NULL;
 
 	switch (id - ID_USER_PACKET_ENUM) {
+    case PACKET_NATIVE_DIMENSION: packet = new NativeDimensionPacket(); break;
 	default:
 		break;
 

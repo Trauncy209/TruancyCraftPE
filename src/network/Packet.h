@@ -88,6 +88,8 @@ enum MinecraftPacketIds
     PACKET_WEATHER, // append-only native TCPE extension; existing IDs remain unchanged
     PACKET_WEATHER_LIGHTNING,
     PACKET_COMPRESSED_CHUNKDATA, // negotiated per request; legacy IDs unchanged
+    PACKET_NATIVE_DIMENSION,
+    PACKET_NATIVE_DIMENSION_FRAME,
 /*
 	PACKET_PRELOGIN,
 	PACKET_CHAT,

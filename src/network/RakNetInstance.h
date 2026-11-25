@@ -30,6 +30,7 @@ class IRakNetInstance
 {
 public:
     virtual ~IRakNetInstance() {}
+    virtual void setNativeFrameState(int dimension, unsigned epoch) {}
 
 	virtual bool host(const std::string& localName, int port, int maxConnections = 4) { return false; }
 	virtual bool connect(const char* host, int port) { return false; }
@@ -66,7 +67,10 @@ public:
 
 class RakNetInstance: public IRakNetInstance
 {
+    int nativeDimension = 0;
+    unsigned nativeEpoch = 0;
 public:
+    void setNativeFrameState(int dimension, unsigned epoch) { nativeDimension = dimension; nativeEpoch = epoch; }
     bool listingActive() const;
 
 	RakNetInstance();

@@ -44,9 +44,9 @@ void GameMode::interact(Player* player, Entity* entity) {
 
 /*virtual*/
 void GameMode::attack(Player* player, Entity* entity) {
-	if (minecraft->level->adventureSettings.noPvP && entity->isPlayer())
+	if (player->level->adventureSettings.noPvP && entity->isPlayer())
 		return;
-	if (minecraft->level->adventureSettings.noPvM && entity->isMob())
+	if (player->level->adventureSettings.noPvM && entity->isMob())
 		return;
     player->attack(entity);
 }
@@ -93,7 +93,7 @@ bool GameMode::destroyBlock(int x, int y, int z, int face) {
 
 		if (minecraft->isOnline()) {
 			RemoveBlockPacket packet(minecraft->player, x, y, z);
-			minecraft->raknetInstance->send(packet);
+			minecraft->level->raknetInstance->send(packet);
 		}
 	}
     return changed;
@@ -114,7 +114,7 @@ bool GameMode::useItemOn(Player* player, Level* level, ItemInstance* item, int x
 #endif
 	if(level->isClientSide) {
 		UseItemPacket packet(x, y, z, face, item, player->entityId, clickX, clickY, clickZ);
-		minecraft->raknetInstance->send(packet);
+		minecraft->level->raknetInstance->send(packet);
 	}
     int t = level->getTile(x, y, z);
 	if (t == Tile::invisible_bedrock->id) return false;
@@ -151,7 +151,7 @@ bool GameMode::useItem( Player* player, Level* level, ItemInstance* item ) {
 	ItemInstance* itemInstance = item->use(level, player);
 	if(level->isClientSide) {
 		UseItemPacket packet(item, player->entityId, player->aimDirection);
-		minecraft->raknetInstance->send(packet);
+		minecraft->level->raknetInstance->send(packet);
 	}
 	if (itemInstance != item || (itemInstance != NULL && itemInstance->count != oldCount)) {
 	    //player.inventory.items[player.inventory.selected] = itemInstance;
@@ -182,9 +182,9 @@ void GameMode::initPlayer( Player* player ) {
 }
 
 void GameMode::releaseUsingItem(Player* player){
-	if(minecraft->level->isClientSide) {
+	if(player->level->isClientSide) {
 		PlayerActionPacket packet(PlayerActionPacket::RELEASE_USE_ITEM,  0, 0, 0, 0, player->entityId);
-		minecraft->raknetInstance->send(packet);
+		minecraft->level->raknetInstance->send(packet);
 	}
 #ifndef STANDALONE_SERVER
     if(minecraft->player==player && minecraft->player->nativeTransactionsEnabled()) { minecraft->player->nativeStopUsingItem();return; }

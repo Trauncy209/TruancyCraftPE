@@ -387,10 +387,13 @@ void Minecraft::toggleDimension() {
 }
 
 void Minecraft::requestDimension(Player* who, int targetDimension) {
-    // Native multiplayer needs a respawn protocol; never transfer the singleton
-    // on behalf of a remote player or interfere with Java server dimensions.
+    if (who && who != player) {
+        if (auto* server = dynamic_cast<ServerSideNetworkHandler*>(netCallback)) server->queueDimension(who, targetDimension);
+        return;
+    }
     if (who && who == player && level && !level->isClientSide && !level->isJavaServerLevel() &&
-        level->players.size() == 1 && who->level == level && !who->removed && who->health > 0 &&
+        (level->players.size() == 1 || dynamic_cast<ServerSideNetworkHandler*>(netCallback)) &&
+        who->level == level && !who->removed && who->health > 0 &&
         level->getEntity(who->entityId) == who)
         pendingNativeDimension = targetDimension;
 }
@@ -430,6 +433,7 @@ Level* Minecraft::getNativeDimension(int targetDimension) {
         netherLevel->getLevelData()->setDimension(Dimension::NETHER);
         netherLevel->difficulty = overworldLevel->difficulty;
         netherLevel->loadEntities();
+        if (auto* server = dynamic_cast<ServerSideNetworkHandler*>(netCallback)) server->registerLevel(netherLevel);
     }
     if (netherLevel && overworldLevel) {
         netherLevel->getLevelData()->setGameType(overworldLevel->getLevelData()->getGameType());
@@ -447,8 +451,7 @@ void Minecraft::attachNativeDimension(Level* target, float x, float y, float z, 
     hitResult = HitResult();
     // Detach before changing coordinates: the source chunk uses the old slot.
     source->detachEntityForTransfer(player);
-    if (ServerSideNetworkHandler* handler = dynamic_cast<ServerSideNetworkHandler*>(netCallback))
-        source->removeListener(handler);
+
     player->level = target;
     player->dimension = target->dimension->id;
     player->removed = false;
@@ -460,7 +463,8 @@ void Minecraft::attachNativeDimension(Level* target, float x, float y, float z, 
     player->fallDistance = 0;
     target->addEntity(player);
     level = target;
-    target->raknetInstance = raknetInstance;
+    if (auto* server = dynamic_cast<ServerSideNetworkHandler*>(netCallback)) server->registerLevel(target);
+    else target->raknetInstance = raknetInstance;
     if (gameMode) gameMode->initLevel(target);
 #ifndef STANDALONE_SERVER
     if (levelRenderer) levelRenderer->setLevel(target);
@@ -477,7 +481,8 @@ void Minecraft::attachNativeDimension(Level* target, float x, float y, float z, 
 void Minecraft::changeDimension(int targetDimension) {
     if (!level || !player || player->removed || player->health <= 0 || player->level != level ||
         level->getEntity(player->entityId) != player || level->isClientSide ||
-        level->isJavaServerLevel() || level->players.size() != 1 ||
+        level->isJavaServerLevel() ||
+        (level->players.size() != 1 && !dynamic_cast<ServerSideNetworkHandler*>(netCallback)) ||
         targetDimension == level->dimension->id) return;
     Level* target = getNativeDimension(targetDimension);
     if (!target) return;
@@ -855,6 +860,17 @@ void Minecraft::tick(int nTick, int maxTick) {
 
 			TIMER_POP_PUSH("level");
 			level->tickEntities();
+            if (!level->isClientSide && !level->isJavaServerLevel()) {
+                Level* current = level;
+                for (Level* world : {overworldLevel, netherLevel}) {
+                    if (!world || world == current || world->players.empty()) continue;
+                    world->difficulty = options.difficulty;
+                    world->tick();
+                    world->tickEntities();
+                    world->updateLights();
+                }
+                if (auto* server = dynamic_cast<ServerSideNetworkHandler*>(netCallback)) server->processDimensionTransfers();
+            }
             processPendingDimension();
 #ifdef ANDROID
             if (level->isClientSide && !level->isJavaServerLevel() && player) {
@@ -1825,7 +1841,7 @@ void Minecraft::respawnPlayer() {
 
 	// tell server (or other client) that we re-spawned
 	RespawnPacket packet(player);
-	raknetInstance->send(packet);
+	player->level->raknetInstance->send(packet);
 }
 
 void Minecraft::onGraphicsReset()

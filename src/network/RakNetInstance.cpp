@@ -290,6 +290,8 @@ bool RakNetInstance::connect(const char* host, int port)
 
 void RakNetInstance::disconnect()
 {
+    nativeEpoch = 0;
+    nativeDimension = 0;
     nativeStatus->stop();
 	if (rakPeer->IsActive())
 	{
@@ -376,6 +378,7 @@ bool RakNetInstance::isMyLocalGuid(const RakNet::RakNetGUID& guid)
 	return rakPeer->IsActive() && rakPeer->GetMyGUID() == guid;
 }
 
+#include "packet/NativeDimensionPacket.h"
 void RakNetInstance::runEvents(NetEventCallback* callback)
 {
     if(_isServer)nativeStatus->update(
@@ -387,6 +390,15 @@ void RakNetInstance::runEvents(NetEventCallback* callback)
 
 	while ((currentEvent = rakPeer->Receive()) != NULL)
 	{
+        // Callbacks may synchronously disconnect and clear RakPeer's packet pool.
+        // Release the pooled packet before dispatch; keep its metadata and bytes
+        // alive locally until handling completes.
+        RakNet::Packet event = *currentEvent;
+        std::vector<unsigned char> eventBytes;
+        if (event.data && event.length) eventBytes.assign(event.data, event.data + event.length);
+        rakPeer->DeallocatePacket(currentEvent);
+        event.data = eventBytes.empty() ? NULL : eventBytes.data();
+        currentEvent = &event;
 		std::vector<unsigned char> rewrittenPacket;
 		unsigned char* packetData = currentEvent->data;
 		int length = currentEvent->length;
@@ -394,7 +406,6 @@ void RakNetInstance::runEvents(NetEventCallback* callback)
 		if (!_isServer && _clientProtocol == CLIENT_PROTOCOL_RAKET_COMPAT && packetData && packetData[0] >= ID_USER_PACKET_ENUM) {
 			if (rewriteIncomingRaketPacket(packetData, length, rewrittenPacket)) {
 				if (rewrittenPacket.empty()) {
-					rakPeer->DeallocatePacket(currentEvent);
 					continue;
 				}
 				packetData = &rewrittenPacket[0];
@@ -402,8 +413,22 @@ void RakNetInstance::runEvents(NetEventCallback* callback)
 			}
 		}
 
+		if (!packetData || length < 1) continue;
 		int packetId = packetData[0];
 		RakNet::BitStream activeBitStream(packetData + 1, length - 1, false);
+        bool framed = packetId == ID_USER_PACKET_ENUM + PACKET_NATIVE_DIMENSION_FRAME;
+        int frameDimension = 0;
+        unsigned frameEpoch = 0;
+        if (framed) {
+            RakNet::MessageID inner = 0;
+            if (!activeBitStream.Read(frameDimension) || !activeBitStream.Read(frameEpoch) ||
+                !activeBitStream.Read(inner) || !frameEpoch ||
+                (frameDimension != 0 && frameDimension != -1) || inner < ID_USER_PACKET_ENUM ||
+                inner == ID_USER_PACKET_ENUM + PACKET_NATIVE_DIMENSION_FRAME) {
+                continue;
+            }
+            packetId = inner;
+        }
 
 		if (callback) {
 			if (packetId < ID_USER_PACKET_ENUM)
@@ -454,16 +479,16 @@ void RakNetInstance::runEvents(NetEventCallback* callback)
 
 				if (isStatusPacket || _isServer || _isLoggedIn) {
 
-					if (Packet* packet = MinecraftPackets::createPacket(packetId)) {
-						packet->read(&activeBitStream);
-						packet->handle(currentEvent->guid, callback);
-						delete packet;
-					}
+                    NetEventCallback* routed = callback->routePacket(currentEvent->guid, framed, frameDimension, frameEpoch, userPacketId);
+                    if (routed) if (Packet* packet = MinecraftPackets::createPacket(packetId)) {
+                        packet->read(&activeBitStream);
+                        packet->handle(currentEvent->guid, routed);
+                        delete packet;
+                    }
 				}
 			}
 		}
 
-		rakPeer->DeallocatePacket(currentEvent);
 		//delete activeBitStream;
 	}
 
@@ -492,6 +517,12 @@ void RakNetInstance::runEvents(NetEventCallback* callback)
 }
 
 void RakNetInstance::send(Packet& packet) {
+    if (!_isServer && nativeEpoch && _clientProtocol == CLIENT_PROTOCOL_CLASSIC) {
+        NativeDimensionFrame frame(packet, nativeDimension, nativeEpoch);
+        RakNet::BitStream wire; frame.write(&wire);
+        rakPeer->Send(&wire, frame.priority, frame.reliability, 0, serverGuid, false);
+        return;
+    }
 	RakNet::BitStream bitStream;
 	packet.write(&bitStream);
 	if (_isServer)

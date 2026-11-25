@@ -4,6 +4,7 @@
 //package net.minecraft.world.level.storage;
 
 #include <vector>
+#include "../../../platform/log.h"
 
 #include "LevelStorage.h"
 #include "../chunk/storage/MemoryChunkStorage.h"

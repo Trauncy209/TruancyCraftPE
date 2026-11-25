@@ -35,6 +35,8 @@ typedef struct IntPair {
 class ClientSideNetworkHandler : public NetEventCallback
 {
 public:
+    NetEventCallback* routePacket(const RakNet::RakNetGUID&, bool, int, unsigned, int);
+    void handle(const RakNet::RakNetGUID&, NativeDimensionPacket*);
 	ClientSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance, double (*joinClock)() = NULL);
 	virtual ~ClientSideNetworkHandler();
 
@@ -108,6 +110,8 @@ private:
 	RakNet::RakNetGUID serverGuid;
 	NativeJoinState joinState;
 	bool authoritativeInventory = false;
+    unsigned nativeEpoch = 0;
+    int nativeDimension = 0;
     double (*joinClock)();
 
 	BlockUpdateList	bufferedBlockUpdates;

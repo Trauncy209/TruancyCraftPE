@@ -152,6 +152,7 @@ public:
 ExternalFileLevelStorage::ExternalFileLevelStorage(const std::string& levelId, const std::string& fullPath)
 :	levelId(levelId),
 	levelPath(fullPath),
+    networkPlayerPath(fullPath),
 	loadedLevelData(NULL),
 	regionFile(NULL),
 	entitiesFile(NULL),
@@ -186,7 +187,9 @@ ExternalFileLevelStorage::~ExternalFileLevelStorage()
 // hex-encoded name as the stable key; never use a connection GUID or raw path.
 LevelStorage* ExternalFileLevelStorage::createDimensionStorage(int dimension) {
     if (dimension != -1) return NULL;
-    return new ExternalFileLevelStorage(levelId + "/DIM-1", levelPath + "/DIM-1");
+    ExternalFileLevelStorage* storage = new ExternalFileLevelStorage(levelId + "/DIM-1", levelPath + "/DIM-1");
+    storage->networkPlayerPath = networkPlayerPath;
+    return storage;
 }
 
 static std::string nativePlayerKey(const std::string& name) {
@@ -205,7 +208,7 @@ bool ExternalFileLevelStorage::saveNetworkPlayer(Player* player) {
     if (!player) return false;
     const std::string key = nativePlayerKey(player->name);
     if (key.empty()) return false;
-    const std::string dir = levelPath + "/players";
+    const std::string dir = networkPlayerPath + "/players";
 #ifdef _WIN32
     _mkdir(dir.c_str());
 #else
@@ -262,7 +265,7 @@ bool ExternalFileLevelStorage::saveNetworkPlayer(Player* player) {
 int ExternalFileLevelStorage::loadNetworkPlayer(Player* player) {
     const std::string key = nativePlayerKey(player->name);
     if (key.empty()) return -1;
-    const std::string path = levelPath + "/players/" + key + ".dat";
+    const std::string path = networkPlayerPath + "/players/" + key + ".dat";
     FILE* file = fopen(path.c_str(), "rb");
     if (!file) return errno == ENOENT ? 0 : -1;
     fseek(file, 0, SEEK_END); long size = ftell(file); rewind(file);

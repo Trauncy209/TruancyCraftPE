@@ -6,6 +6,11 @@
 #include "../raknet/RakNetTypes.h"
 #include "../world/level/LevelListener.h"
 #include <vector>
+#include <map>
+#include <memory>
+#include <cstdint>
+class NativeLevelTransport;
+class NativeLevelListener;
 
 class Minecraft;
 class Level;
@@ -16,6 +21,11 @@ class Player;
 class ServerSideNetworkHandler : public NetEventCallback, public LevelListener
 {
 public:
+    void registerLevel(Level* world);
+    void queueDimension(Player* player, int destination);
+    void processDimensionTransfers();
+    NetEventCallback* routePacket(const RakNet::RakNetGUID&, bool, int, unsigned, int);
+    void handle(const RakNet::RakNetGUID&, NativeDimensionPacket*);
 	ServerSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance);
 	virtual ~ServerSideNetworkHandler();
 
@@ -66,6 +76,22 @@ public:
 
 	void displayGameMessage(const std::string& message);
 private:
+    friend class NativeLevelTransport;
+    friend class NativeLevelListener;
+    struct DimensionSession {
+        Player* player = NULL;
+        unsigned epoch = 0;
+        bool awaiting = false;
+    };
+    std::map<uint64_t, DimensionSession> dimensionSessions;
+    std::map<Level*, std::unique_ptr<NativeLevelTransport>> levelTransports;
+    std::map<Level*, std::unique_ptr<NativeLevelListener>> levelListeners;
+    std::vector<std::pair<int,int>> queuedTransfers;
+    IRakNetInstance* connection;
+    void selectLevel(Level*);
+    void sendScoped(Level*, const RakNet::RakNetGUID&, Packet&);
+    void broadcastScoped(Level*, Packet&, const RakNet::RakNetGUID&);
+    void sendSnapshot(Player*);
 
 	void redistributePacket(Packet* packet, const RakNet::RakNetGUID& fromPlayer);
 	Player* getPlayer(const RakNet::RakNetGUID& source);

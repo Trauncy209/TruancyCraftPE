@@ -2,6 +2,7 @@
 #define NET_MINECRAFT_NETWORK_PACKET__LoginPacket_H__
 
 #include "../Packet.h"
+#include <cstdint>
 
 class LoginPacket : public Packet
 {
@@ -9,6 +10,7 @@ public:
 	RakNet::RakString clientName;
 	int clientNetworkVersion;
 	int clientNetworkLowestSupportedVersion;
+    bool nativeDimensions = false;
 
 	LoginPacket()
 	:	clientNetworkVersion(-1),
@@ -29,6 +31,7 @@ public:
 		bitStream->Write(clientName);
 		bitStream->Write(clientNetworkVersion);
 		bitStream->Write(clientNetworkLowestSupportedVersion);
+        bitStream->Write(uint32_t(0x4e445631));
 	}
 
 	void read(RakNet::BitStream* bitStream)
@@ -40,6 +43,8 @@ public:
 			bitStream->Read(clientNetworkVersion);
 			bitStream->Read(clientNetworkLowestSupportedVersion);
 		}
+        uint32_t magic = 0;
+        nativeDimensions = bitStream->Read(magic) && magic == 0x4e445631;
 	}
 
 	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)

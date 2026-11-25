@@ -1,6 +1,9 @@
 #include "packet/WeatherLightningPacket.h"
 #include "../world/level/WeatherLightningRuntime.h"
 #include "packet/WeatherPacket.h"
+#include "packet/NativeDimensionPacket.h"
+#include "../world/level/storage/LevelStorage.h"
+#include "../world/level/storage/MemoryLevelStorage.h"
 
 #include "ClientSideNetworkHandler.h"
 #include <chrono>
@@ -109,12 +112,16 @@ bool ClientSideNetworkHandler::isChunkLoaded(int x, int z)
 }
 
 void ClientSideNetworkHandler::beginJoin() {
+    nativeEpoch = 0; nativeDimension = 0;
+    raknetInstance->setNativeFrameState(0, 0);
     joinState.begin(joinClock());
     authoritativeInventory = false;
     serverGuid = RakNet::UNASSIGNED_RAKNET_GUID;
 }
 
 void ClientSideNetworkHandler::cancelJoin() {
+    nativeEpoch = 0;
+    raknetInstance->setNativeFrameState(0, 0);
     // Invalidate callbacks before closing the transport. A queued StartGame must
     // never install a world behind an error screen or after returning to menus.
     joinState.cancel();
@@ -219,8 +226,11 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGam
         // This argument selects terrain bounds, not the level.dat format.
         // Using StorageVersion silently turned infinite servers into finite
         // client worlds, so negative spawn chunks could never become ready.
-        generatorVersion);
+        generatorVersion, Dimension::getNew(packet->nativeEpoch ? packet->nativeDimension : 0));
 	level->isClientSide = true;
+    nativeEpoch = packet->nativeEpoch;
+    nativeDimension = nativeEpoch ? packet->nativeDimension : 0;
+    raknetInstance->setNativeFrameState(nativeDimension, nativeEpoch);
 
 	bool isCreative = (packet->gameType == GameType::Creative);
 	LocalPlayer* player = new LocalPlayer(minecraft, level, minecraft->user, level->dimension->id, isCreative);
@@ -232,6 +242,51 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGam
 
 	minecraft->setLevel(level, "ClientSideNetworkHandler -> setLevel", player);
 	minecraft->setIsCreativeMode(isCreative);
+}
+
+NetEventCallback* ClientSideNetworkHandler::routePacket(const RakNet::RakNetGUID& source, bool framed, int dimension, unsigned epoch, int type) {
+    if (source != serverGuid || !joinState.active()) return NULL;
+    if (type == PACKET_NATIVE_DIMENSION) return !framed && nativeEpoch ? this : NULL;
+    if (nativeEpoch) return framed && epoch == nativeEpoch && dimension == nativeDimension ? this : NULL;
+    return framed ? NULL : this;
+}
+
+void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, NativeDimensionPacket* packet) {
+    if (source != serverGuid || !joinState.active() || !level || !minecraft->player ||
+        !packet->valid || packet->acknowledgement || !nativeEpoch ||
+        packet->epoch != nativeEpoch + 1 || level->isJavaServerLevel() ||
+        !minecraft->isLevelGenerated()) return;
+    const int generator = LevelSettings::validateGeneratorVersion(packet->generator);
+    Level* previous = level;
+    auto* destination = new MultiPlayerLevel(new MemoryLevelStorage(), "native-remote-dimension",
+        LevelSettings(packet->seed, minecraft->isCreativeMode() ? GameType::Creative : GameType::Survival, generator),
+        generator, Dimension::getNew(packet->dimension));
+    destination->isClientSide = true;
+    minecraft->player->nativeInventoryReady = false;
+    minecraft->player->nativeTransactions.reset();
+    minecraft->player->stopUsingItem();
+    bufferedBlockUpdates.clear();
+    clearChunksLoaded();
+    nativeEpoch = packet->epoch;
+    nativeDimension = packet->dimension;
+    raknetInstance->setNativeFrameState(nativeDimension, nativeEpoch);
+    minecraft->attachNativeDimension(destination, packet->x, packet->y, packet->z, false);
+    minecraft->player->yRot = minecraft->player->yRotO = packet->yaw;
+    minecraft->player->xRot = minecraft->player->xRotO = packet->pitch;
+    level = destination;
+    LevelStorage* oldStorage = previous->getLevelStorage();
+    delete previous;
+    oldStorage->closeAll();
+    delete oldStorage;
+    NativeDimensionPacket ack = *packet;
+    ack.acknowledgement = true;
+    raknetInstance->send(ack);
+    arrangeRequestChunkOrder();
+    requestNextChunk();
+#ifndef STANDALONE_SERVER
+    minecraft->soundEngine->update(minecraft->player, 1.f);
+    level->playSound(minecraft->player, "portal.travel", 1.f, 1.f);
+#endif
 }
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MessagePacket* packet)

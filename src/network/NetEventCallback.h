@@ -11,6 +11,7 @@ class LoginStatusPacket;
 class MessagePacket;
 class SetTimePacket;
 class StartGamePacket;
+class NativeDimensionPacket;
 class AddEntityPacket;
 class AddMobPacket;
 class AddPlayerPacket;
@@ -67,6 +68,8 @@ class NetEventCallback
 public:
 	virtual void levelGenerated(Level* level) {}
 	virtual ~NetEventCallback() {}
+    virtual NetEventCallback* routePacket(const RakNet::RakNetGUID&, bool framed, int, unsigned, int) { return framed ? NULL : this; }
+    virtual void handle(const RakNet::RakNetGUID&, NativeDimensionPacket*) {}
 
 	virtual void onConnect(const RakNet::RakNetGUID& hostGuid) {};
 	virtual void onUnableToConnect() {};

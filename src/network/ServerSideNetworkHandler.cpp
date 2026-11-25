@@ -25,10 +25,92 @@
 #include "../server/ServerPlayer.h"
 #include "../world/entity/item/FallingTile.h"
 
+#include "packet/NativeDimensionPacket.h"
+#include "../world/level/portal/PortalForcer.h"
+
+class NativeLevelTransport : public IRakNetInstance {
+    ServerSideNetworkHandler& handler;
+    Level* world;
+public:
+    NativeLevelTransport(ServerSideNetworkHandler& handler, Level* world) : handler(handler), world(world) {}
+    RakNet::RakPeerInterface* getPeer() { return handler.connection->getPeer(); }
+    bool isMyLocalGuid(const RakNet::RakNetGUID& id) { return handler.connection->isMyLocalGuid(id); }
+    void announceServer(const std::string& name) { handler.connection->announceServer(name); }
+    void send(Packet& p) { handler.broadcastScoped(world, p, RakNet::UNASSIGNED_RAKNET_GUID); }
+    void send(const RakNet::RakNetGUID& id, Packet& p) { handler.sendScoped(world, id, p); }
+    void send(Packet* p) { if (p) { send(*p); delete p; } }
+    void send(const RakNet::RakNetGUID& id, Packet* p) { if (p) { send(id, *p); delete p; } }
+};
+
+// LevelListener does not carry a source-world parameter. Bind that provenance
+// once here, rather than letting the currently rendered world select recipients.
+class NativeLevelListener : public LevelListener {
+    ServerSideNetworkHandler& handler;
+    Level* world;
+public:
+    NativeLevelListener(ServerSideNetworkHandler& handler, Level* world) : handler(handler), world(world) {}
+    void tileChanged(int x, int y, int z) { handler.selectLevel(world); handler.tileChanged(x,y,z); }
+    void tileBrightnessChanged(int,int,int) {}
+    void entityAdded(Entity* e) { handler.selectLevel(world); handler.entityAdded(e); }
+    void entityRemoved(Entity* e) { handler.selectLevel(world); handler.entityRemoved(e); }
+    void levelEvent(Player* p,int t,int x,int y,int z,int data) { handler.selectLevel(world); handler.levelEvent(p,t,x,y,z,data); }
+    void tileEvent(int x,int y,int z,int a,int b) { handler.selectLevel(world); handler.tileEvent(x,y,z,a,b); }
+};
+
+void ServerSideNetworkHandler::registerLevel(Level* world) {
+    if (!world || world->isClientSide || world->isJavaServerLevel()) return;
+    if (!levelTransports.count(world)) {
+        levelTransports[world].reset(new NativeLevelTransport(*this, world));
+        levelListeners[world].reset(new NativeLevelListener(*this, world));
+        world->addListener(levelListeners[world].get());
+    }
+    world->raknetInstance = levelTransports[world].get();
+}
+void ServerSideNetworkHandler::selectLevel(Level* world) {
+    registerLevel(world);
+    level = world;
+    raknetInstance = world ? world->raknetInstance : connection;
+}
+void ServerSideNetworkHandler::sendScoped(Level* world, const RakNet::RakNetGUID& id, Packet& packet) {
+    auto it = dimensionSessions.find(id.g);
+    if (it == dimensionSessions.end()) {
+        for (Player* player : world->players) if (player->owner == id && player != minecraft->player) {
+            connection->send(id, packet); break;
+        }
+        return;
+    }
+    if (!it->second.player || it->second.player->level != world) return;
+    DimensionSession& session = it->second;
+    if (session.awaiting) return;
+    if (session.epoch) {
+        NativeDimensionFrame frame(packet, world->dimension->id, session.epoch);
+        connection->send(id, frame);
+    } else connection->send(id, packet);
+}
+void ServerSideNetworkHandler::broadcastScoped(Level* world, Packet& packet, const RakNet::RakNetGUID& exclude) {
+    for (Player* p : world->players)
+        if (p->owner != exclude && p != minecraft->player) sendScoped(world, p->owner, packet);
+}
+NetEventCallback* ServerSideNetworkHandler::routePacket(const RakNet::RakNetGUID& source, bool framed, int dimension, unsigned epoch, int type) {
+    auto it = dimensionSessions.find(source.g);
+    if (it == dimensionSessions.end()) {
+        if (framed || type != PACKET_LOGIN) return NULL;
+        selectLevel(minecraft->overworldLevel ? minecraft->overworldLevel : minecraft->level);
+        return this;
+    }
+    DimensionSession& session = it->second;
+    if (!session.player || session.player->removed) return NULL;
+    if (session.epoch ? (!framed || epoch != session.epoch || dimension != session.player->dimension) : framed) return NULL;
+    if (session.awaiting && type != PACKET_NATIVE_DIMENSION) return NULL;
+    selectLevel(session.player->level);
+    return this;
+}
+
 #define TIMES(x) for(int itc ## __LINE__ = 0; itc ## __LINE__ < x; ++ itc ## __LINE__)
 
 ServerSideNetworkHandler::ServerSideNetworkHandler(Minecraft* minecraft, IRakNetInstance* raknetInstance)
 :	minecraft(minecraft),
+    connection(raknetInstance),
 	raknetInstance(raknetInstance),
 	level(NULL)
 {
@@ -38,9 +120,10 @@ ServerSideNetworkHandler::ServerSideNetworkHandler(Minecraft* minecraft, IRakNet
 
 ServerSideNetworkHandler::~ServerSideNetworkHandler()
 {
-	if (level) {
-		level->removeListener(this);
-	}
+    for (auto& entry : levelListeners) {
+        entry.first->removeListener(entry.second.get());
+        entry.first->raknetInstance = connection;
+    }
 
 	for (unsigned int i = 0; i < _pendingPlayers.size(); ++i)
 		delete _pendingPlayers[i];
@@ -52,9 +135,7 @@ void ServerSideNetworkHandler::tileChanged(int x, int y, int z)
 
 	// broadcast change event
 	UpdateBlockPacket packet(x, y, z, level->getTile(x, y, z), level->getData(x, y, z));
-	RakNet::BitStream bitStream;
-	packet.write(&bitStream);
-	rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, RakNet::UNASSIGNED_SYSTEM_ADDRESS, true);
+    broadcastScoped(level, packet, RakNet::UNASSIGNED_RAKNET_GUID);
 }
 
 Packet* ServerSideNetworkHandler::getAddPacketFromEntity( Entity* entity ) {
@@ -101,6 +182,12 @@ Packet* ServerSideNetworkHandler::getAddPacketFromEntity( Entity* entity ) {
 	return NULL;
 }
 void ServerSideNetworkHandler::entityAdded(Entity* e) {
+    if (e->isPlayer()) {
+        Player* player = static_cast<Player*>(e);
+        AddPlayerPacket add(player); broadcastScoped(level, add, player->owner);
+        PlayerArmorEquipmentPacket armor(player); broadcastScoped(level, armor, player->owner);
+        return;
+    }
 	Packet* packet = getAddPacketFromEntity(e);
 	if(packet != NULL) {
 		if (e->isMob() && !e->isPlayer()) {
@@ -127,10 +214,7 @@ void ServerSideNetworkHandler::entityRemoved(Entity* e)
 
 void ServerSideNetworkHandler::redistributePacket(Packet* packet, const RakNet::RakNetGUID& fromPlayer)
 {
-	// broadcast the new player to all other players
-	RakNet::BitStream bitStream;
-	packet->write(&bitStream);
-	rakPeer->Send(&bitStream, packet->priority, packet->reliability, 0, fromPlayer, true);
+    broadcastScoped(level, *packet, fromPlayer);
 }
 
 void ServerSideNetworkHandler::displayGameMessage(const std::string& message)
@@ -141,7 +225,9 @@ void ServerSideNetworkHandler::displayGameMessage(const std::string& message)
 	LOGI("%s\n", message.c_str());
 #endif
 	MessagePacket packet(message.c_str());
-	raknetInstance->send(packet);
+    // Chat/system messages remain network-wide; gameplay stays world-scoped.
+    for (auto& entry : levelTransports)
+        broadcastScoped(entry.first, packet, RakNet::UNASSIGNED_RAKNET_GUID);
 }
 
 void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChatPacket* packet)
@@ -179,6 +265,8 @@ void ServerSideNetworkHandler::onNewClient(const RakNet::RakNetGUID& clientGuid)
 
 void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid)
 {
+    auto session = dimensionSessions.find(guid.g);
+    if (session != dimensionSessions.end() && session->second.player) selectLevel(session->second.player->level);
     // A transport can disappear after Login but before READY_CLIENTGENERATION.
     // Those players never entered the level and must not be saved as a fresh
     // incomplete bootstrap over the existing player record. Release the name
@@ -191,6 +279,7 @@ void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid)
         } else ++it;
     }
 	if (!level) return;
+    dimensionSessions.erase(guid.g);
 	LOGI("onDisconnect\n");
 
 	const PlayerList& players = level->players;
@@ -248,7 +337,9 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
     std::string loginName = packet->clientName.C_String();
     std::string loginKey = loginName;
     for (size_t i = 0; i < loginKey.size(); ++i) if (loginKey[i] >= 'A' && loginKey[i] <= 'Z') loginKey[i] += 'a' - 'A';
-    std::vector<Player*> sessions(level->players.begin(), level->players.end());
+    std::vector<Player*> sessions;
+    for (auto& entry : dimensionSessions) if (entry.second.player) sessions.push_back(entry.second.player);
+    if (minecraft->player) sessions.push_back(minecraft->player);
     sessions.insert(sessions.end(), _pendingPlayers.begin(), _pendingPlayers.end());
     for (size_t i = 0; i < sessions.size(); ++i) {
         std::string key = sessions[i]->name;
@@ -271,6 +362,19 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
         return;
     }
     _pendingPlayers.push_back(newPlayer);
+    DimensionSession session;
+    session.player = newPlayer;
+    session.epoch = packet->nativeDimensions ? 1 : 0;
+    if (newPlayer->dimension == -1) {
+        if (!session.epoch) { _pendingPlayers.pop_back(); delete newPlayer; rakPeer->CloseConnection(source, true); return; }
+        Level* destination = minecraft->getNativeDimension(-1);
+        if (!destination) { _pendingPlayers.pop_back(); delete newPlayer; rakPeer->CloseConnection(source, true); return; }
+        newPlayer->level = destination;
+    } else if (newPlayer->dimension != 0) {
+        _pendingPlayers.pop_back(); delete newPlayer; rakPeer->CloseConnection(source, true); return;
+    }
+    dimensionSessions[source.g] = session;
+    selectLevel(newPlayer->level);
 
 	// Reset the player so he doesn't spawn inside blocks
 	while (newPlayer->y > 0) {
@@ -289,13 +393,16 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
 			? GameType::Creative
 			: GameType::Survival;
 
-        StartGamePacket(
+        StartGamePacket start(
             level->getSeed(),
             level->getLevelData()->getGeneratorVersion(),
             gameType,
             newPlayer->entityId,
             newPlayer->x, newPlayer->y - newPlayer->heightOffset, newPlayer->z
-        ).write(&bitStream);
+        );
+        start.nativeEpoch = session.epoch;
+        start.nativeDimension = newPlayer->dimension;
+        start.write(&bitStream);
 
         rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
 	}
@@ -320,19 +427,18 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
 			LOGE("We don't have a user associated with this player!\n");
 		return;
 	}
+    selectLevel(newPlayer->level);
 	// Create a bitstream that can be used by everyone (after ::reset() )
 	RakNet::BitStream bitStream;
 
 	// send level info
     WeatherPacket weather(level->getLevelData()->weather);
     raknetInstance->send(source,weather);
-	SetTimePacket(level->getTime()).write(&bitStream);
-	rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
+    SetTimePacket time(level->getTime()); raknetInstance->send(source, time);
 
 	// send adventure settings (includes showNameTags, etc.)
 	bitStream.Reset();
-	AdventureSettingsPacket(level->adventureSettings).write(&bitStream);
-	rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
+    AdventureSettingsPacket settings(level->adventureSettings); raknetInstance->send(source, settings);
 
 	// send all pre-existing players to the new player
 	const PlayerList& players = level->players;
@@ -340,13 +446,11 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
 		Player* player = players[i];
 
         bitStream.Reset();
-        AddPlayerPacket(player).write(&bitStream);
-        rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
+        AddPlayerPacket add(player); raknetInstance->send(source, add);
 
         if (player->getArmorTypeHash()) {
             bitStream.Reset();
-            PlayerArmorEquipmentPacket(player).write(&bitStream);
-            rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
+            PlayerArmorEquipmentPacket armor(player); raknetInstance->send(source, armor);
         }
 	}
 
@@ -363,8 +467,7 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
 		Packet* packet = getAddPacketFromEntity(e);
 		if(packet != NULL) {
 			bitStream.Reset();
-			packet->write(&bitStream);
-			rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
+			raknetInstance->send(source, *packet);
 			delete packet;
 		}
 	}
@@ -385,8 +488,7 @@ void ServerSideNetworkHandler::onReady_ClientGeneration(const RakNet::RakNetGUID
 
     // broadcast the new player to all other players
 	bitStream.Reset();
-	AddPlayerPacket(newPlayer).write(&bitStream);
-	rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, true);
+
 }
 
 //
@@ -401,11 +503,120 @@ void ServerSideNetworkHandler::onReady_RequestedChunks(const RakNet::RakNetGUID&
 		Packet* packet = e->getUpdatePacket();
 		if (packet != NULL) {
 			bitStream.Reset();
-			packet->write(&bitStream);
-			rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
+			raknetInstance->send(source, *packet);
 			delete packet;
 		}
 	}
+}
+
+void ServerSideNetworkHandler::queueDimension(Player* player, int destination) {
+    if (!player || player == minecraft->player || player->removed || player->health <= 0 ||
+        player->level->isClientSide || player->level->isJavaServerLevel() ||
+        (destination != 0 && destination != -1) || destination == player->dimension ||
+        player->level->getEntity(player->entityId) != player) return;
+    auto it = dimensionSessions.find(player->owner.g);
+    if (it == dimensionSessions.end() || it->second.player != player || !it->second.epoch || it->second.awaiting) return;
+    for (auto pending : queuedTransfers) if (pending.first == player->entityId) return;
+    queuedTransfers.emplace_back(player->entityId, destination);
+}
+void ServerSideNetworkHandler::processDimensionTransfers() {
+    auto pending = queuedTransfers;
+    queuedTransfers.clear();
+    for (auto request : pending) {
+        Player* player = NULL;
+        DimensionSession* session = NULL;
+        for (auto& entry : dimensionSessions) if (entry.second.player && entry.second.player->entityId == request.first) {
+            session = &entry.second; player = session->player; break;
+        }
+        const bool respawn = request.second == -3;
+        if (!player || !session->epoch || session->epoch == UINT32_MAX || session->awaiting ||
+            player->removed || (!respawn && player->health <= 0) || (respawn && player->health > 0)) continue;
+        Level* source = player->level;
+        const int dimension = respawn ? 0 : request.second;
+        Level* destination = minecraft->getNativeDimension(dimension);
+        if (!destination || source == destination || source->getEntity(player->entityId) != player) continue;
+        Vec3 arrival;
+        if (respawn) {
+            destination->validateSpawn();
+            Pos spawn = player->hasRespawnPosition() ? player->getRespawnPosition() : destination->getSharedSpawnPos();
+            arrival = Vec3(spawn.x+.5f, spawn.y+1.f, spawn.z+.5f);
+        } else {
+            Vec3 from;
+            bool sourcePortal = PortalForcer::find(source, player->x, player->y-player->heightOffset, player->z, from, 4);
+            bool linked = false;
+            auto& links = minecraft->overworldLevel->getLevelData()->nativePortalLinks;
+            for (const auto& link : links) {
+                Vec3 a = dimension == -1 ? link.overworld : link.nether;
+                Vec3 b = dimension == -1 ? link.nether : link.overworld;
+                if (sourcePortal && (a.x-from.x)*(a.x-from.x)+(a.y-from.y)*(a.y-from.y)+(a.z-from.z)*(a.z-from.z) < 9 &&
+                    PortalForcer::find(destination,b.x,b.y,b.z,arrival,3)) { linked = true; break; }
+            }
+            const float scale = dimension == -1 ? .125f : 8.f;
+            if (!linked && !PortalForcer::prepare(destination, player->x*scale, player->y-player->heightOffset, player->z*scale, arrival)) continue;
+            if (sourcePortal && !linked && links.size() < 4096) {
+                LevelData::NativePortalLink link;
+                link.overworld = dimension == -1 ? from : arrival;
+                link.nether = dimension == -1 ? arrival : from;
+                links.push_back(link);
+            }
+        }
+        destination->getChunkAt(Mth::floor(arrival.x), Mth::floor(arrival.z));
+        if (player->containerMenu) static_cast<ServerPlayer*>(player)->closeContainer();
+        player->stopUsingItem();
+        source->detachEntityForTransfer(player);
+        session->awaiting = true;
+        ++session->epoch;
+        // Rejecting old-epoch actions must not strand an inventory sequence gap.
+        auto* remote = static_cast<ServerPlayer*>(player);
+        if (++remote->inventoryNonce == 0) ++remote->inventoryNonce;
+        remote->inventoryAcknowledged = 0;
+        remote->inventoryRevision = 0;
+        remote->inventoryStatus = NativeInventoryAction::Accepted;
+        player->level = destination;
+        player->dimension = dimension;
+        if (respawn) player->reset();
+        player->removed = false;
+        player->moveTo(arrival.x, arrival.y, arrival.z, player->yRot, player->xRot);
+        if (respawn) player->resetPos(true);
+        player->xo = player->xOld = player->x; player->yo = player->yOld = player->y; player->zo = player->zOld = player->z;
+        player->xd = player->yd = player->zd = 0;
+        player->fallDistance = 0;
+        player->isInsidePortal = false; player->portalTime = 0; player->changingDimensionDelay = 80;
+        destination->addEntity(player);
+        if (!destination->saveNetworkPlayer(player)) LOGE("Dimension player save failed: %s\n", player->name.c_str());
+        NativeDimensionPacket change;
+        change.epoch = session->epoch; change.dimension = dimension;
+        change.seed = destination->getSeed(); change.generator = destination->getLevelData()->getGeneratorVersion();
+        change.x = player->x; change.y = player->y-player->heightOffset; change.z = player->z;
+        change.yaw = player->yRot; change.pitch = player->xRot;
+        connection->send(player->owner, change);
+        minecraft->saveNativeWorlds();
+    }
+}
+void ServerSideNetworkHandler::sendSnapshot(Player* player) {
+    selectLevel(player->level);
+    WeatherPacket weather(level->getLevelData()->weather); raknetInstance->send(player->owner, weather);
+    SetTimePacket time(level->getTime()); raknetInstance->send(player->owner, time);
+    AdventureSettingsPacket settings(level->adventureSettings); raknetInstance->send(player->owner, settings);
+    SetHealthPacket health(player->health); raknetInstance->send(player->owner, health);
+    for (Player* other : level->players) if (other != player) {
+        AddPlayerPacket add(other); raknetInstance->send(player->owner, add);
+        PlayerArmorEquipmentPacket armor(other); raknetInstance->send(player->owner, armor);
+    }
+    for (Entity* entity : level->entities) if (!entity->isPlayer()) {
+        std::unique_ptr<Packet> add(getAddPacketFromEntity(entity));
+        if (add) raknetInstance->send(player->owner, *add);
+    }
+    static_cast<ServerPlayer*>(player)->sendInventory();
+}
+void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, NativeDimensionPacket* packet) {
+    auto it = dimensionSessions.find(source.g);
+    if (!packet->valid || !packet->acknowledgement || it == dimensionSessions.end()) return;
+    DimensionSession& session = it->second;
+    if (!session.awaiting || packet->epoch != session.epoch || !session.player || packet->dimension != session.player->dimension) return;
+    session.awaiting = false;
+    sendSnapshot(session.player);
+
 }
 
 void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, MovePlayerPacket* packet)
@@ -477,9 +688,8 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RequestC
 	RakNet::BitStream bitStream;
     if (packet->compressedSnapshots) {
         CompressedChunkDataPacket compressed(chunk->x, chunk->z, chunk);
-        compressed.write(&bitStream);
-    } else cpacket.write(&bitStream);
-	rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
+        raknetInstance->send(source, compressed);
+    } else raknetInstance->send(source, cpacket);
     //LOGI("RequestChunkPacket @ (%d, %d). %d bytes\n", packet->x, packet->z, cpacket.chunkData.GetNumberOfBytesUsed());
 	//LOGI("size: %d\n", bitStream.GetNumberOfBytesUsed());
 
@@ -496,13 +706,13 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RequestC
 
 void ServerSideNetworkHandler::levelGenerated( Level* level )
 {
-	this->level = level;
+    selectLevel(level);
 	
 	if (minecraft->player) {
 		minecraft->player->owner = rakPeer->GetMyGUID();
 	}
 	
-	level->addListener(this);
+    registerLevel(level);
 #ifndef STANDALONE_SERVER
 	allowIncomingConnections(minecraft->options.serverVisible);
 #else
@@ -662,6 +872,12 @@ void ServerSideNetworkHandler::handle( const RakNet::RakNetGUID& source, Respawn
 
     Player* player=getPlayer(source);
     if(!player||player->entityId!=packet->entityId||!std::isfinite(packet->x)||!std::isfinite(packet->y)||!std::isfinite(packet->z))return;
+    if (player->dimension == -1 && player->health <= 0) {
+        auto it = dimensionSessions.find(source.g);
+        if (it != dimensionSessions.end() && it->second.epoch && !it->second.awaiting)
+            queuedTransfers.emplace_back(player->entityId, -3);
+        return;
+    }
     if(auto* remote=dynamic_cast<ServerPlayer*>(player))if(remote->inventoryV1&&remote->isAlive())return;
 	NetEventCallback::handle(level, source, packet );
     if(auto* remote=dynamic_cast<ServerPlayer*>(player))if(remote->inventoryV1)remote->sendInventory();
