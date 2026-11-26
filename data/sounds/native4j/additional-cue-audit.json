@@ -1,0 +1,136 @@
+{
+  "method": "bounded XSB/XGS parse; audit only, not runtime routing authorization",
+  "soundbank": {
+    "source": "/home/truancy/storage-main/RecoveredProjects/4jcraft/Minecraft.Client/Common/res/TitleUpdate/audio/additional.xsb",
+    "sha256": "866819c34d155960ed1a5ed35343a94c0364e2cdc2c8d1aa1b4b9fa7d851cbf3",
+    "version": 46,
+    "tool_version": 43,
+    "bank": "additional",
+    "wavebanks": [
+      "additional",
+      "AdditionalMusic"
+    ],
+    "cue_count": 36,
+    "selected_cue_count": 0,
+    "offsets": {
+      "simple": 2037,
+      "complex": -1,
+      "names": 2505,
+      "unknown": -1,
+      "variation": -1,
+      "transition": -1,
+      "wavebanks": 138,
+      "hash": 2217,
+      "name_indices": 2289,
+      "sounds": 266
+    },
+    "cues": []
+  },
+  "xgs": {
+    "source": "/home/truancy/storage-main/RecoveredProjects/4jcraft/Minecraft.Client/Common/res/TitleUpdate/audio/Minecraft.xgs",
+    "sha256": "be191215652c4a2741348491bf978937d3cb5679c4dccba5e1d38e09affb76b4",
+    "version": 46,
+    "tool_version": 42,
+    "variables": [
+      {
+        "name": "NumCueInstances",
+        "access": 15,
+        "initial": 0.0,
+        "minimum": 0.0,
+        "maximum": 1024.0
+      },
+      {
+        "name": "AttackTime",
+        "access": 15,
+        "initial": 0.0,
+        "minimum": 0.0,
+        "maximum": 15000.0
+      },
+      {
+        "name": "ReleaseTime",
+        "access": 15,
+        "initial": 0.0,
+        "minimum": 0.0,
+        "maximum": 15000.0
+      },
+      {
+        "name": "OrientationAngle",
+        "access": 13,
+        "initial": 0.0,
+        "minimum": -180.0,
+        "maximum": 180.0
+      },
+      {
+        "name": "DopplerPitchScalar",
+        "access": 13,
+        "initial": 1.0,
+        "minimum": 0.0,
+        "maximum": 4.0
+      },
+      {
+        "name": "SpeedOfSound",
+        "access": 9,
+        "initial": 343.5,
+        "minimum": 0.0,
+        "maximum": 1000000.0
+      },
+      {
+        "name": "Distance",
+        "access": 13,
+        "initial": 0.0,
+        "minimum": 0.0,
+        "maximum": 1000000.0
+      },
+      {
+        "name": "Pitch",
+        "access": 5,
+        "initial": 0.0,
+        "minimum": -12.0,
+        "maximum": 12.0
+      }
+    ],
+    "categories": [
+      {
+        "parent": 65535,
+        "volume_byte": 180,
+        "gain": 1.000800017662286
+      },
+      {
+        "parent": 0,
+        "volume_byte": 180,
+        "gain": 1.000800017662286
+      },
+      {
+        "parent": 0,
+        "volume_byte": 180,
+        "gain": 1.000800017662286
+      }
+    ],
+    "rpcs": {
+      "211": {
+        "variable": {
+          "name": "Pitch",
+          "access": 5,
+          "initial": 0.0,
+          "minimum": -12.0,
+          "maximum": 12.0
+        },
+        "parameter": 1,
+        "points": [
+          {
+            "x": -12.0,
+            "y": -1200.0,
+            "type": 0
+          },
+          {
+            "x": 12.0,
+            "y": 1200.0,
+            "type": 0
+          }
+        ]
+      }
+    }
+  },
+  "summary": [],
+  "warning": "Never apply incoming Pitch to a cue without its own Pitch RPC; never overwrite a primary-bank binding with a same-name additional-bank cue"
+}

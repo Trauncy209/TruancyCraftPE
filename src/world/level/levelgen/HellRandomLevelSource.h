@@ -7,6 +7,8 @@
 #include "LargeHellCaveFeature.h"
 #include "NetherBridgeFeature.h"
 #include "synth/PerlinNoise.h"
+#include "NetherGenerationPolicy.h"
+#include "NetherReferenceTerrain.h"
 #include "../../../SharedConstants.h"
 
 #include <map>
@@ -27,7 +29,7 @@ class HellRandomLevelSource: public ChunkSource
     static const int CHUNK_WIDTH = 4;
 
 public:
-	HellRandomLevelSource(Level* level, long seed);
+	HellRandomLevelSource(Level* level, long seed, NetherGenerationPolicy policy = NetherGenerationPolicy::LegacyCandidate);
 	~HellRandomLevelSource();
 
 	bool hasChunk(int x, int y);
@@ -44,10 +46,13 @@ public:
 
 private:
 	friend struct NativeNetherGenerationProbe;
+	friend struct NativeNetherGenerationFinishProbe;
 	void prepareHeights(int xOffs, int zOffs, unsigned char* blocks);
 	void buildSurfaces(int xOffs, int zOffs, unsigned char* blocks);
 	float* getHeights(float* buffer, int x, int y, int z, int xSize, int ySize, int zSize);
 
+	NetherGenerationPolicy generationPolicy;
+	ReferenceNether::Terrain* referenceTerrain;
 	LargeHellCaveFeature caveFeature;
 	NetherBridgeFeature fortressFeature;
 

@@ -4,6 +4,7 @@
 //package net.minecraft.world.level.tile;
 
 #include "LiquidTile.h"
+#include "../levelgen/NetherFiniteLiquidHook.h"
 #include "../Level.h"
 
 class LiquidTileDynamic: public LiquidTile
@@ -16,6 +17,7 @@ public:
 	{}
 
     void tick(Level* level, int x, int y, int z, Random* random) {
+        if(ReferenceNether::dispatchFiniteLiquid(level,id,x,y,z,random)) return;
         //printf("liquid-tick\n");
 		int depth = getDepth(level, x, y, z);
 
@@ -90,6 +92,12 @@ public:
         }
     }
 
+    static void finiteReferenceFizz(Level* level,int x,int y,int z) {
+        // Reference sound pitch consumes the WORLD stream, not population RNG.
+        float a=level->random.nextFloat(),b=level->random.nextFloat();
+        (void)a;(void)b; // Native sound API is absent here; no audio parity claim.
+        static_cast<LiquidTileDynamic*>(Tile::lava)->fizz(level,x,y,z);
+    }
     /*protected*/
 	int getHighest(Level* level, int x, int y, int z, int current) {
         int d = getDepth(level, x, y, z);

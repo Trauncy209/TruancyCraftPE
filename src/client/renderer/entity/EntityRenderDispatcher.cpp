@@ -29,6 +29,7 @@
 #include "PaintingRenderer.h"
 #include "NetherRenderers.h"
 #include "FireballRenderer.h"
+#include "NativePotionPresentation.h"
 
 #include "../../model/BlazeModel.h"
 #include "../../model/GhastModel.h"
@@ -69,6 +70,7 @@ EntityRenderDispatcher::EntityRenderDispatcher()
     _nativeTypeRenderers[38] = new MagmaCubeRenderer();
     _nativeTypeRenderers[85] = new FireballRenderer();
     _nativeTypeRenderers[86] = new FireballRenderer();
+    _nativeTypeRenderers[87] = new ItemSpriteRenderer(Item::potion->getIcon(16384));
     for (auto& entry : _nativeTypeRenderers) entry.second->init(this);
 	assign( ER_THROWNEGG_RENDERER,  new ItemSpriteRenderer(Item::egg->getIcon(0)));
 	assign( ER_SNOWBALL_RENDERER,   new ItemSpriteRenderer(Item::snowBall->getIcon(0)));
@@ -150,6 +152,7 @@ void EntityRenderDispatcher::render( Entity* entity, float a )
 void EntityRenderDispatcher::render( Entity* entity, float x, float y, float z, float rot, float a )
 {
 	if(renderJavaPresentation(entity,*this,x,y,z,a))return;
+    if(nativeInvisible(entity))return;
 	EntityRenderer* renderer = getRenderer(entity);
 	if (renderer != NULL) {
 		renderer->render(entity, x, y, z, rot, a);
@@ -160,7 +163,7 @@ void EntityRenderDispatcher::render( Entity* entity, float x, float y, float z, 
 EntityRenderer* EntityRenderDispatcher::getRenderer( Entity* entity )
 {
     auto native = _nativeTypeRenderers.find(entity->getEntityTypeId());
-    if (native != _nativeTypeRenderers.end()) return native->second;
+    if (native != _nativeTypeRenderers.end()&&entity->level&&!entity->level->isJavaServerLevel()) return native->second;
 	bool slim=false;if(javaPlayerSkinModel(entity,slim))return getRenderer(slim?ER_JAVA_SLIM_RENDERER:ER_JAVA_PLAYER_RENDERER);
 	EntityRendererId rendererId = entity->entityRendererId;
 

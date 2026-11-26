@@ -2,6 +2,8 @@
 #include "network/java/JavaCrossbowAnimation.h"
 #include "../../network/java/JavaEntityAdapter.h"
 #include "ItemInHandRenderer.h"
+#include "entity/NativePotionPresentation.h"
+#include "NativeItemVisuals.h"
 
 #include "gles.h"
 #include "Tesselator.h"
@@ -126,6 +128,16 @@ void ItemInHandRenderer::renderItem(Mob* mob,  ItemInstance* item,bool offHand )
 	//w.start();
 
 	int itemId = item->id;
+	if (NativeItemVisuals::handles(mob ? mob->level : mc->level,itemId)) {
+		NativeItemVisuals::BatchPause batchPause;
+		glPushMatrix2();
+		glTranslatef2(0,-.3f,0); glScalef2(1.5f,1.5f,1.5f);
+		glRotatef2(50,0,1,0); glRotatef2(335,0,0,1);
+		glTranslatef2(-15/16.f,-1/16.f,0);
+		NativeItemVisuals::draw(mc->textures,*item,0,0,1,1,false,true,mob?mob->getBrightness(1):1.f);
+		glPopMatrix2();
+		return;
+	}
 	// Ugly hack, but what the heck, I don't have time at the moment
 	// Use spare slots between 200 and 255 (for now) for items with different
 	// graphics per data. @note: Check Tile.cpp for needed IDs to override
@@ -431,7 +443,7 @@ void ItemInHandRenderer::render( float a )
 		glDisableClientState2(GL_VERTEX_ARRAY);
 		glDisableClientState2(GL_TEXTURE_COORD_ARRAY);
 		glPopMatrix2();
-	} else {
+	} else if (!nativeInvisible(player)) {
 		glColor4f2(br, br, br, 1);
 
 		glPushMatrix2();

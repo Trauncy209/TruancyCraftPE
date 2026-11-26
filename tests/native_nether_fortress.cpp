@@ -178,7 +178,9 @@ int main(int argc,char**argv) {
     // in the harness or instantiate a replacement spawner instead of production.
     REQUIRE(Tile::isEntityTile[Tile::mobSpawner->id]);
     LevelStorage* storage=mode=="check"?static_cast<LevelStorage*>(new MemoryLevelStorage()):new ExternalFileLevelStorage("nether-fortress",path);
-    Level* level=new Level(storage,"nether-fortress",LevelSettings(seed,GameType::Survival),LGV_ORIGINAL,new HellDimension());
+    // Historical loot/traversal/save regression intentionally pins policy 0.
+    LevelSettings settings(seed,GameType::Survival);settings.setNativeNetherGenerationVersion(0);
+    Level* level=new Level(storage,"nether-fortress",settings,LGV_ORIGINAL,new HellDimension());
     std::vector<std::pair<int,int> > positions;
     for(int x=0;x<16;++x) for(int z=0;z<16;++z) positions.push_back({x,z});
     if(order==1)std::reverse(positions.begin(),positions.end());

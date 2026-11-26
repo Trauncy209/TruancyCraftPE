@@ -367,6 +367,17 @@ void LevelChunk::recalcBlockLights()
 {
 
 }
+void LevelChunk::lightLava() {
+    if(!level || level->isJavaServerLevel() ||
+       level->dimension->id!=-1 || level->getLevelData()->getNativeNetherGenerationVersion()!=1)return;
+    // Called by ChunkCache only AFTER this chunk is resident. Seed real block
+    // emission, then use the existing engine for cross-chunk propagation.
+    for(int xx=0;xx<16;++xx)for(int zz=0;zz<16;++zz)for(int yy=0;yy<Level::DEPTH;++yy)
+        blockLight.set(xx,yy,zz,Tile::lightEmission[getTile(xx,yy,zz)]);
+    const int wx=x*16,wz=z*16;
+    level->updateLight(LightLayer::Block,wx-1,0,wz-1,wx+16,63,wz+16);
+    level->updateLight(LightLayer::Block,wx-1,64,wz-1,wx+16,127,wz+16);
+}
 
 void LevelChunk::lightGaps( int x, int z )
 {

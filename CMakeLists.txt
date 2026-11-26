@@ -121,6 +121,7 @@ file(GLOB SOURCES
     "src/world/inventory/*.cpp"
 
     "src/world/item/*.cpp"
+    "src/world/item/alchemy/*.cpp"
     "src/world/item/crafting/*.cpp"
 
     "src/world/level/*.cpp"

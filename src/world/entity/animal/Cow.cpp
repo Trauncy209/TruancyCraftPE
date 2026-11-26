@@ -1,5 +1,7 @@
 #include "Cow.h"
 #include "../player/Player.h"
+#include "../player/Inventory.h"
+#include "../../item/ItemInstance.h"
 #include "../../level/Level.h"
 #include "../../item/Item.h"
 
@@ -29,14 +31,26 @@ void Cow::readAdditionalSaveData( CompoundTag* tag ) {
 }
 
 bool Cow::interact( Player* player ) {
-	//ItemInstance item = player->inventory.getSelected();
-	//if (item != NULL && item.id == Item::bucket_empty->id) {
-	//    player->inventory.setItem(player->inventory.selected, /*new*/ ItemInstance(Item::milk));
-	//    return true;
-	//}
-	return super::interact(player);
+    if(!player||!level||level->isJavaServerLevel())return false;
+    ItemInstance* held=player->inventory->getSelected();
+    if(held&&held->count>0&&Item::bucket_empty&&Item::milk&&held->id==Item::bucket_empty->id) {
+        // Native clients only acknowledge the interaction. Never predict items.
+        if(level->isClientSide)return true;
+        if(player->level!=level||!player->isAlive()||!isAlive()||
+           !(player->distanceToSqr(this)<=36.f))return false;
+        // Creative keeps its empty bucket; no survival output is manufactured.
+        if(player->abilities.instabuild)return true;
+        ItemInstance milk(Item::milk);
+        if(held->count==1)*held=milk;
+        else {
+            --held->count;
+            // add() mutates only the amount that fitted; drop its remainder.
+            if(!player->inventory->add(&milk))player->drop(new ItemInstance(milk),false);
+        }
+        return true;
+    }
+    return super::interact(player);
 }
-
 const char* Cow::getAmbientSound() {
 	return "mob.cow";
 }

@@ -12,6 +12,7 @@
 #include "../../util/Mth.h"
 #include "../../world/level/tile/Tile.h"
 #include "../../world/level/tile/entity/TileEntity.h"
+#include "../../world/level/tile/entity/BrewingStandTileEntity.h"
 #include "../../world/level/material/Material.h"
 #include "../../network/packet/ContainerClosePacket.h"
 #include "../../network/packet/MovePlayerPacket.h"
@@ -27,6 +28,7 @@
 #ifndef STANDALONE_SERVER
 #include "../gui/Screen.h"
 #include "../gui/screens/FurnaceScreen.h"
+#include "../gui/screens/BrewingStandScreen.h"
 #include "../gui/screens/JavaInventoryScreen.h"
 #include "../gui/screens/ChestScreen.h"
 #include "../gui/screens/crafting/WorkbenchScreen.h"
@@ -704,6 +706,14 @@ void LocalPlayer::openFurnace( FurnaceTileEntity* e ) {
 #ifndef STANDALONE_SERVER
 	if (!minecraft->isCreativeMode())
 		minecraft->setScreen( new FurnaceScreen(this, e) );
+#endif
+}
+
+void LocalPlayer::openBrewingStand(BrewingStandTileEntity* e) {
+#ifndef STANDALONE_SERVER
+    if (!e || !level || level->isJavaServerLevel() ||
+        (level->isClientSide && !nativeTransactionsEnabled())) return;
+    minecraft->setScreen(new BrewingStandScreen(this,e));
 #endif
 }
 

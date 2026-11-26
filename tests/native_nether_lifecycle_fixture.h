@@ -9,6 +9,7 @@
 #include "world/level/storage/ExternalFileLevelStorage.h"
 #include "world/level/storage/MemoryLevelStorage.h"
 #include "world/level/tile/Tile.h"
+#include "world/level/tile/entity/TileEntity.h"
 #include "world/level/material/Material.h"
 #include "world/level/biome/Biome.h"
 #include "world/level/portal/PortalForcer.h"
@@ -24,7 +25,7 @@
 #include <unistd.h>
 inline void initNativeFixture() {
     setbuf(stdout,NULL); Mth::initMth(); Material::initMaterials();
-    MobCategory::initMobCategories(); Tile::initTiles(); Biome::initBiomes(); Item::initItems();
+    MobCategory::initMobCategories(); Tile::initTiles(); Biome::initBiomes(); Item::initItems();TileEntity::initTileEntities();
 }
 class NativeIdleInput : public IMoveInput { public: NativeIdleInput() {} };
 inline LocalPlayer* openNativeFixture(NinecraftApp* app,const char* path,IMoveInput* input,bool restore) {

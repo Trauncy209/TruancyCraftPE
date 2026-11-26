@@ -4,10 +4,13 @@
 #include "../biome/Biome.h"
 #include "../../entity/EntityTypes.h"
 #include "../../../util/Random.h"
+#include "../ChunkPos.h"
+thread_local ReferenceNether::Random* NetherBridgeRandomScope::active = NULL;
 
 NetherBridgeFeature::NetherBridgeFeature()
 {
 	isSpotSelected = false;
+	generationPolicy = NetherGenerationPolicy::LegacyCandidate;
 	netherFortressX = 0;
 	netherFortressZ = 0;
 	level = NULL;
@@ -28,11 +31,21 @@ bool NetherBridgeFeature::isFeatureChunk(int x, int z, bool bIsSuperflat)
 	// grid chosen from the level seed).
 	if (!isSpotSelected)
 	{
-		Random r(level->getSeed());
-		r.nextInt();
-		int chunk = r.nextInt(25);
-		netherFortressX = 5 + chunk % 5;
-		netherFortressZ = 5 + chunk / 5;
+		if(generationPolicy == NetherGenerationPolicy::ReferenceFiniteV1) {
+			ReferenceNether::Random r(level->getSeed());
+			r.nextInt();
+			int chunk=r.nextInt(49);
+			// Literal reference code selects [0,6], despite its [-3,3]
+			// comment. Translate centered reference coordinates by +8 chunks.
+			netherFortressX=8+chunk%7;
+			netherFortressZ=8+chunk/7;
+		} else {
+			Random r(level->getSeed());
+			r.nextInt();
+			int chunk = r.nextInt(25);
+			netherFortressX = 5 + chunk % 5;
+			netherFortressZ = 5 + chunk / 5;
+		}
 		isSpotSelected = true;
 	}
 	return (x == netherFortressX && z == netherFortressZ);
@@ -42,6 +55,18 @@ void NetherBridgeFeature::apply(ChunkSource*,Level* l,int x,int z,unsigned char*
 	level=l;
 	if(x<0 || z<0 || x>=CHUNK_CACHE_WIDTH || z>=CHUNK_CACHE_WIDTH) return;
 	isFeatureChunk(x,z,false); // select the single bounded-world origin
+	if(generationPolicy == NetherGenerationPolicy::ReferenceFiniteV1) {
+		int key=ChunkPos::hashCode(netherFortressX,netherFortressZ);
+		if(cachedStructures.find(key)!=cachedStructures.end()) return;
+		ReferenceNether::Random rng(level->getSeed());
+		int64_t xs=rng.nextLong(),zs=rng.nextLong();
+		rng.setSeed(int64_t(uint64_t(int64_t(netherFortressX-8))*uint64_t(xs) ^
+			uint64_t(int64_t(netherFortressZ-8))*uint64_t(zs) ^ uint64_t(level->getSeed())));
+		rng.nextInt(); // StructureFeature::addFeature
+		NetherBridgeRandomScope scope(&rng);
+		cachedStructures[key]=createStructureStart(netherFortressX,netherFortressZ);
+		return;
+	}
 	// Discover the fortress even if its origin lies outside LargeFeature's
 	// search radius of the first explored chunk.
 	random.setSeed(level->getSeed());
@@ -62,7 +87,7 @@ NetherBridgeFeature::NetherBridgeStart::NetherBridgeStart(Level *level, Random *
 	std::vector<StructurePiece *> *pendingChildren = &start->pendingChildren;
 	while (!pendingChildren->empty())
 	{
-		int pos = random->nextInt((int)pendingChildren->size());
+		int pos = netherBridgeNextInt(random,(int)pendingChildren->size());
 		std::vector<StructurePiece *>::iterator it = pendingChildren->begin() + pos;
 		StructurePiece *structurePiece = *it;
 		pendingChildren->erase(it);
@@ -70,6 +95,14 @@ NetherBridgeFeature::NetherBridgeStart::NetherBridgeStart(Level *level, Random *
 	}
 
 	calculateBoundingBox();
+	if(NetherBridgeRandomScope::active) {
+		const int span=70-48+1-boundingBox->getYSpan();
+		const int y0=span>1 ? 48+netherBridgeNextInt(random,span) : 48;
+		const int dy=y0-boundingBox->y0;
+		boundingBox->move(0,dy,0);
+		for(StructurePiece* piece:pieces) piece->getBoundingBox()->move(0,dy,0);
+		return;
+	}
 	int low=48;
 	if(low+boundingBox->getYSpan()>=Level::DEPTH-5) low=Level::DEPTH-6-boundingBox->getYSpan();
 	moveInsideHeights(level, random, low, 70);

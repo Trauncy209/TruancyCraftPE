@@ -6,6 +6,7 @@
 #include "../world/level/storage/MemoryLevelStorage.h"
 
 #include "ClientSideNetworkHandler.h"
+#include "../world/entity/monster/Slime.h"
 #include <chrono>
 #include "packet/PacketInclude.h"
 #include "RakNetInstance.h"
@@ -27,6 +28,8 @@
 #include "../raknet/RakPeerInterface.h"
 #include "../world/level/Explosion.h"
 #include "../world/level/tile/entity/FurnaceTileEntity.h"
+#include "../world/level/tile/entity/BrewingStandTileEntity.h"
+#include "../world/item/alchemy/ThrownPotion.h"
 #include "../world/inventory/BaseContainerMenu.h"
 #ifndef STANDALONE_SERVER
 #include "../client/particle/TakeAnimationParticle.h"
@@ -60,6 +63,7 @@ ClientSideNetworkHandler::ClientSideNetworkHandler(Minecraft* minecraft, IRakNet
 
 ClientSideNetworkHandler::~ClientSideNetworkHandler()
 {
+    NativeEntityReplication::negotiate(serverGuid,false);
 }
 
 void ClientSideNetworkHandler::recenterChunkRequests()
@@ -112,6 +116,7 @@ bool ClientSideNetworkHandler::isChunkLoaded(int x, int z)
 }
 
 void ClientSideNetworkHandler::beginJoin() {
+    NativeEntityReplication::negotiate(serverGuid,false);
     nativeEpoch = 0; nativeDimension = 0;
     raknetInstance->setNativeFrameState(0, 0);
     joinState.begin(joinClock());
@@ -120,6 +125,7 @@ void ClientSideNetworkHandler::beginJoin() {
 }
 
 void ClientSideNetworkHandler::cancelJoin() {
+    NativeEntityReplication::negotiate(serverGuid,false);
     nativeEpoch = 0;
     raknetInstance->setNativeFrameState(0, 0);
     // Invalidate callbacks before closing the transport. A queued StartGame must
@@ -145,6 +151,7 @@ void ClientSideNetworkHandler::onConnect(const RakNet::RakNetGUID& hostGuid)
 
 	clearChunksLoaded();
 	LoginPacket packet(minecraft->user->name.c_str(), SharedConstants::NetworkProtocolVersion);
+    packet.nativeEntityReplication=true;
 	raknetInstance->send(packet);
 }
 
@@ -161,6 +168,7 @@ void ClientSideNetworkHandler::onUnableToConnect()
 void ClientSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid)
 {
     if (!joinState.active() || guid != serverGuid) return;
+    NativeEntityReplication::negotiate(guid,false);
 	LOGI("onDisconnect\n");
     joinState.cancel();
 	raknetInstance->setIsLoggedIn(false);
@@ -204,6 +212,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginSta
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, StartGamePacket* packet)
 {
 	if (!joinState.acceptsWorld() || source != serverGuid) return;
+    NativeEntityReplication::negotiate(source,packet->nativeEpoch && packet->nativeEntityReplication);
     joinState.worldStarted(joinClock());
 	LOGI("StartGamePacket\n");
 
@@ -308,8 +317,16 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetTimeP
 
 void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddEntityPacket* packet)
 {
-	if (!level)
+	if (!level || level->isJavaServerLevel() || !packet->valid)
 		return;
+
+    if (packet->nativeState) {
+        if(!nativeEpoch || source!=serverGuid || !NativeEntityReplication::enabled(source))return;
+        if (Entity* existing = level->getEntity(packet->entityId)) {
+            packet->applyProjectile(existing);
+            return;
+        }
+    }
 
 	Entity* e = EntityFactory::CreateEntity(packet->type, level);
 	if (!e)
@@ -333,11 +350,19 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddEntit
 				((Arrow*)e)->ownerId = owner->entityId;
 			break;
 		}
+		case EntityTypes::IdThrownPotion: {
+            // Aux is the potion value, never a Throwable owner entity id.
+            ThrownPotion* potion=static_cast<ThrownPotion*>(e);
+            potion->potion=packet->data() & 0x60ff;
+            potion->xd=packet->xd; potion->yd=packet->yd; potion->zd=packet->zd;
+            break;
+        }
 		default:
 			break;
 	}
 
-    if (packet->hasMovementData()) {
+    if (packet->nativeState) packet->applyProjectile(e);
+    else if (packet->hasMovementData()) {
 		/*
 		e->xd = packet->xd;
 		e->yd = packet->yd;
@@ -379,6 +404,7 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, AddMobPa
 	mob->entityId = packet->entityId;
 	mob->moveTo(packet->x, packet->y, packet->z, packet->yRot, packet->xRot);
 	mob->getEntityData()->assignValues(&packet->unpack);
+    if (Slime* slime = dynamic_cast<Slime*>(mob)) slime->applySynchedSize();
 	level->addEntity(mob);
 }
 
@@ -611,6 +637,14 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 		return;
 	}
 
+    // A full snapshot can replace 32K voxels. Suppress per-voxel light jobs
+    // while applying it, then schedule bounded ranges, never million-job bursts.
+    struct SnapshotLightBatch {
+        Level* world;bool active;
+        explicit SnapshotLightBatch(Level* l):world(l),active(l->isClientSide&&!l->isJavaServerLevel()){if(active)world->setUpdateLights(false);}
+        void finish(){if(active){world->setUpdateLights(true);active=false;}}
+        ~SnapshotLightBatch(){finish();}
+    } lightBatch(level);
 	//unsigned char* blockIds = chunk->getBlockData();
 	DataLayer& blockData = chunk->data;
 
@@ -715,6 +749,16 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, ChunkDat
 // 		//}
 // 
  	}
+    lightBatch.finish();
+    // Packets carry voxel IDs/metadata, not light arrays. Recompute only after
+    // the complete authoritative snapshot. Missing network chunks stay absent.
+    if(level->isClientSide&&!level->isJavaServerLevel()) {
+        chunk->lightLava();
+        for(int bottom=0;bottom<128;bottom+=64) {
+            level->updateLight(LightLayer::Block,rx-1,bottom,rz-1,rx+16,bottom+63,rz+16);
+            level->updateLight(LightLayer::Sky,rx-1,bottom,rz-1,rx+16,bottom+63,rz+16);
+        }
+    }
 	chunk->unsaved = false;
 
 	receivedChunks[std::make_pair(packet->x, packet->z)] = chunk->residencyIdentity();
@@ -926,8 +970,10 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, SetEntit
 	Entity* e = level->getEntity(packet->id);
 	if (e) {
 		SynchedEntityData* data = e->getEntityData();
-		if (data)
+		if (data) {
 			data->assignValues(&packet->getUnpackedData());
+            if (Slime* slime = dynamic_cast<Slime*>(e)) slime->applySynchedSize();
+        }
 	}
 }
 
@@ -1017,6 +1063,18 @@ void ClientSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Containe
 	if (!level || !minecraft || !minecraft->player)
 		return;
 
+    if (packet->type == ContainerType::BREWING_STAND) {
+        if (source != serverGuid || level->isJavaServerLevel() || packet->size != 4 ||
+            !minecraft->player->nativeTransactionsEnabled()) return;
+#ifndef STANDALONE_SERVER
+        BrewingStandTileEntity* te=new BrewingStandTileEntity();
+        te->clientSideOnly=true;
+        minecraft->player->openBrewingStand(te);
+        if (minecraft->player->containerMenu)
+            minecraft->player->containerMenu->containerId=packet->containerId;
+#endif
+        return;
+    }
 	if (packet->type == ContainerType::FURNACE) {
 		FurnaceTileEntity* te = new FurnaceTileEntity();
 		te->clientSideOnly = true;

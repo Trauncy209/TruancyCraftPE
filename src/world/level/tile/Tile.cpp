@@ -6,6 +6,7 @@
 #include "../../item/Item.h"
 #include "../../item/TileItem.h"
 #include "NetherStalkTile.h"
+#include "BrewingStandTile.h"
 #include "PortalTile.h"
 #include "OreTile.h"
 #include "SoulSandTile.h"
@@ -163,6 +164,7 @@ Tile* Tile::mobSpawner    = NULL;
 Tile* Tile::netherrack   = NULL;
 Tile* Tile::hellSand     = NULL;
 Tile* Tile::netherStalk  = NULL;
+Tile* Tile::brewingStand = NULL;
 Tile* Tile::stairs_netherBricks   = NULL;
 Tile* Tile::stairs_sandStone   = NULL;
 Tile* Tile::quartzBlock   = NULL;
@@ -265,6 +267,7 @@ void Tile::initTiles() {
 	netherFence    = (new FenceTile(113, 0 + 14 * 16, Material::stone))->init()->setDestroyTime(2.0f)->setExplodeable(10)->setSoundType(SOUND_STONE)->setCategory(ItemCategory::Structures)->setDescriptionId("netherFence");
 	mobSpawner     = (new MobSpawnerTile(52))->init()->setDestroyTime(5.0f)->setSoundType(SOUND_METAL)->setCategory(ItemCategory::Structures)->setDescriptionId("mobSpawner");
 	netherStalk    = (new NetherStalkTile(115, 6 + 16 * 14))->init()->setDestroyTime(0.0f)->setSoundType(SOUND_GRAVEL)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("netherStalk");
+	brewingStand = (new BrewingStandTile(117))->init()->setDestroyTime(.5f)->setSoundType(SOUND_METAL)->setCategory(ItemCategory::Structures)->setDescriptionId("brewingStand");
 	portalTile     = (new PortalTile(90, 12))->init()->setDestroyTime(-1.0f)->setExplodeable(0)->setSoundType(SOUND_STONE)->setCategory(ItemCategory::Mechanisms)->setDescriptionId("portal");
 	stairs_netherBricks = (new StairTile(114, Tile::netherBrick))->init()->setCategory(ItemCategory::Structures)->setDescriptionId("stairsNetherBrick");//->sendTileData();
 	stairs_sandStone = (new StairTile(128, Tile::sandStone))->init()->setCategory(ItemCategory::Structures)->setDescriptionId("stairsSandStone");//->sendTileData();

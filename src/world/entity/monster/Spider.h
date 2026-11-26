@@ -16,6 +16,7 @@ class Spider: public Monster
     static const int DATA_FLAGS_ID = 16;
 public:
     Spider(Level* level);
+    void die(Entity* source) override;
 
     /*@Override*/
     void aiStep();
@@ -56,7 +57,8 @@ protected:
 	int fireCheckTick;
     int getDeathLoot();
     /*@Override*/
-    //void dropDeathLoot();
+    void dropDeathLoot() override;
+    bool nativePlayerKill = false;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__Spider_H__*/

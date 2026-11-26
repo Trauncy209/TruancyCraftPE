@@ -266,8 +266,8 @@ void Player::tick() {
         }
         isInsidePortal = contact;
         if (changingDimensionDelay > 0) {
-            if (contact) changingDimensionDelay = 80;
-            else --changingDimensionDelay;
+            if (isInsidePortal) changingDimensionDelay = 10;
+            --changingDimensionDelay;
             portalTime = 0;
         } else if (contact) {
             // PortalTile owns the first-contact trigger sound; do not emit a
@@ -518,7 +518,7 @@ void Player::_init() {
 }
 
 float Player::getWalkingSpeedModifier() {
-	return 1.0f;
+	return level->isJavaServerLevel() ? 1.0f : potionEffects.movementMultiplier();
 }
 
 
@@ -690,6 +690,9 @@ void Player::startStonecutting(int x, int y, int z) {
 void Player::openFurnace(FurnaceTileEntity* e) {
 }
 
+void Player::openBrewingStand(BrewingStandTileEntity* e) {
+}
+
 void Player::take(Entity* e, int orgCount) {
 }
 
@@ -765,6 +768,7 @@ void Player::attack(Entity* entity) {
 	// client already sends InteractPacket and plays the swing animation.
 	if (level->isClientSide || !entity || !entity->isAlive()) return;
 	int dmg = inventory->getAttackDamage(entity);
+	if (!level->isJavaServerLevel()) dmg = potionEffects.modifyAttackDamage(dmg);
     if (dmg > 0) {
         if (!entity->hurt(this, dmg)) return;
         ItemInstance* item = inventory->getSelected();

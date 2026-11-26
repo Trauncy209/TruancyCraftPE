@@ -2,6 +2,9 @@
 #include "EntityRenderDispatcher.h"
 #include "../Tesselator.h"
 #include "../../../world/entity/Entity.h"
+#include "../../../world/item/alchemy/ThrownPotion.h"
+#include "../NativeItemVisuals.h"
+#include "../../Minecraft.h"
 
 
 ItemSpriteRenderer::ItemSpriteRenderer( int icon )
@@ -11,11 +14,11 @@ ItemSpriteRenderer::ItemSpriteRenderer( int icon )
 
 void ItemSpriteRenderer::render( Entity* e, float x, float y, float z, float rot, float a )
 {
+	NativeItemVisuals::BatchPause batchPause(e && e->getEntityTypeId()==87 && NativeItemVisuals::handles(e->level,373));
 	glPushMatrix2();
 
 	glTranslatef2((float) x, (float) y, (float) z);
 	glScalef2(1 / 2.0f, 1 / 2.0f, 1 / 2.0f);
-	bindTexture("gui/items.png");
 	Tesselator& t = Tesselator::instance;
 
 	float u0 = ((icon % 16) * 16 + 0) / 256.0f;
@@ -30,6 +33,17 @@ void ItemSpriteRenderer::render( Entity* e, float x, float y, float z, float rot
 
 	glRotatef2(180 - entityRenderDispatcher->playerRotY, 0, 1, 0);
 	glRotatef2(-entityRenderDispatcher->playerRotX, 1, 0, 0);
+	if (e && e->getEntityTypeId()==87 && NativeItemVisuals::handles(e->level,373)) {
+		ThrownPotion* potion=dynamic_cast<ThrownPotion*>(e);
+		// An invalid type87 must not fall through to the egg sprite.
+		if(potion) {
+			ItemInstance item(373,1,potion->potion | 16384);
+			NativeItemVisuals::draw(Minecraft::instance->textures,item,-xo,-yo,r,1,false,false,e->getBrightness(a));
+		}
+		glPopMatrix2();
+		return;
+	}
+	bindTexture("gui/items.png");
 	t.begin();
 	t.vertexUV(0 - xo, 0 - yo, 0, u0, v1);
 	t.vertexUV(r - xo, 0 - yo, 0, u1, v1);

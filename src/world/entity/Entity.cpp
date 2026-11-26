@@ -1,6 +1,7 @@
 #include "SavedEntityTransform.h"
 #include <cmath>
 #include "Entity.h"
+#include "Mob.h"
 #include "EntityPos.h"
 #include "../level/Level.h"
 #include "../level/tile/LiquidTile.h"
@@ -512,7 +513,8 @@ void Entity::baseTick()
 	    onFire = 0;
 	} else {
 	    if (onFire > 0) {
-	        if (fireImmune) {
+	        Mob* burningMob = dynamic_cast<Mob*>(this);
+	        if (fireImmune || (!level->isJavaServerLevel() && burningMob && burningMob->potionEffects.has(12))) {
 	            onFire -= 4;
 	            if (onFire < 0) onFire = 0;
 	        } else {
@@ -806,6 +808,8 @@ bool Entity::isPlayer()
 
 
 void Entity::lavaHurt() {
+    Mob* mob = dynamic_cast<Mob*>(this);
+    if (!level->isJavaServerLevel() && mob && mob->potionEffects.has(12)) return;
     if (fireImmune) {
     } else {
         hurt(NULL, 4);
@@ -818,6 +822,8 @@ void Entity::lavaHurt() {
 //   }
 
 void Entity::burn(int dmg) {
+    Mob* mob = dynamic_cast<Mob*>(this);
+    if (!level->isJavaServerLevel() && mob && mob->potionEffects.has(12)) return;
     if (!fireImmune) {
         hurt(NULL, dmg);
     }

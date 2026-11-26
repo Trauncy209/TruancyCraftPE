@@ -7,6 +7,7 @@
 #include "projectile/ThrownEgg.h"
 #include "projectile/Snowball.h"
 #include "projectile/Fireball.h"
+#include "../item/alchemy/ThrownPotion.h"
 #include "Painting.h"
 #include "item/FallingTile.h"
 
@@ -21,6 +22,7 @@ Entity* EntityFactory::CreateEntity( int typeId, Level* level )
         case EntityTypes::IdSnowball:   return new Snowball(level);
         case 85: return new Fireball(level, false);
         case 86: return new Fireball(level, true);
+        case EntityTypes::IdThrownPotion: return new ThrownPotion(level);
 		case EntityTypes::IdPainting:   return new Painting(level);
 	}
 	return NULL;

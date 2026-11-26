@@ -207,6 +207,14 @@ public:
 	static Item* goldNugget;
 	static Item* blazePowder;
 	static Item* magmaCream;
+	static Item* potion;
+	static Item* glassBottle;
+	static Item* spiderEye;
+	static Item* fermentedSpiderEye;
+	static Item* speckledMelon;
+	static Item* goldenCarrot;
+	static Item* carrots;
+	static Item* brewingStand;
 
     static Item* record_01;
     static Item* record_02;

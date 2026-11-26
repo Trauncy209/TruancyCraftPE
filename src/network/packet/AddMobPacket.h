@@ -2,6 +2,7 @@
 #define NET_MINECRAFT_NETWORK_PACKET__AddMobPacket_H__
 
 #include "../Packet.h"
+#include "NativeDimensionPacket.h"
 #include "../../world/entity/Mob.h"
 #include "../../util/RakDataIO.h"
 
@@ -41,7 +42,7 @@ public:
 		bitStream->Write(PacketUtil::Rot_degreesToChar(yRot));
 		bitStream->Write(PacketUtil::Rot_degreesToChar(xRot));
 		RakDataOutput dos(*bitStream);
-		_entityData->packAll(&dos);
+		_entityData->packAll(&dos,nativePotions);
 	}
 
 	void read(RakNet::BitStream* bitStream)
@@ -67,6 +68,7 @@ public:
 
 public:
 	int entityId;
+    bool nativePotions=false;
 	int type;
 	float x, y, z;
 	float xRot, yRot;

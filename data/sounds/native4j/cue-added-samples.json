@@ -1,0 +1,112 @@
+[
+  {
+    "file": "resident_29_verified.wav",
+    "subsong": 29,
+    "name": "XSB-index-bound",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 44107,
+    "frames": 192000,
+    "pcm_sha256": "4dc3f68374d43cb913bfc782396f6de66e00474a857d5df248df5ac5a9194c9e",
+    "wav_sha256": "e49033d83e9b678bfe2b3cdf143e8bc3038b8fbcc8fd076fbc55130f9144c973"
+  },
+  {
+    "file": "resident_30_verified.wav",
+    "subsong": 30,
+    "name": "XSB-index-bound",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 43803,
+    "frames": 6144,
+    "pcm_sha256": "bc70ed77ee9356ea78ca6c334ec0af2d09b5e69a644d670616a86a72e7277c5e",
+    "wav_sha256": "e6546f3a2cd5bcf9929a7d8784d0e2bf1c5f6030fd63617872c0fba43ddcf280"
+  },
+  {
+    "file": "resident_108_verified.wav",
+    "subsong": 108,
+    "name": "XSB-index-bound",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 44030,
+    "frames": 16896,
+    "pcm_sha256": "f010b7ceb0ae951bac6a6ef9164ec9a66a010d397923c9de3a11ed8113dab4df",
+    "wav_sha256": "457809439e406c1000fdc3af9cb3767b55e3ec0de981b290bb3c6c70f7c7c174"
+  },
+  {
+    "file": "resident_109_verified.wav",
+    "subsong": 109,
+    "name": "XSB-index-bound",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 44329,
+    "frames": 12288,
+    "pcm_sha256": "999b165cb65c50ab83764ed9963310338f2339f9c18feaeb30d20e82c48ff22c",
+    "wav_sha256": "a82f6d34f46eb4e0bb46a4568f485ff47701f556755a4e20b56bc86ddf4ecd20"
+  },
+  {
+    "file": "resident_110_verified.wav",
+    "subsong": 110,
+    "name": "XSB-index-bound",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 44032,
+    "frames": 11776,
+    "pcm_sha256": "f0deee3ef48c956248b6f0939d1059c47b54092a3646df45c37788218725348c",
+    "wav_sha256": "114ee6b979aef3c8c16a06c37e8936176aeddd3d1ccd965adc012f08b68574bb"
+  },
+  {
+    "file": "resident_111_verified.wav",
+    "subsong": 111,
+    "name": "XSB-index-bound",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 44032,
+    "frames": 11776,
+    "pcm_sha256": "78c34c6bb7273acda0789aaaac9058f0bea2c83bd3460de03dfa030cb63a7f92",
+    "wav_sha256": "cc694a84c6cac3357be6f681f941761d1a975d9af4076ac275b8c7c062beed46"
+  },
+  {
+    "file": "resident_112_verified.wav",
+    "subsong": 112,
+    "name": "XSB-index-bound",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 44161,
+    "frames": 8704,
+    "pcm_sha256": "1a77134e5a5c3ef80d18d48095e2035fafe9485e03428e56db286470859b50c9",
+    "wav_sha256": "1704334eafe4a00d9b0246403f9d481725e3e527c4d630b25260747996504ed9"
+  },
+  {
+    "file": "resident_113_verified.wav",
+    "subsong": 113,
+    "name": "XSB-index-bound",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 44177,
+    "frames": 19968,
+    "pcm_sha256": "430337455941d98bf79637cbdf8c5aea4614f33c04bb37bbba19b03ec7b8bb55",
+    "wav_sha256": "c299072fe0cd733167a15a32cfe4bc6cdb92d690b1ac70b87c2ea335d13980e5"
+  },
+  {
+    "file": "resident_114_verified.wav",
+    "subsong": 114,
+    "name": "XSB-index-bound",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 44177,
+    "frames": 19968,
+    "pcm_sha256": "8ec99f2a9042d41ceaab3dec6d646889f589df05b37389d5c2d06a09d80591f4",
+    "wav_sha256": "215b472e6e7d6a85a24fbd7ac625e9cfe3b4497b993dfdc03c7b8b29e0ec691c"
+  },
+  {
+    "file": "resident_142_verified.wav",
+    "subsong": 142,
+    "name": "XSB-index-bound",
+    "channels": 1,
+    "sample_width": 2,
+    "sample_rate": 47987,
+    "frames": 60416,
+    "pcm_sha256": "db644d9e5c31c8381fe53c42d97d1b04544b497debdad9972f3e918a27c641a2",
+    "wav_sha256": "253e33d5f050f75ec58bc2d91d207e16e942ca7809140d37a2f7dad35c8f1bdd"
+  }
+]

@@ -10,7 +10,7 @@ Blaze::Blaze(Level* level) : Monster(level) {
 	allowedHeightOffset = 0.5f;
 	nextHeightOffsetChangeTick = 0;
 	attackCounter = 0;
-	charged = false;
+	entityData.define(16, (SynchedEntityData::TypeChar)0);
     playerKill = false;
 	setSize(0.9f, 1.8f);
 	health = getMaxHealth();
@@ -38,6 +38,10 @@ void Blaze::aiStep() {
 		yd *= 0.6f;
 	}
 
+	// Reference ambient fire trigger; world listener retains dimension routing.
+    if(random.nextInt(24)==0)
+        level->playSound(x+0.5f,y+0.5f,z+0.5f,"fire.fire",
+            1.0f+random.nextFloat(),random.nextFloat()*0.7f+0.3f);
 	Monster::aiStep();
 }
 
@@ -49,12 +53,12 @@ void Blaze::checkHurtTarget(Entity* target, float distance) {
         float dx=target->x-x, dy=(target->bb.y0+target->bb.y1)/2-(y+bbHeight/2+0.5f), dz=target->z-z;
         if (attackTime == 0) {
             ++attackCounter;
-            if (attackCounter==1) { attackTime=60; charged=true; }
+            if (attackCounter==1) { attackTime=60; setCharged(true); }
             else if (attackCounter<=4) attackTime=6;
-            else { attackTime=100;attackCounter=0;charged=false; }
+            else { attackTime=100;attackCounter=0;setCharged(false); }
             if (attackCounter>1) {
                 float spread=std::sqrt(distance)*0.5f;
-                level->playSound(this,"mob.ghast.fireball",1,1);
+                level->levelEvent(NULL,1009,int(x),int(y),int(z),0);
                 level->addEntity(new Fireball(level,this,dx+random.nextGaussian()*spread,dy,dz+random.nextGaussian()*spread,true));
             }
         }
@@ -75,10 +79,10 @@ void Blaze::dropDeathLoot() {
     for(int n=random.nextInt(3);n>0;--n) spawnAtLocation(348,1);
 }
 void Blaze::addAdditonalSaveData(CompoundTag* t) {
-    Mob::addAdditonalSaveData(t); t->putInt("Volley",attackCounter);t->putByte("Charged",charged);
+    Mob::addAdditonalSaveData(t); t->putInt("Volley",attackCounter);t->putByte("Charged",isCharged());
 }
 void Blaze::readAdditionalSaveData(CompoundTag* t) {
     Mob::readAdditionalSaveData(t);attackCounter=t->getInt("Volley");
     if(attackCounter<0 || attackCounter>4) attackCounter=0;
-    charged=attackCounter>0 && t->getByte("Charged");
+    setCharged(attackCounter>0 && t->getByte("Charged"));
 }

@@ -1,4 +1,5 @@
 #include "StructurePiece.h"
+#include "NetherBridgeRandom.h"
 #include "../Level.h"
 #include "../ChunkPos.h"
 #include "../tile/Tile.h"
@@ -119,6 +120,7 @@ void StructurePiece::placeBlock(Level *level, int block, int data, int x, int y,
 
 	if (!chunkBB->isInside(worldX, worldY, worldZ)) return;
 	if (worldY == 0) return; // don't overwrite bedrock
+	if (NetherBridgeRandomScope::active && level->getTileEntity(worldX,worldY,worldZ)) return;
 
 	level->setTileAndDataNoUpdate(worldX, worldY, worldZ, block, data);
 }
@@ -170,7 +172,7 @@ void StructurePiece::generateMaybeBox(Level *level, BoundingBox *chunkBB, Random
 		for (int x = x0; x <= x1; x++)
 			for (int z = z0; z <= z1; z++)
 			{
-				if (random->nextFloat() > probability) continue;
+				if (netherBridgeNextFloat(random) > probability) continue;
 				if (skipAir && getBlock(level, x, y, z, chunkBB) == 0) continue;
 				if (y == y0 || y == y1 || x == x0 || x == x1 || z == z0 || z == z1)
 					placeBlock(level, edgeTile, 0, x, y, z, chunkBB);
@@ -181,7 +183,7 @@ void StructurePiece::generateMaybeBox(Level *level, BoundingBox *chunkBB, Random
 
 void StructurePiece::maybeGenerateBlock(Level *level, BoundingBox *chunkBB, Random *random, float probability, int x, int y, int z, int tile, int data)
 {
-	if (random->nextFloat() < probability) placeBlock(level, tile, data, x, y, z, chunkBB);
+	if (netherBridgeNextFloat(random) < probability) placeBlock(level, tile, data, x, y, z, chunkBB);
 }
 
 void StructurePiece::generateUpperHalfSphere(Level *level, BoundingBox *chunkBB, int x0, int y0, int z0, int x1, int y1, int z1, int fillTile, bool skipAir)

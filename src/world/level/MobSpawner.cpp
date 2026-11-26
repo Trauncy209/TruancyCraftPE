@@ -31,11 +31,13 @@ static int tickNether(Level* level, bool enemies) {
         int local=0;
         for(Entity* e:level->entities) if(!e->removed && e->isMob() && static_cast<Mob*>(e)->getCreatureBaseType()==MobTypes::BaseEnemy && Mth::floor(e->x/16)==entry.first.x && Mth::floor(e->z/16)==entry.first.z) ++local;
         if(local>=4) continue;
-        // 4J HellBiome weights: PigZombie 100, Ghast 50, LavaSlime 1.
-        int roll=level->random.nextInt(151);
-        int id=roll<100?MobTypes::PigZombie:(roll<150?MobTypes::Ghast:MobTypes::LavaSlime);
         for(int attempt=0;attempt<4 && local<4 && total<cap;++attempt) {
             int x=entry.first.x*16+level->random.nextInt(16),z=entry.first.z*16+level->random.nextInt(16),y=1+level->random.nextInt(Level::DEPTH-2);
+            // Selection must occur at the actual attempted position. Level routes
+            // through ChunkCache to the active generator's fortress/biome table.
+            Biome::MobSpawnerData selected=level->getRandomMobSpawnAt(MobCategory::monster,x,y,z);
+            if(!selected.isValid()) continue;
+            const int id=selected.mobClassId;
             if(x<3 || z<3 || x>=253 || z>=253 || y<1 || y+5>=level->maxBuildHeight() || !level->hasChunksAtNow(x-3,y-1,z-3,x+3,y+5,z+3)) continue;
             if(level->getMaterial(x,y,z)!=Material::air || (id!=MobTypes::Ghast && !level->isSolidBlockingTile(x,y-1,z))) continue;
             if(level->getNearestPlayer(x+0.5f,y,z+0.5f,24)) continue;

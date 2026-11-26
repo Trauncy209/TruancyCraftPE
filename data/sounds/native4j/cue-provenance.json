@@ -1,0 +1,2914 @@
+{
+  "method": "verified title-update XSB membership; bounded XGS RPC/category parse; one-based decode = zero-based wave+1",
+  "evidence_sha256": "398f2a4bfd436e412452623efaedaba3e0eadad253becd2e7236bb1b6c67abd5",
+  "verified_xsb": {
+    "method": "FAudio bounded XSB simple-cue/play-wave decoding; Xbox SoundEngine title-update bank choice",
+    "routing_source": "/home/truancy/storage-main/RecoveredProjects/4jcraft/Minecraft.Client/Xbox/Audio/SoundEngine.cpp",
+    "routing_sha256": "5aadafcfbe50b036734b04a76a0fde5bcbbefdb267eb64a07a6d0b57c649161f",
+    "soundbank": {
+      "source": "/home/truancy/storage-main/RecoveredProjects/4jcraft/Minecraft.Client/Common/res/TitleUpdate/audio/minecraft.xsb",
+      "sha256": "97bd763789059c94148d90b21eb9841faaf7ec3352074614885093544235e2d8",
+      "version": 46,
+      "tool_version": 43,
+      "bank": "minecraft",
+      "wavebanks": [
+        "resident",
+        "streamed"
+      ],
+      "cue_count": 138,
+      "selected_cue_count": 26,
+      "offsets": {
+        "simple": 5703,
+        "complex": -1,
+        "names": 7497,
+        "unknown": -1,
+        "variation": -1,
+        "transition": -1,
+        "wavebanks": 138,
+        "hash": 6393,
+        "name_indices": 6669,
+        "sounds": 266
+      },
+      "cues": [
+        {
+          "name": "fire_fire",
+          "cue_index": 6,
+          "cue_flags": 4,
+          "sound_offset": 650,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 26,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "fire_ignite",
+          "cue_index": 7,
+          "cue_flags": 4,
+          "sound_offset": 669,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 27,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "liquid_lava",
+          "cue_index": 8,
+          "cue_flags": 4,
+          "sound_offset": 688,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 28,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "liquid_lavapop",
+          "cue_index": 9,
+          "cue_flags": 4,
+          "sound_offset": 707,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 29,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_ghast_affectionate scream",
+          "cue_index": 12,
+          "cue_flags": 4,
+          "sound_offset": 764,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 32,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_ghast_charge",
+          "cue_index": 13,
+          "cue_flags": 4,
+          "sound_offset": 783,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 33,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_ghast_death",
+          "cue_index": 14,
+          "cue_flags": 4,
+          "sound_offset": 802,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 34,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_ghast_fireball",
+          "cue_index": 15,
+          "cue_flags": 4,
+          "sound_offset": 821,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 35,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_ghast_moan",
+          "cue_index": 16,
+          "cue_flags": 4,
+          "sound_offset": 840,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 36,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 37,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 38,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 39,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 40,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 41,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 42,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_ghast_scream",
+          "cue_index": 17,
+          "cue_flags": 4,
+          "sound_offset": 923,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 43,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 44,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 45,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 46,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 47,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_zombiepig_zpig",
+          "cue_index": 26,
+          "cue_flags": 4,
+          "sound_offset": 1319,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 63,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 64,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 65,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 66,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_zombiepig_zpigangry",
+          "cue_index": 27,
+          "cue_flags": 4,
+          "sound_offset": 1387,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 67,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 68,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 69,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 70,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_zombiepig_zpigdeath",
+          "cue_index": 28,
+          "cue_flags": 4,
+          "sound_offset": 1455,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 71,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_zombiepig_zpighurt",
+          "cue_index": 29,
+          "cue_flags": 4,
+          "sound_offset": 1474,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 72,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 73,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_slime",
+          "cue_index": 43,
+          "cue_flags": 4,
+          "sound_offset": 2185,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 107,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 108,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 109,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 110,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 111,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_slimeattack",
+          "cue_index": 44,
+          "cue_flags": 4,
+          "sound_offset": 2258,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 112,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 113,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "portal_portal",
+          "cue_index": 57,
+          "cue_flags": 4,
+          "sound_offset": 2676,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 132,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "portal_travel",
+          "cue_index": 58,
+          "cue_flags": 4,
+          "sound_offset": 2695,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 133,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "portal_trigger",
+          "cue_index": 59,
+          "cue_flags": 4,
+          "sound_offset": 2714,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 134,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "random_fizz",
+          "cue_index": 66,
+          "cue_flags": 4,
+          "sound_offset": 2847,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 141,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_blaze_breathe",
+          "cue_index": 89,
+          "cue_flags": 4,
+          "sound_offset": 3746,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 186,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 187,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 188,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 189,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_blaze_death",
+          "cue_index": 90,
+          "cue_flags": 4,
+          "sound_offset": 3814,
+          "sound_flags": 2,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 2,
+              "variation_type": null,
+              "loop_count": 0,
+              "timestamp": 0,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 190,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_blaze_hit",
+          "cue_index": 91,
+          "cue_flags": 4,
+          "sound_offset": 3833,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 191,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 192,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 193,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 194,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_magmacube_big",
+          "cue_index": 104,
+          "cue_flags": 4,
+          "sound_offset": 4535,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 227,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 228,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 229,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 230,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_magmacube_jump",
+          "cue_index": 105,
+          "cue_flags": 4,
+          "sound_offset": 4603,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 231,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 232,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 233,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 234,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "mob_magmacube_small",
+          "cue_index": 106,
+          "cue_flags": 4,
+          "sound_offset": 4671,
+          "sound_flags": 3,
+          "category": 1,
+          "volume_byte": 180,
+          "pitch": 0,
+          "priority": 0,
+          "rpc_codes": [
+            211
+          ],
+          "events": [
+            {
+              "type": 3,
+              "track": 0,
+              "track_volume_byte": 180,
+              "filter_flags": 24000,
+              "frequency": 1000,
+              "timestamp": 0,
+              "random_offset": 0,
+              "wave_flags": 12,
+              "loop_count": 0,
+              "position": 0,
+              "angle": 0,
+              "variation_type": 3,
+              "effects": null,
+              "waves": [
+                {
+                  "bank": "resident",
+                  "index": 235,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 236,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 237,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 238,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                },
+                {
+                  "bank": "resident",
+                  "index": 239,
+                  "weight_min": 0,
+                  "weight_max": 255,
+                  "weight": 255
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "xgs": {
+    "source": "/home/truancy/storage-main/RecoveredProjects/4jcraft/Minecraft.Client/Common/res/TitleUpdate/audio/Minecraft.xgs",
+    "sha256": "be191215652c4a2741348491bf978937d3cb5679c4dccba5e1d38e09affb76b4",
+    "version": 46,
+    "tool_version": 42,
+    "variables": [
+      {
+        "name": "NumCueInstances",
+        "access": 15,
+        "initial": 0.0,
+        "minimum": 0.0,
+        "maximum": 1024.0
+      },
+      {
+        "name": "AttackTime",
+        "access": 15,
+        "initial": 0.0,
+        "minimum": 0.0,
+        "maximum": 15000.0
+      },
+      {
+        "name": "ReleaseTime",
+        "access": 15,
+        "initial": 0.0,
+        "minimum": 0.0,
+        "maximum": 15000.0
+      },
+      {
+        "name": "OrientationAngle",
+        "access": 13,
+        "initial": 0.0,
+        "minimum": -180.0,
+        "maximum": 180.0
+      },
+      {
+        "name": "DopplerPitchScalar",
+        "access": 13,
+        "initial": 1.0,
+        "minimum": 0.0,
+        "maximum": 4.0
+      },
+      {
+        "name": "SpeedOfSound",
+        "access": 9,
+        "initial": 343.5,
+        "minimum": 0.0,
+        "maximum": 1000000.0
+      },
+      {
+        "name": "Distance",
+        "access": 13,
+        "initial": 0.0,
+        "minimum": 0.0,
+        "maximum": 1000000.0
+      },
+      {
+        "name": "Pitch",
+        "access": 5,
+        "initial": 0.0,
+        "minimum": -12.0,
+        "maximum": 12.0
+      }
+    ],
+    "categories": [
+      {
+        "parent": 65535,
+        "volume_byte": 180,
+        "gain": 1.000800017662286
+      },
+      {
+        "parent": 0,
+        "volume_byte": 180,
+        "gain": 1.000800017662286
+      },
+      {
+        "parent": 0,
+        "volume_byte": 180,
+        "gain": 1.000800017662286
+      }
+    ],
+    "rpcs": {
+      "211": {
+        "variable": {
+          "name": "Pitch",
+          "access": 5,
+          "initial": 0.0,
+          "minimum": -12.0,
+          "maximum": 12.0
+        },
+        "parameter": 1,
+        "points": [
+          {
+            "x": -12.0,
+            "y": -1200.0,
+            "type": 0
+          },
+          {
+            "x": 12.0,
+            "y": 1200.0,
+            "type": 0
+          }
+        ]
+      }
+    }
+  },
+  "decoder_sha256": "e736da315053bf91796d01eca18b54cbcc2d5b328eecdaf15786e7838251f581",
+  "source_wavebank_sha256": "43f7622c31897657d9834357378a9aafcb487b2f76fb9f58d6954697719d2d26",
+  "bindings": [
+    {
+      "name": "fire_fire",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.27",
+          "bank": "resident",
+          "index": 26,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "fire_ignite",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.28",
+          "bank": "resident",
+          "index": 27,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "liquid_lava",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.29",
+          "bank": "resident",
+          "index": 28,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "liquid_lavapop",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.30",
+          "bank": "resident",
+          "index": 29,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_ghast_affectionate scream",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.33",
+          "bank": "resident",
+          "index": 32,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_ghast_charge",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.34",
+          "bank": "resident",
+          "index": 33,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_ghast_death",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.35",
+          "bank": "resident",
+          "index": 34,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_ghast_fireball",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.36",
+          "bank": "resident",
+          "index": 35,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_ghast_moan",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.37",
+          "bank": "resident",
+          "index": 36,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.38",
+          "bank": "resident",
+          "index": 37,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.39",
+          "bank": "resident",
+          "index": 38,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.40",
+          "bank": "resident",
+          "index": 39,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.41",
+          "bank": "resident",
+          "index": 40,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.42",
+          "bank": "resident",
+          "index": 41,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.43",
+          "bank": "resident",
+          "index": 42,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_ghast_scream",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.44",
+          "bank": "resident",
+          "index": 43,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.45",
+          "bank": "resident",
+          "index": 44,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.46",
+          "bank": "resident",
+          "index": 45,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.47",
+          "bank": "resident",
+          "index": 46,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.48",
+          "bank": "resident",
+          "index": 47,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_zombiepig_zpig",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.64",
+          "bank": "resident",
+          "index": 63,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.65",
+          "bank": "resident",
+          "index": 64,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.66",
+          "bank": "resident",
+          "index": 65,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.67",
+          "bank": "resident",
+          "index": 66,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_zombiepig_zpigangry",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.68",
+          "bank": "resident",
+          "index": 67,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.69",
+          "bank": "resident",
+          "index": 68,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.70",
+          "bank": "resident",
+          "index": 69,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.71",
+          "bank": "resident",
+          "index": 70,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_zombiepig_zpigdeath",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.72",
+          "bank": "resident",
+          "index": 71,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_zombiepig_zpighurt",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.73",
+          "bank": "resident",
+          "index": 72,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.74",
+          "bank": "resident",
+          "index": 73,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_slime",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.108",
+          "bank": "resident",
+          "index": 107,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.109",
+          "bank": "resident",
+          "index": 108,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.110",
+          "bank": "resident",
+          "index": 109,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.111",
+          "bank": "resident",
+          "index": 110,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.112",
+          "bank": "resident",
+          "index": 111,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_slimeattack",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.113",
+          "bank": "resident",
+          "index": 112,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.114",
+          "bank": "resident",
+          "index": 113,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "portal_portal",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.133",
+          "bank": "resident",
+          "index": 132,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "portal_travel",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.134",
+          "bank": "resident",
+          "index": 133,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "portal_trigger",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.135",
+          "bank": "resident",
+          "index": 134,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "random_fizz",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.142",
+          "bank": "resident",
+          "index": 141,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_blaze_breathe",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.187",
+          "bank": "resident",
+          "index": 186,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.188",
+          "bank": "resident",
+          "index": 187,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.189",
+          "bank": "resident",
+          "index": 188,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.190",
+          "bank": "resident",
+          "index": 189,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_blaze_death",
+      "gain": 1.0024019735836718,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 0,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.191",
+          "bank": "resident",
+          "index": 190,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_blaze_hit",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.192",
+          "bank": "resident",
+          "index": 191,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.193",
+          "bank": "resident",
+          "index": 192,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.194",
+          "bank": "resident",
+          "index": 193,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.195",
+          "bank": "resident",
+          "index": 194,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_magmacube_big",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.228",
+          "bank": "resident",
+          "index": 227,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.229",
+          "bank": "resident",
+          "index": 228,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.230",
+          "bank": "resident",
+          "index": 229,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.231",
+          "bank": "resident",
+          "index": 230,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_magmacube_jump",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.232",
+          "bank": "resident",
+          "index": 231,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.233",
+          "bank": "resident",
+          "index": 232,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.234",
+          "bank": "resident",
+          "index": 233,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.235",
+          "bank": "resident",
+          "index": 234,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    },
+    {
+      "name": "mob_magmacube_small",
+      "gain": 1.003203912867249,
+      "cents": 0,
+      "pitch_min": -12.0,
+      "pitch_max": 12.0,
+      "curve": "-12:-1200,12:1200",
+      "variation": 3,
+      "waves": [
+        {
+          "id": "native4j.sample.resident.236",
+          "bank": "resident",
+          "index": 235,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.237",
+          "bank": "resident",
+          "index": 236,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.238",
+          "bank": "resident",
+          "index": 237,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.239",
+          "bank": "resident",
+          "index": 238,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        },
+        {
+          "id": "native4j.sample.resident.240",
+          "bank": "resident",
+          "index": 239,
+          "weight_min": 0,
+          "weight_max": 255,
+          "weight": 255
+        }
+      ],
+      "pitch_rpc": true
+    }
+  ],
+  "samples": [
+    {
+      "file": "resident_27_fire_fire.wav",
+      "subsong": 27,
+      "name": "fire_fire",
+      "pcm_sha256": "dfee58c5fd2f7e80020e09332347170cc9a8664f31e802162a672ecc28e8925d",
+      "wav_sha256": "acc2f974c38a65aec098186759201c76a0b4b17e7bd6614a8414fc4fad3fbad3",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44082,
+      "frames": 80896,
+      "duration": 1.8351254480286738
+    },
+    {
+      "file": "resident_28_fire_ignite.wav",
+      "subsong": 28,
+      "name": "fire_ignite",
+      "pcm_sha256": "85a4fa4c2744ac7269cac9e4ae76346a6f5989b3299dc301522b836a227adcee",
+      "wav_sha256": "b03dad73a8a80bb9fef48cd40873846bec371a581d53ace9d76af2ef0dd13cf7",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44067,
+      "frames": 13824,
+      "duration": 0.31370413234393085
+    },
+    {
+      "file": "resident_29_verified.wav",
+      "subsong": 29,
+      "name": "XSB-index-bound",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44107,
+      "frames": 192000,
+      "pcm_sha256": "4dc3f68374d43cb913bfc782396f6de66e00474a857d5df248df5ac5a9194c9e",
+      "wav_sha256": "e49033d83e9b678bfe2b3cdf143e8bc3038b8fbcc8fd076fbc55130f9144c973"
+    },
+    {
+      "file": "resident_30_verified.wav",
+      "subsong": 30,
+      "name": "XSB-index-bound",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 43803,
+      "frames": 6144,
+      "pcm_sha256": "bc70ed77ee9356ea78ca6c334ec0af2d09b5e69a644d670616a86a72e7277c5e",
+      "wav_sha256": "e6546f3a2cd5bcf9929a7d8784d0e2bf1c5f6030fd63617872c0fba43ddcf280"
+    },
+    {
+      "file": "resident_33_mob_ghast_affectionate_scream.wav",
+      "subsong": 33,
+      "name": "mob_ghast_affectionate scream",
+      "pcm_sha256": "865a349a5ef4bbe692ec1650f60dafbaa0c7fa922f1c585ae85fd549339437c3",
+      "wav_sha256": "beb331bde6b44bcff7a235204dbfabf3da2d649fd27034ab475b05d13240f76e",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44031,
+      "frames": 38912,
+      "duration": 0.8837410006586269
+    },
+    {
+      "file": "resident_34_mob_ghast_charge.wav",
+      "subsong": 34,
+      "name": "mob_ghast_charge",
+      "pcm_sha256": "bc28ac3255327d4bdf92c8f82003ef3305362cd5aab75a0e0151465484a734f6",
+      "wav_sha256": "846082179d3e08044893a3dbca3b3faf66d2de3bf77a797c833c592b5922c006",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44091,
+      "frames": 47616,
+      "duration": 1.079948288766415
+    },
+    {
+      "file": "resident_35_mob_ghast_death.wav",
+      "subsong": 35,
+      "name": "mob_ghast_death",
+      "pcm_sha256": "ce6f4a3886f91530b5416cb88f830f27e82fb1efac9a4d83bb4c55f5e8a00819",
+      "wav_sha256": "d76e5209d04f729dce90c81a21fa3c8cc4806f796a873bdf3e2f5a74e5c3a6ed",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44094,
+      "frames": 135680,
+      "duration": 3.0770626389077878
+    },
+    {
+      "file": "resident_36_mob_ghast_fireball4.wav",
+      "subsong": 36,
+      "name": "mob_ghast_fireball4",
+      "pcm_sha256": "c85cb7218d9ff10f118d9679de3aa130f79fa3ca0ce5940ca8c8593df249e7f3",
+      "wav_sha256": "0b0fd9ed2f3ef5747a26ee2ea3bd1583dae2c317ae093b130b2c53bc97c93f7b",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44165,
+      "frames": 32256,
+      "duration": 0.7303520887580663
+    },
+    {
+      "file": "resident_37_mob_ghast_moan1.wav",
+      "subsong": 37,
+      "name": "mob_ghast_moan1",
+      "pcm_sha256": "0e547de824175d23b1e1a146de88bf88ac37bcea40c6093646112cade44fac6f",
+      "wav_sha256": "f0cfcf52e84f244336411f311b458fa5dd3851b616720cb7132c256c49a09533",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44124,
+      "frames": 30720,
+      "duration": 0.6962197443568127
+    },
+    {
+      "file": "resident_38_mob_ghast_moan2.wav",
+      "subsong": 38,
+      "name": "mob_ghast_moan2",
+      "pcm_sha256": "0cc5175e93d89d02b5df326a398f19a8046a1dabbf8d42795ff3f5d04c63695b",
+      "wav_sha256": "04e759098ce36b13a9c6a9b0521e42ebb63fc8dbcb519205ac6b979f769d1e7c",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44071,
+      "frames": 34816,
+      "duration": 0.789997957840757
+    },
+    {
+      "file": "resident_39_mob_ghast_moan3.wav",
+      "subsong": 39,
+      "name": "mob_ghast_moan3",
+      "pcm_sha256": "2d6c692ef49f13adcb06c96649ea151b8fe83f994a51d93082ef7baa05748570",
+      "wav_sha256": "0fee1bba8616f6730a531980acc23d4d43da8075c1013b3326aa7ac018bd9488",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44071,
+      "frames": 34816,
+      "duration": 0.789997957840757
+    },
+    {
+      "file": "resident_40_mob_ghast_moan4.wav",
+      "subsong": 40,
+      "name": "mob_ghast_moan4",
+      "pcm_sha256": "f2934065b2e87e0d797ba67179d8b853f2df08924374bd9663f88abe479c01ef",
+      "wav_sha256": "955c3c8c35ba817586cf9b256c6a97aa688f72d393a425e5f64ab12ffbae59d1",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44108,
+      "frames": 36352,
+      "duration": 0.8241588827423597
+    },
+    {
+      "file": "resident_41_mob_ghast_moan5.wav",
+      "subsong": 41,
+      "name": "mob_ghast_moan5",
+      "pcm_sha256": "9f715986df4884a361710c8bf98b4d91b10644778aef68fa57cb18e86177b769",
+      "wav_sha256": "22685e136936dadccd2832f34404477f51d328700c665b8b324508bc22bc46d3",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44117,
+      "frames": 66560,
+      "duration": 1.508715461160097
+    },
+    {
+      "file": "resident_42_mob_ghast_moan6.wav",
+      "subsong": 42,
+      "name": "mob_ghast_moan6",
+      "pcm_sha256": "1dde8323ef776b8684b75b9c17f1f5f17c66776d39728225be78a1adb6bfaf84",
+      "wav_sha256": "8d55f39076d087c1231c68d66f6babee4587c5753a4d2c496c99e6f9f419da50",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44092,
+      "frames": 94208,
+      "duration": 2.1366234237503403
+    },
+    {
+      "file": "resident_43_mob_ghast_moan7.wav",
+      "subsong": 43,
+      "name": "mob_ghast_moan7",
+      "pcm_sha256": "76aaad49f81cb5b09304b21f7f285ad0daec31c36ef3de39ac4ec662671fe10c",
+      "wav_sha256": "0d261e19558f9aac3d1a113f68c6548629a9344e5aa61e909b66c496b9a7404a",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44109,
+      "frames": 36352,
+      "duration": 0.8241401981455032
+    },
+    {
+      "file": "resident_44_mob_ghast_scream1.wav",
+      "subsong": 44,
+      "name": "mob_ghast_scream1",
+      "pcm_sha256": "a4c28519aadff8341e9241fd3550930d1f39661b273499cec9bbaab224258150",
+      "wav_sha256": "e2ee3367c521e346890034e89b69dd56cde0a4e29b56fcc5a9448080b601a32a",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44160,
+      "frames": 44544,
+      "duration": 1.008695652173913
+    },
+    {
+      "file": "resident_45_mob_ghast_scream2.wav",
+      "subsong": 45,
+      "name": "mob_ghast_scream2",
+      "pcm_sha256": "513a525ab2852b34c4e9d2100e17e618250b48efe7a09cf5342f7f01f2be511c",
+      "wav_sha256": "4d29eb9fb1de45f00ca97675cb47756b43e1cb21db90d8365d898589f22f93ca",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44145,
+      "frames": 50176,
+      "duration": 1.1366179635292786
+    },
+    {
+      "file": "resident_46_mob_ghast_scream3.wav",
+      "subsong": 46,
+      "name": "mob_ghast_scream3",
+      "pcm_sha256": "0b815da5ebee2b1b1845acffd17bc3d2e511d73be17f613744ff2476ffb89156",
+      "wav_sha256": "00787bf73de189ec978629bc914a97d2adda864eb34116708c7fb89d2528a9cf",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44109,
+      "frames": 36352,
+      "duration": 0.8241401981455032
+    },
+    {
+      "file": "resident_47_mob_ghast_scream4.wav",
+      "subsong": 47,
+      "name": "mob_ghast_scream4",
+      "pcm_sha256": "0683ed64885218121bd29d1c2f8541e276d0f0bd30eb6a3de1925dace92d28b6",
+      "wav_sha256": "b8678782ff48948714856f60971c68a141341422b69001c81d1c174ff63242fa",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44059,
+      "frames": 51712,
+      "duration": 1.1736989037427086
+    },
+    {
+      "file": "resident_48_mob_ghast_scream5.wav",
+      "subsong": 48,
+      "name": "mob_ghast_scream5",
+      "pcm_sha256": "ff54633618fe280d1f1a4e32aa0a12480448d8a6f6cd46173f0a33fbf829149b",
+      "wav_sha256": "ef82c1d0baf3200a8dfdbbd19de3683fa717bbc949b14fb6b6936ef4af950d66",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44100,
+      "frames": 50688,
+      "duration": 1.1493877551020408
+    },
+    {
+      "file": "resident_64_mob_zombiepig_zpig1.wav",
+      "subsong": 64,
+      "name": "mob_zombiepig_zpig1",
+      "pcm_sha256": "4406f05b49a7edfe3f7bd8380ed7462876a77a2e1169ee0c35b15d2f90d4bb1a",
+      "wav_sha256": "c04e2d7b3a319f9cf4e9eef6691c3dfe1ffd1a6e44342d886f3a019720ca32ff",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44146,
+      "frames": 56320,
+      "duration": 1.275766773886649
+    },
+    {
+      "file": "resident_65_mob_zombiepig_zpig2.wav",
+      "subsong": 65,
+      "name": "mob_zombiepig_zpig2",
+      "pcm_sha256": "e01aabe80a92f1724d8cba4554bb0eae579b28fef2a5cb1c496c984a2e617875",
+      "wav_sha256": "9aa1b6ce304e4ee86e7c9744c0e2073c90a53e4080848d03704f47e9703540be",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44070,
+      "frames": 74752,
+      "duration": 1.6962105740866802
+    },
+    {
+      "file": "resident_66_mob_zombiepig_zpig3.wav",
+      "subsong": 66,
+      "name": "mob_zombiepig_zpig3",
+      "pcm_sha256": "901261b2313a20dbc49becef74aa891d29694708a96c21d48787578ec4b28eeb",
+      "wav_sha256": "a942ff5d3cf37a73d7c2bd188c6575f0dc335a5534eef87e05cbf186bb0c3cbc",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44084,
+      "frames": 23552,
+      "duration": 0.5342527901279376
+    },
+    {
+      "file": "resident_67_mob_zombiepig_zpig4.wav",
+      "subsong": 67,
+      "name": "mob_zombiepig_zpig4",
+      "pcm_sha256": "c6eb4a5922fda165d7836f0bd7914f1c71423acac596066ba74d81213b61f22c",
+      "wav_sha256": "941d505eeeb1f2be3b0d3c58add4a0428ac4b00cd2c75781a45300c78705bab6",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44146,
+      "frames": 37888,
+      "duration": 0.8582431024328365
+    },
+    {
+      "file": "resident_68_mob_zombiepig_zpigangry1.wav",
+      "subsong": 68,
+      "name": "mob_zombiepig_zpigangry1",
+      "pcm_sha256": "037f1a579d9bb6bccb419a2c86ea86baebce4a4b86b74453fa09764455efa465",
+      "wav_sha256": "73318ac62dec20f8e4024c2fc3b78b544d31f5c9537f4f3b223a68687b2400e9",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44054,
+      "frames": 53760,
+      "duration": 1.2203205157306942
+    },
+    {
+      "file": "resident_69_mob_zombiepig_zpigangry2.wav",
+      "subsong": 69,
+      "name": "mob_zombiepig_zpigangry2",
+      "pcm_sha256": "c5ed8b7e74e0968b444d637eadff17cacdf60bb29da2be3d056f784296d78115",
+      "wav_sha256": "088229ef4147d70b47acfb26aeeca660337944916cb14d49d71ebca13b4a2636",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44097,
+      "frames": 22528,
+      "duration": 0.5108737555842802
+    },
+    {
+      "file": "resident_70_mob_zombiepig_zpigangry3.wav",
+      "subsong": 70,
+      "name": "mob_zombiepig_zpigangry3",
+      "pcm_sha256": "dce61013376193b9ba195403305bdee794c719ff9a948ada0bafb08afbf95ca9",
+      "wav_sha256": "6caae5516b2e67ec47b1c2bdc55541d22463eb617ec441bcb70afbe4cbed1f3b",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44103,
+      "frames": 65536,
+      "duration": 1.4859760107022197
+    },
+    {
+      "file": "resident_71_mob_zombiepig_zpigangry4.wav",
+      "subsong": 71,
+      "name": "mob_zombiepig_zpigangry4",
+      "pcm_sha256": "8248f8ea3e8fc44f0ffead8024252ee7f673950da064f77f8fb1bc3ed6927577",
+      "wav_sha256": "0f48fa54bcca10c7a5386411a797d0f6a394f1fee7788887e5ef80e187fce914",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44070,
+      "frames": 74752,
+      "duration": 1.6962105740866802
+    },
+    {
+      "file": "resident_72_mob_zombiepig_zpigdeath.wav",
+      "subsong": 72,
+      "name": "mob_zombiepig_zpigdeath",
+      "pcm_sha256": "87ba19e233ea67a6cafdb1b6c47393ff5f6a18d067e30c4380065c3d5ebe25fb",
+      "wav_sha256": "ed5c4fdb91c2b8aea00f71ba1df322d64ba4bd5b85d7c16282681627d377d097",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44070,
+      "frames": 74752,
+      "duration": 1.6962105740866802
+    },
+    {
+      "file": "resident_73_mob_zombiepig_zpighurt1.wav",
+      "subsong": 73,
+      "name": "mob_zombiepig_zpighurt1",
+      "pcm_sha256": "b3052174854a17a2b5e3e1eb24c1586fca292cceae9fdae25c484b763e4b5d34",
+      "wav_sha256": "f67466e409606921048e499ee57533652dbd0c820ae1394fe197ab2dccf8b9cb",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44044,
+      "frames": 28160,
+      "duration": 0.6393606393606394
+    },
+    {
+      "file": "resident_74_mob_zombiepig_zpighurt2.wav",
+      "subsong": 74,
+      "name": "mob_zombiepig_zpighurt2",
+      "pcm_sha256": "421a809e4456df35c4e2109bde22d4835a40018080302e80ef0af3b5fc902d68",
+      "wav_sha256": "1618d708dc9a4f077f0962d18cac02defb1353437408fbb8582514e523336d49",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44063,
+      "frames": 26112,
+      "duration": 0.5926060413498854
+    },
+    {
+      "file": "resident_108_verified.wav",
+      "subsong": 108,
+      "name": "XSB-index-bound",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44030,
+      "frames": 16896,
+      "pcm_sha256": "f010b7ceb0ae951bac6a6ef9164ec9a66a010d397923c9de3a11ed8113dab4df",
+      "wav_sha256": "457809439e406c1000fdc3af9cb3767b55e3ec0de981b290bb3c6c70f7c7c174"
+    },
+    {
+      "file": "resident_109_verified.wav",
+      "subsong": 109,
+      "name": "XSB-index-bound",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44329,
+      "frames": 12288,
+      "pcm_sha256": "999b165cb65c50ab83764ed9963310338f2339f9c18feaeb30d20e82c48ff22c",
+      "wav_sha256": "a82f6d34f46eb4e0bb46a4568f485ff47701f556755a4e20b56bc86ddf4ecd20"
+    },
+    {
+      "file": "resident_110_verified.wav",
+      "subsong": 110,
+      "name": "XSB-index-bound",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44032,
+      "frames": 11776,
+      "pcm_sha256": "f0deee3ef48c956248b6f0939d1059c47b54092a3646df45c37788218725348c",
+      "wav_sha256": "114ee6b979aef3c8c16a06c37e8936176aeddd3d1ccd965adc012f08b68574bb"
+    },
+    {
+      "file": "resident_111_verified.wav",
+      "subsong": 111,
+      "name": "XSB-index-bound",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44032,
+      "frames": 11776,
+      "pcm_sha256": "78c34c6bb7273acda0789aaaac9058f0bea2c83bd3460de03dfa030cb63a7f92",
+      "wav_sha256": "cc694a84c6cac3357be6f681f941761d1a975d9af4076ac275b8c7c062beed46"
+    },
+    {
+      "file": "resident_112_verified.wav",
+      "subsong": 112,
+      "name": "XSB-index-bound",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44161,
+      "frames": 8704,
+      "pcm_sha256": "1a77134e5a5c3ef80d18d48095e2035fafe9485e03428e56db286470859b50c9",
+      "wav_sha256": "1704334eafe4a00d9b0246403f9d481725e3e527c4d630b25260747996504ed9"
+    },
+    {
+      "file": "resident_113_verified.wav",
+      "subsong": 113,
+      "name": "XSB-index-bound",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44177,
+      "frames": 19968,
+      "pcm_sha256": "430337455941d98bf79637cbdf8c5aea4614f33c04bb37bbba19b03ec7b8bb55",
+      "wav_sha256": "c299072fe0cd733167a15a32cfe4bc6cdb92d690b1ac70b87c2ea335d13980e5"
+    },
+    {
+      "file": "resident_114_verified.wav",
+      "subsong": 114,
+      "name": "XSB-index-bound",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44177,
+      "frames": 19968,
+      "pcm_sha256": "8ec99f2a9042d41ceaab3dec6d646889f589df05b37389d5c2d06a09d80591f4",
+      "wav_sha256": "215b472e6e7d6a85a24fbd7ac625e9cfe3b4497b993dfdc03c7b8b29e0ec691c"
+    },
+    {
+      "file": "resident_133_portal_portal.wav",
+      "subsong": 133,
+      "name": "portal_portal",
+      "pcm_sha256": "95f44f4262a77ebe65b90a7f6ad9ceb00cc2aeb355a836c8b177c3c7ec024756",
+      "wav_sha256": "bb4cfe5e36f1422ef75c1fe6d669836949fa5bbf28e4e27139f04d8272ecda9f",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44109,
+      "frames": 219648,
+      "duration": 4.979664014146773
+    },
+    {
+      "file": "resident_134_portal_travel.wav",
+      "subsong": 134,
+      "name": "portal_travel",
+      "pcm_sha256": "6d48b9a3e449ba1fb55ad69bc1b1d67bb0380042d3b378556f6a9546685ff1d2",
+      "wav_sha256": "c70721e6d3f45bd3ee1969dd6637f1bbf3ad2c32842217c898c0bbe4e918d74f",
+      "channels": 2,
+      "sample_width": 2,
+      "sample_rate": 44099,
+      "frames": 419328,
+      "duration": 9.508787047325336
+    },
+    {
+      "file": "resident_135_portal_trigger.wav",
+      "subsong": 135,
+      "name": "portal_trigger",
+      "pcm_sha256": "a14c7d91d62bab4a88b8d62d2202d47ec6306d2e60bac5d4149086dcd13e7092",
+      "wav_sha256": "3173c99a97195b9dedb951a34daf51a646797f79008945338856fdaf70b57819",
+      "channels": 2,
+      "sample_width": 2,
+      "sample_rate": 44096,
+      "frames": 177152,
+      "duration": 4.017416545718432
+    },
+    {
+      "file": "resident_142_verified.wav",
+      "subsong": 142,
+      "name": "XSB-index-bound",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 47987,
+      "frames": 60416,
+      "pcm_sha256": "db644d9e5c31c8381fe53c42d97d1b04544b497debdad9972f3e918a27c641a2",
+      "wav_sha256": "253e33d5f050f75ec58bc2d91d207e16e942ca7809140d37a2f7dad35c8f1bdd"
+    },
+    {
+      "file": "resident_187_mob_blaze_breathe1.wav",
+      "subsong": 187,
+      "name": "mob_blaze_breathe1",
+      "pcm_sha256": "f64e8a041c6f67ad150b4ee4559543b7a64ff73cc70307a45bd4cf71180314d0",
+      "wav_sha256": "bac6a6b51ce91b32b1f02ed9006d6248d95204aea71c15a90113e2835e55dd96",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44083,
+      "frames": 110592,
+      "duration": 2.508722183154504
+    },
+    {
+      "file": "resident_188_mob_blaze_breathe2.wav",
+      "subsong": 188,
+      "name": "mob_blaze_breathe2",
+      "pcm_sha256": "1b783ef61eb40d7f69403f826894aa35dc7c4b5ba79ceac46e74d4473087f52e",
+      "wav_sha256": "6ef2042db0a87842c14f45432d9008988bae489e9191d590d8825e177dfb755a",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44083,
+      "frames": 110592,
+      "duration": 2.508722183154504
+    },
+    {
+      "file": "resident_189_mob_blaze_breathe3.wav",
+      "subsong": 189,
+      "name": "mob_blaze_breathe3",
+      "pcm_sha256": "1ccb4998e5550ba856b0c8606e859df59c8b694c3270dd9c8b1bf943ee679906",
+      "wav_sha256": "36cf8cee2dcc41432fa3678d1fb2e3f44672a3795d4ab7e3d854ac3f4ff090f8",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44083,
+      "frames": 110592,
+      "duration": 2.508722183154504
+    },
+    {
+      "file": "resident_190_mob_blaze_breathe4.wav",
+      "subsong": 190,
+      "name": "mob_blaze_breathe4",
+      "pcm_sha256": "a73ee221f3d630866aadba0a49fd3a1cab3be4dc4191d34203f9188d5f394302",
+      "wav_sha256": "9a4fda3b54764640c5da4b1a012189b6501d4bffe573fc981660d2b29d884a76",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44083,
+      "frames": 110592,
+      "duration": 2.508722183154504
+    },
+    {
+      "file": "resident_191_mob_blaze_death.wav",
+      "subsong": 191,
+      "name": "mob_blaze_death",
+      "pcm_sha256": "c5532097284196092879b27c3871c64dfa12116d53e902f6fca3980356e7f131",
+      "wav_sha256": "1d9617326513da507180aca8fab1d538beca41c9022ebda0d73ef352a162981c",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44105,
+      "frames": 155136,
+      "duration": 3.517424328307448
+    },
+    {
+      "file": "resident_192_mob_blaze_hit1.wav",
+      "subsong": 192,
+      "name": "mob_blaze_hit1",
+      "pcm_sha256": "8a1343887a6a1980f3cb30010303449fba15c67663c74e074aa6de444b01c4ea",
+      "wav_sha256": "67ce362800bdaa852336b4cf03932fcb8684c5f4eb40c1adb0864b53a1e4ba6f",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44032,
+      "frames": 22528,
+      "duration": 0.5116279069767442
+    },
+    {
+      "file": "resident_193_mob_blaze_hit2.wav",
+      "subsong": 193,
+      "name": "mob_blaze_hit2",
+      "pcm_sha256": "3de95117e118dd502308be762ebea624fddbfe0add92182e5aa81c573bdfde70",
+      "wav_sha256": "6f89358fd90a72ff86d4d0b37b3639455754bfc6b450600f64a18689e4d87567",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44032,
+      "frames": 22528,
+      "duration": 0.5116279069767442
+    },
+    {
+      "file": "resident_194_mob_blaze_hit3.wav",
+      "subsong": 194,
+      "name": "mob_blaze_hit3",
+      "pcm_sha256": "d0418d10a6919479821839c573d0568bbe7405ded6753b890b2f4978ed633a51",
+      "wav_sha256": "1a20838c5e94222cc35b7695fa61018479b36db13c0c70fa11a20cf76e71b900",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44032,
+      "frames": 22528,
+      "duration": 0.5116279069767442
+    },
+    {
+      "file": "resident_195_mob_blaze_hit4.wav",
+      "subsong": 195,
+      "name": "mob_blaze_hit4",
+      "pcm_sha256": "06a55787e9920cb550ff405c49c888923ce5351dbe9a4aaf509dfa0877dc25ae",
+      "wav_sha256": "1abcf2897b4278f9a526a95ac029508f39cf9b76d20a55a45a73e95174b65bfa",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44032,
+      "frames": 22528,
+      "duration": 0.5116279069767442
+    },
+    {
+      "file": "resident_228_mob_magmacube_big1.wav",
+      "subsong": 228,
+      "name": "mob_magmacube_big1",
+      "pcm_sha256": "bb4afd56a81084c192f9a05aee9a11ad0dea5508668706343f6c412c0dc811a3",
+      "wav_sha256": "dc2b3770af645b25df732a359567abb56648c2bc021bf38d5f565bc782fa068d",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44027,
+      "frames": 33792,
+      "duration": 0.7675290162854612
+    },
+    {
+      "file": "resident_229_mob_magmacube_big2.wav",
+      "subsong": 229,
+      "name": "mob_magmacube_big2",
+      "pcm_sha256": "889197e5062d9d68473e65935662d5f0bf230444ca4651001387865ddf251c09",
+      "wav_sha256": "7769bcba5c5a8de44ef6fc00c136a92088ab0ee258f7254d4cb1d230874e5c27",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44174,
+      "frames": 22528,
+      "duration": 0.5099832480644723
+    },
+    {
+      "file": "resident_230_mob_magmacube_big3.wav",
+      "subsong": 230,
+      "name": "mob_magmacube_big3",
+      "pcm_sha256": "e3e75e5540c960be42dc4df4ed77eeafc9275494772274f41703c10c61eeb8cc",
+      "wav_sha256": "ee0e5bc73f2192b122c7fc11a961d50df35983937093f638e06ac10d7e045f73",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44124,
+      "frames": 30720,
+      "duration": 0.6962197443568127
+    },
+    {
+      "file": "resident_231_mob_magmacube_big4.wav",
+      "subsong": 231,
+      "name": "mob_magmacube_big4",
+      "pcm_sha256": "463905980b7a2cd5bdc86182217b1de0e956308b212eca8f973f4ac49297eaef",
+      "wav_sha256": "364ff253e498e5c67a6a6f6caee5a63a2904e951a75ac18183392f7304201101",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44164,
+      "frames": 29184,
+      "duration": 0.6608097092654651
+    },
+    {
+      "file": "resident_232_mob_magmacube_jump1.wav",
+      "subsong": 232,
+      "name": "mob_magmacube_jump1",
+      "pcm_sha256": "551c9d4af699c208898876299f385472d1c8d2341339860e0b2319fa1811445c",
+      "wav_sha256": "7b3cb11d4b701027fe789adfd13b28fa0aa72d3adb1e68ad658b114b268e97da",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44037,
+      "frames": 40960,
+      "duration": 0.9301269387106297
+    },
+    {
+      "file": "resident_233_mob_magmacube_jump2.wav",
+      "subsong": 233,
+      "name": "mob_magmacube_jump2",
+      "pcm_sha256": "1fa22098e427d7c3191fafe8a35dfadefac5d5a32fdb8a236a69467b2ad0ef97",
+      "wav_sha256": "b7fd84f68ab47dc3a7225ee17a2d4480745326020a73bba009dd7b70d78757f1",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44105,
+      "frames": 48128,
+      "duration": 1.091214148055776
+    },
+    {
+      "file": "resident_234_mob_magmacube_jump3.wav",
+      "subsong": 234,
+      "name": "mob_magmacube_jump3",
+      "pcm_sha256": "e7fb08554278ab945f28a2350706bd96beddd5504da317985e308c398608f905",
+      "wav_sha256": "90feec0029f1084fbf173c050cdf57617013135c1d3d412328b7a8090262bffe",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44062,
+      "frames": 46080,
+      "duration": 1.0457991012663974
+    },
+    {
+      "file": "resident_235_mob_magmacube_jump4.wav",
+      "subsong": 235,
+      "name": "mob_magmacube_jump4",
+      "pcm_sha256": "8a9c3ea847912ca06eae1d0f216c20a0710ab521599d84d47fa06b2f098e73d6",
+      "wav_sha256": "fbdce5f4d0420c5ff8da2e466866d1fb281ffa8239f1bf6697d735c6ed576e70",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44091,
+      "frames": 47616,
+      "duration": 1.079948288766415
+    },
+    {
+      "file": "resident_236_mob_magmacube_small1.wav",
+      "subsong": 236,
+      "name": "mob_magmacube_small1",
+      "pcm_sha256": "c4db73fcc9fce6799e2b38aaf9545e6f1530a01fb4ccd98a79996f95e02fa574",
+      "wav_sha256": "782fdc96cbed3496ac7038d9255baad90fa4b482d8faba81068873c5257b7744",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44030,
+      "frames": 16896,
+      "duration": 0.38373836020894847
+    },
+    {
+      "file": "resident_237_mob_magmacube_small2.wav",
+      "subsong": 237,
+      "name": "mob_magmacube_small2",
+      "pcm_sha256": "7eba838af7e4b70307c43c2f8fe01c9123524554de10941743e6ead853552e63",
+      "wav_sha256": "18d4253657a4f210a8495ea50566655b1257ef271765d2566c57c68c2fee3fff",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44329,
+      "frames": 12288,
+      "duration": 0.27720002707031516
+    },
+    {
+      "file": "resident_238_mob_magmacube_small3.wav",
+      "subsong": 238,
+      "name": "mob_magmacube_small3",
+      "pcm_sha256": "8925d7e1acca59b77944b170f7bd6d81580f808e4207e616abbf92fae5282f1e",
+      "wav_sha256": "dc0b88f37ebd413ab308629a782d5b26c2128ad2b32a83751a32c3c701933cda",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44032,
+      "frames": 11776,
+      "duration": 0.26744186046511625
+    },
+    {
+      "file": "resident_239_mob_magmacube_small4.wav",
+      "subsong": 239,
+      "name": "mob_magmacube_small4",
+      "pcm_sha256": "15ce9bc5644ee629b3564054011ab09aa32d0a6e26d32cf3b2e1760af5cd55d4",
+      "wav_sha256": "cd4515e4982386dc3eacfba28636ae2dcfe3f00b3fdffe0ab314ba046ff8907b",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44032,
+      "frames": 11776,
+      "duration": 0.26744186046511625
+    },
+    {
+      "file": "resident_240_mob_magmacube_small5.wav",
+      "subsong": 240,
+      "name": "mob_magmacube_small5",
+      "pcm_sha256": "936cdfab894ef9be8a4e2063276d90f9a5e59403fa6ea6e7e991560f215fe4e3",
+      "wav_sha256": "bece88d8de0ca6d34738f5d77752bfe23e5a56fd0a5363f2cc370d358a7f071a",
+      "channels": 1,
+      "sample_width": 2,
+      "sample_rate": 44161,
+      "frames": 8704,
+      "duration": 0.1970969860283961
+    }
+  ],
+  "all_raw_weights_255": true,
+  "selection": "FAudio type3: new cue weighted seed, then weighted draw excluding seed; no cross-play history",
+  "attenuation": "Xbox linear (0,1),(1,0); scaler30 Ghast,16 default; event eligibility80 is separate",
+  "android": "SoundPool final gain clamps [0,1] AFTER linear attenuation; cannot reproduce Xbox output matrix or >1 transport gain",
+  "event1009": "No client handler in pinned LevelRenderer.cpp; intentionally not invented"
+}

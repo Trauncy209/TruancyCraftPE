@@ -43,6 +43,7 @@ public:
         modernTerrainGeneration(modernTerrainGeneration),
         experimentalGameplayFeatures(experimentalGameplayFeatures)
     {
+        hellScale=this->generatorVersion==LGV_INFINITE?8:3;
     }
 	static LevelSettings None() {
 		return LevelSettings(-1, -1, -1);
@@ -62,6 +63,10 @@ public:
     bool getBetaWorldGeneration() const { return betaWorldGeneration; }
     bool getModernTerrainGeneration() const { return modernTerrainGeneration; }
     bool getExperimentalGameplayFeatures() const { return experimentalGameplayFeatures; }
+    int getNativeNetherGenerationVersion() const { return nativeNetherGenerationVersion; }
+    void setNativeNetherGenerationVersion(int v) { nativeNetherGenerationVersion = v==1?1:0; }
+    int getHellScale() const { return hellScale; }
+    void setHellScale(int v) { hellScale=v<3?3:(v>8?8:v); }
 
 	//
 	// Those two should actually not be here
@@ -105,6 +110,8 @@ public:
 	static bool defaultLavaSpringsForGenerator(int generatorVersion) { return generatorVersion == LGV_INFINITE; }
 
 private:
+    int nativeNetherGenerationVersion = 1;
+    int hellScale = 3;
     const long seed;
     const int gameType;
     const int generatorVersion;

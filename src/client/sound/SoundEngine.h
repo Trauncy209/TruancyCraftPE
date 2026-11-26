@@ -64,6 +64,8 @@ public:
 
 	float _getVolumeMult(float x, float y, float z);
 private:
+    // true means handled, including a mapped cue whose authentic asset is absent.
+    bool playNativeCue(const std::string&,float,float,float,float,float);
 	void loadLibrary() {}
     SoundDesc _pp(const std::string& fn);
     

@@ -8,6 +8,7 @@
 #include "../world/level/Level.h"
 #include "../world/inventory/ContainerMenu.h"
 #include "../world/inventory/FurnaceMenu.h"
+#include "../world/inventory/BrewingStandMenu.h"
 #include "../world/level/tile/entity/FurnaceTileEntity.h"
 #include "../world/level/tile/entity/ChestTileEntity.h"
 #include <cmath>
@@ -97,6 +98,9 @@ struct NativeInventoryTransactions {
         }
         int status=NativeInventoryModel::apply(items,armor,container,a);
         if(status!=A::Accepted)return status;
+        // Reject the entire modeled transfer before deducting any source stack.
+        if(a.type==A::Transfer && dynamic_cast<BrewingStandMenu*>(p->containerMenu) &&
+           !BrewingStandMenu::validSlots(container))return A::InvalidContext;
         for(size_t i=0;i<items.size();++i)p->inventory->setItem(Inventory::MAX_SELECTION_SIZE+i,&items[i]);
         for(int i=0;i<4;++i)p->setArmor(i,&armor[i]);
         if(a.type==A::Transfer) {

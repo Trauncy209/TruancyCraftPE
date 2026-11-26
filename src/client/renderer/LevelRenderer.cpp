@@ -27,6 +27,7 @@ void tcpeQaWorldAtlasPass(int layer,int atlas);
 #include "tileentity/TileEntityRenderDispatcher.h"
 #include "../particle/BreakingItemParticle.h"
 #include "../../util/Random.h"
+#include "../sound/Native4jCueBank.h"
 #include <cmath>
 
 #include "../../client/player/LocalPlayer.h"
@@ -1407,6 +1408,15 @@ void LevelRenderer::renderClouds( float alpha ) {
 
 void LevelRenderer::playSound(const std::string& name, float x, float y, float z, float volume, float pitch) {
     if(!mc || !level || !mc->cameraTargetPlayer || !mc->soundEngine || mc->cameraTargetPlayer->level!=level)return;
+    if(!level->isJavaServerLevel() && Native4jCueBank::mapped(name)) {
+        // Do not clip Ghast's audible 16..30 interval or allocate silent voices
+        // beyond the native curve's endpoint. Volume does not scale this curve.
+        // Event1007/1008 have their separate pinned 80-unit eligibility below.
+        const float nativeRange=Native4jCueBank::range(name);
+        if(mc->cameraTargetPlayer->distanceToSqr(x,y,z)<nativeRange*nativeRange)
+            mc->soundEngine->play(name,x,y,z,volume,pitch);
+        return;
+    }
 	// @todo: deny sounds here if sound is off (rather than waiting 'til SoundEngine)
 	float dd = 16;
 
@@ -1614,6 +1624,20 @@ void LevelRenderer::takePicture( TripodCamera* cam, Entity* entity )
 }
 
 void LevelRenderer::levelEvent(Player* player, int type, int x, int y, int z, int data) {
+    if(type==1007 || type==1008) {
+        if(!mc || !level || level->isJavaServerLevel() || !mc->cameraTargetPlayer || !mc->soundEngine || mc->cameraTargetPlayer->level!=level)return;
+        // Dedicated renderer-side audio RNG, not the world/entity simulation RNG.
+        static Random rendererAudioRandom;
+        const float first=rendererAudioRandom.nextFloat();
+        const float second=rendererAudioRandom.nextFloat();
+        const float pitch=(first-second)*0.2f+1.f;
+        const float px=x+.5f,py=y+.5f,pz=z+.5f;
+        // Reference playLocalSound clip=80 is eligibility, not attenuation.
+        if(mc->cameraTargetPlayer->distanceToSqr(px,py,pz)<80.f*80.f)
+            mc->soundEngine->play(type==1007?"mob.ghast.charge":"mob.ghast.fireball",px,py,pz,2.f,pitch);
+        return;
+    }
+    // 1009 (Blaze shoot) deliberately has no client handler in pinned 4J source.
 	switch (type) {
 	case LevelEvent::SOUND_OPEN_DOOR:
         if (Mth::random() < 0.5f) {

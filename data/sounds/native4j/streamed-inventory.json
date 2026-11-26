@@ -1,0 +1,530 @@
+[
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 11490816,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 125507,
+    "streamInfo": {
+      "index": 1,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 11490816
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44099,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 8890368,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 142384,
+    "streamInfo": {
+      "index": 2,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 8890368
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 10133504,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 106167,
+    "streamInfo": {
+      "index": 3,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 10133504
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44099,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 9225728,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 116220,
+    "streamInfo": {
+      "index": 4,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 9225728
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 8291328,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 118515,
+    "streamInfo": {
+      "index": 5,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 8291328
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 8425984,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 129655,
+    "streamInfo": {
+      "index": 6,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 8425984
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44099,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 11257344,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 125924,
+    "streamInfo": {
+      "index": 7,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 11257344
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 2694656,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 63280,
+    "streamInfo": {
+      "index": 8,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 2694656
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 3079680,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 96660,
+    "streamInfo": {
+      "index": 9,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 3079680
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44099,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 3004416,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 85131,
+    "streamInfo": {
+      "index": 10,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 3004416
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44099,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 3956736,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 119605,
+    "streamInfo": {
+      "index": 11,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 3956736
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 2,
+    "mixingInfo": {
+      "inputChannels": 2,
+      "outputChannels": 2
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 12387840,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 126217,
+    "streamInfo": {
+      "index": 12,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 12387840
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 3136512,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 90993,
+    "streamInfo": {
+      "index": 13,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 3136512
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 15255552,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 94771,
+    "streamInfo": {
+      "index": 14,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 15255552
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44099,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 8184832,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 100545,
+    "streamInfo": {
+      "index": 15,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 8184832
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44099,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 7694336,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 85920,
+    "streamInfo": {
+      "index": 16,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 7694336
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 8697856,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 85396,
+    "streamInfo": {
+      "index": 17,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 8697856
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44099,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 4242944,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 86335,
+    "streamInfo": {
+      "index": 18,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 4242944
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 6653440,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 93935,
+    "streamInfo": {
+      "index": 19,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 6653440
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 8299008,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 101341,
+    "streamInfo": {
+      "index": 20,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 8299008
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 11086848,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 113787,
+    "streamInfo": {
+      "index": 21,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 11086848
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 10491392,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 101651,
+    "streamInfo": {
+      "index": 22,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 10491392
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 7854080,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 74791,
+    "streamInfo": {
+      "index": 23,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 7854080
+  },
+  {
+    "version": "r2168",
+    "sampleRate": 44100,
+    "channels": 1,
+    "mixingInfo": {
+      "inputChannels": 1,
+      "outputChannels": 1
+    },
+    "channelLayout": null,
+    "loopingInfo": null,
+    "numberOfSamples": 14742528,
+    "encoding": "Xbox Media Audio 2",
+    "layout": "flat",
+    "metadataSource": "Microsoft XWB header",
+    "bitrate": 107234,
+    "streamInfo": {
+      "index": 24,
+      "name": null,
+      "total": 24
+    },
+    "playSamples": 14742528
+  }
+]

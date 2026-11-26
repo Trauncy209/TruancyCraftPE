@@ -17,6 +17,7 @@ public:
     int getSlimeSize() const { return slimeSize; }
     int getSize() const { return slimeSize; }
     void setSlimeSize(int size);
+    void applySynchedSize();
     float getSquish(float a) const { return oldSquish+(currentSquish-oldSquish)*a; }
 protected:
     int slimeSize,jumpDelay;

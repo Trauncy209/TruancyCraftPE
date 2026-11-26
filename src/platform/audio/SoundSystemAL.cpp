@@ -200,6 +200,11 @@ void SoundSystemAL::playAt( const SoundDesc& sound, float x, float y, float z, f
      std::getline(tag,category,'|');std::getline(tag,name,'|');std::getline(tag,range,'|');
      javaVoices[this][sourceID]={std::atoi(category.c_str()),name};
      alSourcef(sourceID,AL_REFERENCE_DISTANCE,0);alSourcef(sourceID,AL_MAX_DISTANCE,std::atof(range.c_str()));alSourcef(sourceID,AL_ROLLOFF_FACTOR,1);
+    }else if(sound.name.compare(0,10,"@native4j|")==0){
+     // Native Xbox linear distance curve: eligibility is NOT the scaler.
+     javaVoices[this].erase(sourceID);
+     const float maximum=sound.name.compare(10,3,"30|")==0?30.f:16.f;
+     alSourcef(sourceID,AL_REFERENCE_DISTANCE,0);alSourcef(sourceID,AL_MAX_DISTANCE,maximum);alSourcef(sourceID,AL_ROLLOFF_FACTOR,1);
     }else{javaVoices[this].erase(sourceID);alSourcef(sourceID,AL_REFERENCE_DISTANCE,5);alSourcef(sourceID,AL_MAX_DISTANCE,16);alSourcef(sourceID,AL_ROLLOFF_FACTOR,6);}
 
     checkError();

@@ -4,6 +4,8 @@
 #include "../../level/tile/Tile.h"
 #include "../../phys/HitResult.h"
 #include "../../../nbt/CompoundTag.h"
+#include "../../../network/RakNetInstance.h"
+#include "../../../network/packet/AddEntityPacket.h"
 #include <cmath>
 
 Fireball::Fireball(Level* l, bool s) : Entity(l), ownerId(0), small(s), xPower(0), yPower(0), zPower(0), life(0) {
@@ -19,6 +21,14 @@ Fireball::Fireball(Level* l, Mob* owner, float dx, float dy, float dz, bool s) :
 void Fireball::tick() {
     if (removed) return;
     Entity::tick();
+    // Remote presentation never decides collisions, damage or removal.
+    if (level->isClientSide) {
+        if (level->isJavaServerLevel()) return;
+        setPos(x+xd,y+yd,z+zd);
+        xd=(xd+xPower)*0.95f; yd=(yd+yPower)*0.95f; zd=(zd+zPower)*0.95f;
+        level->addParticle("smoke",x,y+0.5f,z,0,0,0);
+        return;
+    }
     if (++life > 600 || isInWater()) { remove(); return; }
     Vec3 from(x,y,z), to(x+xd,y+yd,z+zd);
     HitResult hit = level->clip(from,to);
@@ -50,6 +60,7 @@ void Fireball::tick() {
     }
     setPos(x+xd,y+yd,z+zd);
     xd=(xd+xPower)*0.95f; yd=(yd+yPower)*0.95f; zd=(zd+zPower)*0.95f;
+    syncNativeState();
     level->addParticle("smoke",x,y+0.5f,z,0,0,0);
 }
 bool Fireball::hurt(Entity* source,int) {
@@ -57,7 +68,15 @@ bool Fireball::hurt(Entity* source,int) {
     float yaw=source->yRot*3.14159265f/180, pitch=source->xRot*3.14159265f/180;
     xd=-std::sin(yaw)*std::cos(pitch); yd=-std::sin(pitch); zd=std::cos(yaw)*std::cos(pitch);
     xPower=xd*0.1f;yPower=yd*0.1f;zPower=zd*0.1f;ownerId=source->entityId;life=0;
+    syncNativeState();
     return true;
+}
+void Fireball::syncNativeState() {
+    if (level->isClientSide || level->isJavaServerLevel() || !level->raknetInstance) return;
+    AddEntityPacket* state = new AddEntityPacket(this);
+    state->correction = true;
+    // World transport owns the packet and supplies dimension/epoch scope.
+    level->raknetInstance->send(state);
 }
 void Fireball::addAdditonalSaveData(CompoundTag* t) {
     t->putFloat("PowerX",xPower);t->putFloat("PowerY",yPower);t->putFloat("PowerZ",zPower);t->putInt("Life",life);

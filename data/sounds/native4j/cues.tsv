@@ -1,0 +1,27 @@
+native4j-cues-v1
+fire_fire	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.27:255
+fire_ignite	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.28:255
+liquid_lava	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.29:255
+liquid_lavapop	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.30:255
+mob_ghast_affectionate scream	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.33:255
+mob_ghast_charge	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.34:255
+mob_ghast_death	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.35:255
+mob_ghast_fireball	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.36:255
+mob_ghast_moan	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.37:255,native4j.sample.resident.38:255,native4j.sample.resident.39:255,native4j.sample.resident.40:255,native4j.sample.resident.41:255,native4j.sample.resident.42:255,native4j.sample.resident.43:255
+mob_ghast_scream	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.44:255,native4j.sample.resident.45:255,native4j.sample.resident.46:255,native4j.sample.resident.47:255,native4j.sample.resident.48:255
+mob_zombiepig_zpig	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.64:255,native4j.sample.resident.65:255,native4j.sample.resident.66:255,native4j.sample.resident.67:255
+mob_zombiepig_zpigangry	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.68:255,native4j.sample.resident.69:255,native4j.sample.resident.70:255,native4j.sample.resident.71:255
+mob_zombiepig_zpigdeath	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.72:255
+mob_zombiepig_zpighurt	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.73:255,native4j.sample.resident.74:255
+mob_slime	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.108:255,native4j.sample.resident.109:255,native4j.sample.resident.110:255,native4j.sample.resident.111:255,native4j.sample.resident.112:255
+mob_slimeattack	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.113:255,native4j.sample.resident.114:255
+portal_portal	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.133:255
+portal_travel	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.134:255
+portal_trigger	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.135:255
+random_fizz	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.142:255
+mob_blaze_breathe	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.187:255,native4j.sample.resident.188:255,native4j.sample.resident.189:255,native4j.sample.resident.190:255
+mob_blaze_death	1.00240197	0	-12.0	12.0	-12:-1200,12:1200	0	native4j.sample.resident.191:255
+mob_blaze_hit	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.192:255,native4j.sample.resident.193:255,native4j.sample.resident.194:255,native4j.sample.resident.195:255
+mob_magmacube_big	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.228:255,native4j.sample.resident.229:255,native4j.sample.resident.230:255,native4j.sample.resident.231:255
+mob_magmacube_jump	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.232:255,native4j.sample.resident.233:255,native4j.sample.resident.234:255,native4j.sample.resident.235:255
+mob_magmacube_small	1.00320391	0	-12.0	12.0	-12:-1200,12:1200	3	native4j.sample.resident.236:255,native4j.sample.resident.237:255,native4j.sample.resident.238:255,native4j.sample.resident.239:255,native4j.sample.resident.240:255

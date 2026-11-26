@@ -17,11 +17,14 @@
 #include "HellPortalFeature.h"
 #include "NetherOreFeature.h"
 #include "../../../util/Random.h"
+#include "NetherReferencePopulation.h"
+#include "NetherFiniteNativeWorld.h"
 #include "../../../util/Mth.h"
 
 #include <string.h>
 #include <stdint.h>
 #include <algorithm>
+#include <stdexcept>
 
 namespace {
 // Scratch terrain has an explicit finite domain; no Level cache access, wrapping,
@@ -42,6 +45,25 @@ struct NetherFeatureRegion {
         blocks[index(x,y,z)]=(unsigned char)tile; return true;
     }
     bool setTileNoUpdate(int x,int y,int z,int tile) { return setTile(x,y,z,tile); }
+    int getHeightmap(int x,int z) const {
+        for(int y=Level::DEPTH-2;y>0;--y) if(getTile(x,y,z)!=0) return y+1;
+        return 0;
+    }
+    bool canMushroomSurvive(int x,int y,int z) const {
+        if(!contains(x,y,z) || !Tile::solid[getTile(x,y-1,z)]) return false;
+        // No skylight in this profile. Only emission >=13 can invalidate the
+        // reference mushroom test; inspect short light paths through scratch air.
+        struct LightPos {int x,y,z,d;};
+        std::vector<LightPos> queue(1,LightPos{x,y,z,0});
+        const int dx[]={-1,1,0,0,0,0},dy[]={0,0,-1,1,0,0},dz[]={0,0,0,0,-1,1};
+        for(size_t i=0;i<queue.size();++i) {
+            LightPos p=queue[i]; int tile=getTile(p.x,p.y,p.z);
+            if(Tile::lightEmission[tile]-p.d>=13) return false;
+            if(p.d>=2 || Tile::lightBlock[tile]>1) continue;
+            for(int j=0;j<6;++j) queue.push_back(LightPos{p.x+dx[j],p.y+dy[j],p.z+dz[j],p.d+1});
+        }
+        return true;
+    }
 };
 // Unsigned arithmetic deliberately specifies modulo-2^64 seed mixing.
 long netherChunkSeed(long seed, int x, int z) {
@@ -53,8 +75,8 @@ bool supportedNetherChunk(int x,int z) {
 }
 }
 
-HellRandomLevelSource::HellRandomLevelSource(Level* level, long seed)
-	: level(level),
+HellRandomLevelSource::HellRandomLevelSource(Level* level, long seed, NetherGenerationPolicy policy)
+	: generationPolicy(policy), referenceTerrain(policy == NetherGenerationPolicy::ReferenceFiniteV1 ? new ReferenceNether::Terrain(seed) : NULL), level(level),
 	random(seed),
 	pprandom(seed),
 	lperlinNoise1(&random, 16),
@@ -67,6 +89,7 @@ HellRandomLevelSource::HellRandomLevelSource(Level* level, long seed)
 	buffer(new float[MAX_BUFFER_SIZE]),
 	pnr(NULL), ar(NULL), br(NULL), sr(NULL), dr(NULL), fi(NULL), fis(NULL)
 {
+	fortressFeature.setGenerationPolicy(policy);
 	for (int i = 0; i < 16 * 16; i++) {
 		sandBuffer[i] = 0;
 		gravelBuffer[i] = 0;
@@ -75,6 +98,7 @@ HellRandomLevelSource::HellRandomLevelSource(Level* level, long seed)
 }
 
 HellRandomLevelSource::~HellRandomLevelSource() {
+	delete referenceTerrain;
 	delete[] buffer;
 	delete[] pnr;
 	delete[] ar;
@@ -229,6 +253,7 @@ LevelChunk* HellRandomLevelSource::getChunk(int xOffs, int zOffs) {
 	memcpy(blocks, &base[0], LevelChunk::ChunkBlockCount);
 	// Each source feature is simulated once on immutable terrain. Merge its
 	// complete cross-boundary delta in canonical order, into this chunk only.
+	if(generationPolicy != NetherGenerationPolicy::ReferenceFiniteV1)
 	for (int sx=xOffs-1;sx<=xOffs+1;++sx) for(int sz=zOffs-1;sz<=zOffs+1;++sz) {
 		if (!supportedNetherChunk(sx,sz)) continue;
 		const std::vector<Decoration>& ds=getDecorations(sx,sz);
@@ -252,10 +277,16 @@ const std::vector<unsigned char>& HellRandomLevelSource::getBaseTerrain(int x,in
 	if(it!=baseTerrain.end()) return it->second;
 	std::vector<unsigned char>& blocks=baseTerrain[key];
 	blocks.resize(LevelChunk::ChunkBlockCount,0);
-	random.setSeed(netherChunkSeed(level->getSeed(),x,z));
-	prepareHeights(x,z,&blocks[0]);
-	buildSurfaces(x,z,&blocks[0]);
-	caveFeature.apply(this,level,x,z,&blocks[0],blocks.size());
+	if(referenceTerrain) {
+		referenceTerrain->generate(x,z,&blocks[0]);
+		ReferenceNether::Caves caves;
+		caves.apply(level->getSeed(),x-8,z-8,&blocks[0]);
+	} else {
+		random.setSeed(netherChunkSeed(level->getSeed(),x,z));
+		prepareHeights(x,z,&blocks[0]);
+		buildSurfaces(x,z,&blocks[0]);
+		caveFeature.apply(this,level,x,z,&blocks[0],blocks.size());
+	}
 	return blocks;
 }
 
@@ -274,6 +305,12 @@ const std::vector<HellRandomLevelSource::Decoration>& HellRandomLevelSource::get
 	const std::vector<unsigned char> before=region.blocks;
 	int xo = xt * 16;
 	int zo = zt * 16;
+	if(generationPolicy == NetherGenerationPolicy::ReferenceFiniteV1) {
+		throw std::logic_error("profile1 decorations must execute live postProcess");
+		ReferenceNether::Random rng;
+		ReferenceNether::seedPopulation(rng,level->getSeed(),xt-8,zt-8);
+		ReferenceNether::populate(&region,&rng,xo,zo);
+	} else {
 	pprandom.setSeed(netherChunkSeed(level->getSeed(),xt,zt));
 
 	// Nether springs: lava (HellSpringFeature — requires netherrack above/below + 4 netherrack sides)
@@ -326,6 +363,7 @@ const std::vector<HellRandomLevelSource::Decoration>& HellRandomLevelSource::get
 		int z = zo + pprandom.nextInt(16);
 		quartzFeature.placeIn(&region, &pprandom, x, y, z);
 	}
+	} // legacy population
 
 	std::vector<Decoration>& result=decorations[key];
 	for(int x=region.x0;x<region.x0+48;++x) for(int z=region.z0;z<region.z0+48;++z)
@@ -336,19 +374,35 @@ const std::vector<HellRandomLevelSource::Decoration>& HellRandomLevelSource::get
 	return result;
 }
 
+// Replaces HellRandomLevelSource::postProcess verbatim (see stage_replacements.py).
 void HellRandomLevelSource::postProcess(ChunkSource* parent, int xt, int zt) {
-	if(!supportedNetherChunk(xt,zt)) return;
-	const bool generating=level->isGeneratingTerrain;
-	const bool instaFall=HeavyTile::instaFall;
-	level->isGeneratingTerrain=true;
-	HeavyTile::instaFall=true;
-	pprandom.setSeed(netherChunkSeed(level->getSeed(),xt,zt));
-	fortressFeature.setLevel(level);
-	fortressFeature.apply(this, level, xt, zt, NULL, 0);
-	fortressFeature.postProcess(level, &pprandom, xt, zt);
-	HeavyTile::instaFall=instaFall;
-	level->isGeneratingTerrain=generating;
+    if(!supportedNetherChunk(xt,zt)) return;
+    struct Flags {
+        Level* level;bool generating,fall;
+        Flags(Level* p):level(p),generating(p->isGeneratingTerrain),fall(HeavyTile::instaFall) {level->isGeneratingTerrain=true;HeavyTile::instaFall=true;}
+        ~Flags() {HeavyTile::instaFall=fall;level->isGeneratingTerrain=generating;}
+    } flags(level);
+    fortressFeature.setLevel(level);
+    fortressFeature.apply(this,level,xt,zt,NULL,0);
+    if(generationPolicy==NetherGenerationPolicy::ReferenceFiniteV1) {
+        ReferenceNether::NativeFinitePopulationWorld world(level);
+        ReferenceNether::Random r;
+        ReferenceNether::postProcessFinite(&world,&r,level->getSeed(),xt,zt,
+            [this](ReferenceNether::Random* stream,int x,int z) {
+                NetherBridgeRandomScope scope(stream);
+                fortressFeature.postProcess(level,&pprandom,x,z);
+            });
+        return;
+    }
+    // Saved profile0 path: exactly the former fortress-only postProcess. Its
+    // scratch population remains in getChunk and is deliberately not replayed.
+    pprandom.setSeed(netherChunkSeed(level->getSeed(),xt,zt));
+    ReferenceNether::Random referenceRandom;
+    ReferenceNether::seedPopulation(referenceRandom,level->getSeed(),xt-8,zt-8);
+    NetherBridgeRandomScope referenceScope(NULL);
+    fortressFeature.postProcess(level,&pprandom,xt,zt);
 }
+
 
 bool HellRandomLevelSource::hasChunk(int x, int z) {
 	return supportedNetherChunk(x,z);

@@ -32,6 +32,7 @@ public:
 	static const int IdPainting = 83;
     static const int IdFireball = 85;
     static const int IdSmallFireball = 86;
+    static const int IdThrownPotion = 87;
 };
 
 // For now; mobs 0-63

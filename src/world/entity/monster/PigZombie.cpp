@@ -83,7 +83,7 @@ bool PigZombie::hurt( Entity* sourceEntity, int dmg ) {
     if(!accepted) return false;
     if(attacker != NULL) {
         alert(attacker);
-		EntityList nearby =  level->getEntities(this, bb.grow(12, 12, 12));
+		EntityList nearby =  level->getEntities(this, bb.grow(32, 32, 32));
 		for(EntityList::iterator it = nearby.begin(); it != nearby.end(); ++it) {
 			if((*it)->isEntityType(MobTypes::PigZombie)) {
 				PigZombie* pigZombie = (PigZombie*)(*it);

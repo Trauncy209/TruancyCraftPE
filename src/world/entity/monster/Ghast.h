@@ -12,7 +12,8 @@ public:
     void tick() override;
     bool canSpawn() override;
     int getMaxSpawnClusterSize() override { return 1; }
-    bool isCharging() const { return charge>10; }
+    bool isCharging() const { return entityData.getByte(16) != 0; }
+    void syncCharge() { entityData.set(16, (SynchedEntityData::TypeChar)(charge > 10 ? 1 : 0)); }
     float getCharge(float partial) const { return oldCharge+(charge-oldCharge)*partial; }
 protected:
     void updateAi() override;

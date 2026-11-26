@@ -11,6 +11,7 @@ public:
 	int clientNetworkVersion;
 	int clientNetworkLowestSupportedVersion;
     bool nativeDimensions = false;
+    bool nativeEntityReplication = false;
 
 	LoginPacket()
 	:	clientNetworkVersion(-1),
@@ -32,6 +33,7 @@ public:
 		bitStream->Write(clientNetworkVersion);
 		bitStream->Write(clientNetworkLowestSupportedVersion);
         bitStream->Write(uint32_t(0x4e445631));
+        if(nativeEntityReplication)bitStream->Write(uint32_t(0x4e455231));
 	}
 
 	void read(RakNet::BitStream* bitStream)
@@ -45,6 +47,8 @@ public:
 		}
         uint32_t magic = 0;
         nativeDimensions = bitStream->Read(magic) && magic == 0x4e445631;
+        magic=0;
+        nativeEntityReplication=nativeDimensions && bitStream->Read(magic) && magic==0x4e455231;
 	}
 
 	void handle(const RakNet::RakNetGUID& source, NetEventCallback* callback)

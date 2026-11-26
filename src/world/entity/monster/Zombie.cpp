@@ -109,6 +109,13 @@ bool Zombie::useNewAi() {
 
 void Zombie::die( Entity* source ) {
 	super::die(source);
+    if (!level->isClientSide && !level->isJavaServerLevel() && source && source->isPlayer() && random.nextInt(200)<5) {
+        int rare=random.nextInt(3);
+        if (rare==0) spawnAtLocation(Item::ironIngot->id,1);
+        if (rare==1) spawnAtLocation(Item::carrots->id,1);
+        // Do not instantiate an unregistered potato in this older baseline.
+        if (rare==2 && Item::items[392]) spawnAtLocation(392,1);
+    }
 	if(!level->isClientSide) {
 		if(random.nextInt(4) == 0) {
 			spawnAtLocation(Item::feather->id, random.nextInt(1) + 1);

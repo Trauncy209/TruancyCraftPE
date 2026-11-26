@@ -8,6 +8,8 @@
 #include "../item/ItemInstance.h"
 #include "../item/Item.h"
 #include "../../util/DataIO.h"
+#include "../item/alchemy/NativePotionEffects.h"
+class Mob;
 
 class DataItem {
 public:
@@ -105,6 +107,11 @@ class SynchedEntityData {
 public:
 	static const int MAX_STRING_DATA_LENGTH = 64;
 	static const int EOF_MARKER = 0x7f;
+    static const int DATA_NATIVE_POTIONS = 30;
+    static const int MAX_NATIVE_POTION_LENGTH = 153;
+    static std::string encodeNativePotions(const NativePotionEffects& effects);
+    static bool decodeNativePotions(const std::string& state, std::vector<NativePotionEffect>& effects);
+    void bindNativePotionOwner(Mob* mob) { nativePotionOwner = mob; }
 
 	typedef signed char TypeChar;
 	typedef short		TypeShort;
@@ -226,11 +233,11 @@ public:
         return _isDirty;
     }
 
-    static void pack(DataList* items, IDataOutput* output);
+    static void pack(DataList* items, IDataOutput* output, bool includeNativePotions=true);
 
     DataList packDirty();
 
-    void packAll(IDataOutput* output) const;
+    void packAll(IDataOutput* output, bool includeNativePotions=true) const;
 
     static DataList unpack(IDataInput* input);
 
@@ -246,6 +253,7 @@ private:
 
     Map itemsById;
     bool _isDirty;
+    Mob* nativePotionOwner = NULL;
 };
 
 #endif /*NET_MINECRAFT_WORLD_ENTITY__SynchedEntityData_H__*/

@@ -33,7 +33,7 @@ class PortalForcer {
     }
 public:
     static float clamp(Level* l, float coordinate) {
-        const bool infinite=l->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
+        const bool infinite=l->dimension->id!=-1 && l->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
         const float low=infinite?-Level::MAX_LEVEL_SIZE+5.f:5.f;
         const float high=infinite?Level::MAX_LEVEL_SIZE-6.f:LEVEL_WIDTH-6.f;
         return std::max(low,std::min(high,coordinate));
@@ -41,10 +41,10 @@ public:
     // Finds the closest intact portal with a safe standing position. A broken
     // plane or a portal with lava/solid blocks at its exit is not an arrival.
     static bool find(Level* l, float px,float py,float pz, Vec3& result, int searchRadius = -1) {
-        const bool infinite=l->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
+        const bool infinite=l->dimension->id!=-1 && l->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
         const int low=infinite?-Level::MAX_LEVEL_SIZE:0;
         const int high=infinite?Level::MAX_LEVEL_SIZE:LEVEL_WIDTH;
-        const int radius=searchRadius>=0?searchRadius:(l->dimension->id==-1?48:128);
+        const int radius=searchRadius>=0?searchRadius:128;
         double best=std::numeric_limits<double>::max();
         for(int x=std::max(low+1,int(std::floor(px))-radius);x<std::min(high-2,int(std::floor(px))+radius+1);++x)
         for(int z=std::max(low+1,int(std::floor(pz))-radius);z<std::min(high-2,int(std::floor(pz))+radius+1);++z)
@@ -63,40 +63,70 @@ public:
         }
         return best!=std::numeric_limits<double>::max();
     }
+    // Only generated Nether terrain is eligible for the explicit fallback.
+    // Valuable blocks/containers and existing portals are never clearance.
+    static bool expendable(Level* l,int x,int y,int z) {
+        if(l->getTileEntity(x,y,z))return false;
+        int id=l->getTile(x,y,z);
+        return id==0 || id==Tile::netherrack->id || id==Tile::hellSand->id ||
+            id==Tile::gravel->id || id==Tile::lava->id || id==Tile::calmLava->id;
+    }
     static bool prepare(Level* l,float px,float py,float pz,Vec3& result) {
         px=clamp(l,px);pz=clamp(l,pz);
         if(find(l,px,py,pz,result))return true;
-        const int x=int(std::floor(px)),z=int(std::floor(pz));
-        int chosen=-1;float best=std::numeric_limits<float>::max();
-        // Prefer a cavern with natural support. If absent, carve a protected
-        // arrival chamber, never replacing the bedrock floor or ceiling.
-        for(int y=8;y<Level::DEPTH-8;++y) {
-            bool bedrock=false;
-            for(int a=-2;a<=3&&!bedrock;++a)for(int b=-2;b<=2&&!bedrock;++b)
-            for(int h=-1;h<=4;++h)if(l->getTile(x+a,y+h,z+b)==Tile::unbreakable->id){bedrock=true;break;}
-            if(bedrock)continue;
-            float score=std::abs(y-std::max(32.f,std::min(110.f,py)))+(safe(l,x,y,z)?0.f:128.f);
-            if(score<best){best=score;chosen=y;}
+        const int xc=int(std::floor(px)),zc=int(std::floor(pz));
+        const bool infinite=l->dimension->id!=-1 && l->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
+        const int low=infinite?-Level::MAX_LEVEL_SIZE+4:4;
+        const int high=infinite?Level::MAX_LEVEL_SIZE-5:LEVEL_WIDTH-5;
+        int bx=0,by=0,bz=0,bd=0;bool fallback=false,found=false;
+        // Reference's 16-block site search with a full 3-D clearance check.
+        // Commit nothing until every written block and the landing are valid.
+        for(int phase=0;phase<2&&!found;++phase) {
+            double best=std::numeric_limits<double>::max();
+            for(int x=std::max(low,xc-16);x<=std::min(high,xc+16);++x)
+            for(int z=std::max(low,zc-16);z<=std::min(high,zc+16);++z)
+            for(int y=2;y<Level::DEPTH-5;++y) {
+                if(phase && (y<70 || y>Level::DEPTH-10))continue;
+                double d=(x+.5-px)*(x+.5-px)+(y-py)*(y-py)+(z+.5-pz)*(z+.5-pz);
+                if(d>=best)continue;
+                for(int axis=0;axis<2;++axis) {
+                    int dx=axis==0,dz=axis==1,nx=-dz,nz=dx;bool ok=true;
+                    for(int u=-1;u<=2&&ok;++u)for(int b=-1;b<=1&&ok;++b)
+                    for(int h=-1;h<=3;++h) {
+                        int tx=x+u*dx+b*nx,ty=y+h,tz=z+u*dz+b*nz;
+                        if(l->getTileEntity(tx,ty,tz)){ok=false;break;}
+                        if(phase) {if(!expendable(l,tx,ty,tz)){ok=false;break;}}
+                        else if(h<0) {
+                            // Floor may support the landing, but frame writes
+                            // cannot replace a valuable floor block either.
+                            if(!l->isSolidBlockingTile(tx,ty,tz) ||
+                                (b==0 && !expendable(l,tx,ty,tz) &&
+                                 l->getTile(tx,ty,tz)!=1 && l->getTile(tx,ty,tz)!=2 &&
+                                 l->getTile(tx,ty,tz)!=3 && l->getTile(tx,ty,tz)!=12 &&
+                                 l->getTile(tx,ty,tz)!=24 && l->getTile(tx,ty,tz)!=80)) {ok=false;break;}
+                        } else if(!l->isEmptyTile(tx,ty,tz)){ok=false;break;}
+                    }
+                    if(!ok)continue;
+                    // No arrival directly exposed to a neighboring lava sheet.
+                    for(int u=-2;u<=3&&ok;++u)for(int b=-2;b<=2&&ok;++b)
+                    if(u==-2||u==3||b==-2||b==2)for(int h=0;h<3;++h)
+                        if(l->getMaterial(x+u*dx+b*nx,y+h,z+u*dz+b*nz)->isLiquid()){ok=false;break;}
+                    if(ok){best=d;bx=x;by=y;bz=z;bd=axis;fallback=phase!=0;found=true;}
+                }
+            }
         }
-        if(chosen<0)return false;
-        int y=chosen;
-        // Complete floor/headroom, roof and lava-facing retaining walls.
-        // Leave cavern-facing sides open; do not imprison the player inside an
-        // obsidian box. Solid rock outside remains normally mineable terrain.
-        for(int a=-2;a<=3;++a)for(int b=-2;b<=2;++b)for(int h=-1;h<=4;++h) {
-            bool shell=h==-1||h==4;
-            if(a==-2) shell=shell||l->getMaterial(x+a-1,y+h,z+b)->isLiquid();
-            if(a==3) shell=shell||l->getMaterial(x+a+1,y+h,z+b)->isLiquid();
-            if(b==-2) shell=shell||l->getMaterial(x+a,y+h,z+b-1)->isLiquid();
-            if(b==2) shell=shell||l->getMaterial(x+a,y+h,z+b+1)->isLiquid();
-            l->setTileNoUpdate(x+a,y+h,z+b,shell?Tile::obsidian->id:0);
-        }
-        for(int u=-1;u<=2;++u)for(int v=-1;v<=3;++v)
-            l->setTileNoUpdate(x+u,y+v,z,(u==-1||u==2||v==-1||v==3)?Tile::obsidian->id:Tile::portalTile->id);
-        for(int a=-2;a<=3;++a)for(int b=-2;b<=2;++b)for(int h=-1;h<=4;++h)
-            l->sendTileUpdated(x+a,y+h,z+b);
-        result=Vec3(x+.5f,float(y),z+1.5f);
-        return safe(l,x,y,z+1)&&valid(l,x,y,z,1,0);
+        if(!found)return false;
+        const int dx=bd==0,dz=bd==1,nx=-dz,nz=dx;
+        const bool old=l->noNeighborUpdate;l->noNeighborUpdate=true;
+        if(fallback)for(int u=-1;u<=2;++u)for(int b=-1;b<=1;++b)for(int h=-1;h<=3;++h)
+            l->setTileNoUpdate(bx+u*dx+b*nx,by+h,bz+u*dz+b*nz,h<0?Tile::obsidian->id:0);
+        for(int u=-1;u<=2;++u)for(int h=-1;h<=3;++h)
+            l->setTileNoUpdate(bx+u*dx,by+h,bz+u*dz,(u==-1||u==2||h==-1||h==3)?Tile::obsidian->id:Tile::portalTile->id);
+        l->noNeighborUpdate=old;
+        for(int u=-1;u<=2;++u)for(int b=-1;b<=1;++b)for(int h=-1;h<=3;++h)
+            l->sendTileUpdated(bx+u*dx+b*nx,by+h,bz+u*dz+b*nz);
+        result=Vec3(bx+nx+.5f,float(by),bz+nz+.5f);
+        return safe(l,bx+nx,by,bz+nz)&&valid(l,bx,by,bz,dx,dz);
     }
 };
 #endif

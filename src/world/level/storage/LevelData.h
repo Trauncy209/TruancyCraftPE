@@ -20,6 +20,10 @@ class LevelData
 public:
     struct NativePortalLink { Vec3 overworld, nether; };
     std::vector<NativePortalLink> nativePortalLinks;
+    int getNativeNetherGenerationVersion() const { return nativeNetherGenerationVersion; }
+    void setNativeNetherGenerationVersion(int v) { nativeNetherGenerationVersion=v==1?1:0; }
+    int getHellScale() const { return hellScale; }
+    void setHellScale(int v) { hellScale=v<3?3:(v>8?8:v); }
     WeatherState weather;
 	LevelData();
     LevelData(const LevelSettings& settings, const std::string& levelName, int generatorVersion = -1);
@@ -106,6 +110,8 @@ public:
 	int playerDataVersion;
 	std::string levelName;
 private:
+    int nativeNetherGenerationVersion = 1;
+    int hellScale = 3;
 	long seed;
 	int xSpawn;
 	int ySpawn;

@@ -5,6 +5,8 @@
 #include "../chunk/ChunkSource.h"
 #include "../tile/Tile.h"
 #include "../levelgen/HellRandomLevelSource.h"
+#include "../storage/LevelData.h"
+#include "../levelgen/NetherGenerationPolicy.h"
 #include "../../../util/Mth.h"
 #include "../../entity/MobCategory.h"
 #include "../../entity/EntityTypes.h"
@@ -35,13 +37,14 @@ Vec3 HellDimension::getFogColor(float /*td*/, float /*a*/)
 void HellDimension::updateLightRamp()
 {
 	float ambientLight = 0.10f;
-	for (int i = 0; i <= 15; /*Level::MAX_BRIGHTNESS;*/ i++) {
-		float v = (1 - i / (float) (16 /*Level::MAX_BRIGHTNESS*/));
+	// The reference's Level::MAX_BRIGHTNESS is 15, not the 16-entry count.
+	for (int i = 0; i <= 15; i++) {
+		float v = (1 - i / 15.0f);
 		brightnessRamp[i] = ((1 - v) / (v * 3 + 1)) * (1 - ambientLight) + ambientLight;
 	}
 }
 
 ChunkSource* HellDimension::createRandomLevelSource()
 {
-	return new HellRandomLevelSource(level, level->getSeed());
+	return new HellRandomLevelSource(level, level->getSeed(),netherGenerationPolicyFromSaved(level->getLevelData()->getNativeNetherGenerationVersion()));
 }

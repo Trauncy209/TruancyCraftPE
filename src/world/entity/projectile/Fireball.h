@@ -13,6 +13,7 @@ public:
     int getEntityTypeId() const override { return small ? 86 : 85; }
     void readAdditionalSaveData(CompoundTag*) override;
     void addAdditonalSaveData(CompoundTag*) override;
+    void syncNativeState();
     int ownerId;
     bool small;
     float xPower, yPower, zPower;

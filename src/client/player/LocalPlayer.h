@@ -11,6 +11,7 @@
 #include "../../world/entity/player/Player.h"
 
 class Minecraft;
+class BrewingStandTileEntity;
 class Stat;
 class CompoundTag;
 
@@ -63,6 +64,7 @@ public:
 
 	void openContainer(ChestTileEntity* container);
 	void openFurnace(FurnaceTileEntity* e);
+	void openBrewingStand(BrewingStandTileEntity* e) override;
 
     bool isSneaking();
 

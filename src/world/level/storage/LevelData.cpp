@@ -64,6 +64,8 @@ LevelData::LevelData( const LevelSettings& settings, const std::string& levelNam
 		generatorVersion = SharedConstants::GeneratorVersion;
 
 	this->generatorVersion = generatorVersion;
+    nativeNetherGenerationVersion=settings.getNativeNetherGenerationVersion();
+    hellScale=settings.getHellScale();
 	spawnMobs = true;
 }
 
@@ -119,6 +121,8 @@ LevelData::LevelData( const LevelData& rhs )
 	//LOGI("c-ctor: %p (%p)\n", this, &rhs);
 	weather = rhs.weather;
     nativePortalLinks = rhs.nativePortalLinks;
+    nativeNetherGenerationVersion=rhs.nativeNetherGenerationVersion;
+    hellScale=rhs.hellScale;
 	setPlayerTag(rhs.loadedPlayerTag);
 	//PlayerData playerData;
 }
@@ -155,6 +159,8 @@ LevelData& LevelData::operator=( const LevelData& rhs )
 			keepInventory = rhs.keepInventory;
 		weather = rhs.weather;
         nativePortalLinks = rhs.nativePortalLinks;
+        nativeNetherGenerationVersion=rhs.nativeNetherGenerationVersion;
+        hellScale=rhs.hellScale;
 	setPlayerTag(rhs.loadedPlayerTag);
 	}
 
@@ -183,6 +189,8 @@ void LevelData::v1_write( RakNet::BitStream& bitStream )
 
 void LevelData::v1_read( RakNet::BitStream& bitStream, int storageVersion )
 {
+    nativeNetherGenerationVersion=0;
+    hellScale=8;
 	this->storageVersion = storageVersion;
 	bitStream.Read(seed);
 	bitStream.Read(xSpawn);
@@ -255,6 +263,8 @@ void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )
     tag->putByte("raining", weather.raining?1:0);
     tag->putByte("thundering", weather.thundering?1:0);
 	tag->putInt("Platform", 2);
+    tag->putInt("NativeNetherGenerationVersion",nativeNetherGenerationVersion);
+    tag->putInt("HellScale",hellScale);
     ListTag* links = new ListTag();
     for (const NativePortalLink& link : nativePortalLinks) {
         CompoundTag* entry = new CompoundTag();
@@ -272,6 +282,9 @@ void LevelData::setTagData( CompoundTag* tag, CompoundTag* playerTag )
 void LevelData::getTagData( const CompoundTag* tag )
 {
 	if (!tag) return;
+    // Untagged existing worlds retain historical generation and portal scale.
+    setNativeNetherGenerationVersion(tag->contains("NativeNetherGenerationVersion",Tag::TAG_Int)?tag->getInt("NativeNetherGenerationVersion"):0);
+    setHellScale(tag->contains("HellScale",Tag::TAG_Int)?tag->getInt("HellScale"):8);
     nativePortalLinks.clear();
     if (tag->contains("NativePortalLinks", Tag::TAG_List)) {
         ListTag* links = tag->getList("NativePortalLinks");

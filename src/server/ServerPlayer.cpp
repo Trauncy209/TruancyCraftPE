@@ -1,4 +1,5 @@
 #include "ServerPlayer.h"
+#include "../network/packet/NativeDimensionPacket.h"
 #include "../raknet/GetTime.h"
 #include "../raknet/RakPeerInterface.h"
 #include "../network/packet/PlayerEquipmentPacket.h"
@@ -20,6 +21,7 @@
 #include "../client/Minecraft.h"
 #include "../world/level/tile/entity/FurnaceTileEntity.h"
 #include "../world/inventory/FurnaceMenu.h"
+#include "../world/inventory/BrewingStandMenu.h"
 #include "../world/inventory/FillingContainer.h"
 #include "../world/inventory/ContainerMenu.h"
 #include "../world/entity/EntityEvent.h"
@@ -189,6 +191,17 @@ void ServerPlayer::openFurnace( FurnaceTileEntity* furnace ) {
 	ContainerOpenPacket packet(_containerCounter, ContainerType::FURNACE, furnace->getName(), furnace->getContainerSize());
 	level->raknetInstance->send(owner, packet);
 	setContainerMenu(new FurnaceMenu(furnace));
+}
+
+void ServerPlayer::openBrewingStand(BrewingStandTileEntity* stand) {
+    if (!inventoryV1 || !NativeEntityReplication::enabled(owner) || !level || level->isClientSide || level->isJavaServerLevel() ||
+        !isAlive() || !stand || !stand->stillValid(this)) return;
+    nextContainerCounter();
+    ContainerOpenPacket packet(_containerCounter, ContainerType::BREWING_STAND,
+                               stand->getName(), stand->getContainerSize());
+    level->raknetInstance->send(owner, packet);
+    setContainerMenu(new BrewingStandMenu(stand));
+    sendInventory(); // initial authoritative transactional container snapshot
 }
 
 void ServerPlayer::closeContainer() {

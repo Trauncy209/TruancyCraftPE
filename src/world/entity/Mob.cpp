@@ -12,6 +12,7 @@
 #include "../../util/PerfTimer.h"
 
 #include "../../nbt/CompoundTag.h"
+#include "../../nbt/ListTag.h"
 
 #include "../../network/RakNetInstance.h"
 #include "../../network/packet/MoveEntityPacket.h"
@@ -69,6 +70,8 @@ Mob::Mob(Level* level)
 {
 	entityData.define(SharedFlagsInformation::DATA_SHARED_FLAGS_ID, (SynchedEntityData::TypeChar) 0);
 	entityData.define(DATA_AIR_SUPPLY_ID, (SynchedEntityData::TypeShort) TOTAL_AIR_SUPPLY);
+    entityData.define(SynchedEntityData::DATA_NATIVE_POTIONS, std::string("1"));
+    entityData.bindNativePotionOwner(this);
 
 	_init();
 	health = getMaxHealth();
@@ -97,7 +100,7 @@ float Mob::getWalkingSpeedModifier() {
 	//if (hasEffect(MobEffect.movementSlowdown)) {
 	//	speed *= 1.0f - .15f * (getEffect(MobEffect.movementSlowdown).getAmplifier() + 1);
 	//}
-	return speed;
+	return level->isJavaServerLevel() ? speed : speed*potionEffects.movementMultiplier();
 }
 
 bool Mob::canSee( Entity* target )
@@ -152,10 +155,19 @@ void Mob::baseTick()
 
 	TIMER_PUSH("mobBaseTick");
 
-	if (((ambientSoundTime++ & 15) == 0) && random.nextInt(2000) < ambientSoundTime) {
-	    ambientSoundTime = -getAmbientSoundInterval();
-	    playAmbientSound();
-	}
+    const int nativeType=getEntityTypeId();
+    const bool referenceAmbient=!level->isJavaServerLevel()&&(nativeType==36||nativeType==41||nativeType==43);
+    if(referenceAmbient) {
+        // Reference Mob uses an every-tick 1/1000 trigger and 80-tick reset.
+        // Restrict this change to the three native Nether ambient voices.
+        if(tickCount==1)ambientSoundTime=0;
+        if(isAlive()&&random.nextInt(1000)<ambientSoundTime++) {
+            ambientSoundTime=-80;playAmbientSound();
+        }
+    } else if (((ambientSoundTime++ & 15) == 0) && random.nextInt(2000) < ambientSoundTime) {
+        ambientSoundTime = -getAmbientSoundInterval();
+        playAmbientSound();
+    }
 
 	if (isAlive() && isInWall()) {
 		hurt(NULL, 1);
@@ -269,6 +281,10 @@ void Mob::superTick()
 
 void Mob::tick()
 {
+    if (!level->isClientSide && !level->isJavaServerLevel()) {
+        if (health>0) potionEffects.tick(this);
+        syncNativePotionEffects();
+    }
 	super::tick();
 
 	if (arrowCount > 0) {
@@ -486,6 +502,7 @@ void Mob::knockback( Entity* source, int dmg, float xd, float zd )
 
 void Mob::die( Entity* source )
 {
+    if (!level->isJavaServerLevel()) { potionEffects.clear(); syncNativePotionEffects(); }
 	if (deathScore > 0 && source != NULL) source->awardKillScore(this, deathScore);
 
 	if (!level->isClientSide) {
@@ -514,6 +531,7 @@ int Mob::getDeathLoot()
 void Mob::reset() {
 	super::reset();
 	this->_init();
+    if (!level->isJavaServerLevel()) { potionEffects.clear(); syncNativePotionEffects(); }
 }
 
 void Mob::_init() {
@@ -651,6 +669,7 @@ bool Mob::isShootable()
 
 void Mob::addAdditonalSaveData( CompoundTag* entityTag )
 {
+    if (!level->isJavaServerLevel()) potionEffects.save(entityTag);
 	entityTag->putShort("Health", (short) health);
 	entityTag->putShort("HurtTime", (short) hurtTime);
 	entityTag->putShort("DeathTime", (short) deathTime);
@@ -661,6 +680,9 @@ void Mob::addAdditonalSaveData( CompoundTag* entityTag )
 
 void Mob::readAdditionalSaveData( CompoundTag* tag )
 {
+    if (!level->isClientSide && !level->isJavaServerLevel()) {
+        potionEffects.load(tag); syncNativePotionEffects();
+    }
 	health = tag->contains("Health") ? tag->getShort("Health") : getMaxHealth();
 	hurtTime = tag->getShort("HurtTime");
 	deathTime = tag->getShort("DeathTime");
@@ -1005,11 +1027,32 @@ void Mob::handleEntityEvent(char id) {
 }
 
 SynchedEntityData* Mob::getEntityData() {
+    syncNativePotionEffects();
 	return &entityData;
 }
 
 const SynchedEntityData* Mob::getEntityData() const {
+    const_cast<Mob*>(this)->syncNativePotionEffects();
 	return &entityData;
+}
+
+void Mob::syncNativePotionEffects() {
+    if (!level || level->isClientSide || level->isJavaServerLevel()) return;
+    entityData.set(SynchedEntityData::DATA_NATIVE_POTIONS,
+                   SynchedEntityData::encodeNativePotions(potionEffects));
+}
+
+void Mob::applyNativePotionMetadata(const std::string& state) {
+    if (!level || !level->isClientSide || level->isJavaServerLevel()) return;
+    std::vector<NativePotionEffect> effects;
+    if (!SynchedEntityData::decodeNativePotions(state,effects)) return;
+    CompoundTag tag; ListTag* list=new ListTag();
+    for (size_t i=0; i<effects.size(); ++i) {
+        CompoundTag* e=new CompoundTag();
+        e->putByte("Id",effects[i].id); e->putByte("Amplifier",effects[i].amplifier);
+        e->putInt("Duration",effects[i].duration); list->add(e);
+    }
+    tag.put("ActiveEffects",list); potionEffects.load(&tag);
 }
 
 MoveControl* Mob::getMoveControl() {

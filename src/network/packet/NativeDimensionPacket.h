@@ -3,6 +3,19 @@
 #include "../Packet.h"
 #include <cstdint>
 #include <cmath>
+#include <set>
+
+// Handshake-owned capability registry. Default-off even for older peers that
+// negotiated dimension framing. Login integration enables this only after the
+// peer advertises native entity replication v1; disconnect must erase it.
+class NativeEntityReplication {
+    static std::set<uint64_t>& peers() { static std::set<uint64_t> value; return value; }
+public:
+    static void negotiate(const RakNet::RakNetGUID& peer, bool enabled) {
+        if (enabled) peers().insert(peer.g); else peers().erase(peer.g);
+    }
+    static bool enabled(const RakNet::RakNetGUID& peer) { return peers().count(peer.g) != 0; }
+};
 
 // Append-only, explicitly negotiated native protocol. Never used by Java peers.
 class NativeDimensionPacket : public Packet {

@@ -111,13 +111,18 @@ int Spider::getDeathLoot() {
 	return Item::string->id;
 }
 
-//void dropDeathLoot(/*bool wasKilledByPlayer, int playerBonusLevel*/) {
-//    super::dropDeathLoot(/*wasKilledByPlayer, playerBonusLevel*/);
+void Spider::die(Entity* source) {
+    nativePlayerKill = source && source->isPlayer();
+    super::die(source);
+    nativePlayerKill = false;
+}
 
-////    if (wasKilledByPlayer && (random.nextInt(3) == 0 || random.nextInt(1 + playerBonusLevel) > 0)) {
-////        spawnAtLocation(Item::spiderEye->id, 1);
-////    }
-//}
+void Spider::dropDeathLoot() {
+    super::dropDeathLoot();
+    // Reference base chance; this baseline has no looting enchantment bonus.
+    if (!level->isClientSide && !level->isJavaServerLevel() && nativePlayerKill && random.nextInt(3)==0)
+        spawnAtLocation(Item::spiderEye->id,1);
+}
 
 //float getRideHeight() {
 //    return bbHeight * .75f - 0.5f;

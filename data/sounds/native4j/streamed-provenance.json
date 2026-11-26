@@ -1,0 +1,8 @@
+{
+  "source": "/home/truancy/storage-main/RecoveredProjects/4jcraft/Minecraft.Client/Common/res/audio/streamed.xwb",
+  "source_sha256": "46623f63ec8083e0cc648efe4cfc058341bb0fdafd36fedd2b5eb6bfaa04e48a",
+  "decoder_sha256": "e736da315053bf91796d01eca18b54cbcc2d5b328eecdaf15786e7838251f581",
+  "decoder_version": "r2168",
+  "group_semantics": "UNVERIFIED: XSB inspection denied; names are decoder labels, not cue/weight evidence",
+  "samples": []
+}

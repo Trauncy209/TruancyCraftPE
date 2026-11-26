@@ -91,6 +91,7 @@ bool Monster::doHurtTarget( Entity* target )
 	//if (target->isMob()) setLastHurtMob(target);
 	//@todo
 	int dmg = attackDamage;
+	if (!level->isJavaServerLevel()) dmg = potionEffects.modifyAttackDamage(dmg);
 	//if (hasEffect(MobEffect.damageBoost)) {
 	//    dmg += (3 << getEffect(MobEffect.damageBoost).getAmplifier());
 	//}

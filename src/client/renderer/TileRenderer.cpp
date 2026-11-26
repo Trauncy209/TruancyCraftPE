@@ -1,4 +1,6 @@
 #include "TileRenderer.h"
+#include "NativeBrewingStandVisual.h"
+#include "../../world/level/Level.h"
 #include "Chunk.h"
 #include "../Minecraft.h"
 #include "Tesselator.h"
@@ -232,6 +234,8 @@ bool TileRenderer::tesselateInWorld( Tile* tt, int x, int y, int z )
 
 	if (shape == Tile::SHAPE_BLOCK) {
 		return tesselateBlockInWorld(tt, x, y, z);
+	} else if (shape == Tile::SHAPE_BREWING_STAND) {
+		return tesselateBrewingStandInWorld(tt,x,y,z);
 	} else if (shape == Tile::SHAPE_WATER) {
 		return tesselateWaterInWorld(tt, x, y, z);
 	} else if (shape == Tile::SHAPE_CACTUS) {
@@ -275,6 +279,46 @@ bool TileRenderer::tesselateInWorld( Tile* tt, int x, int y, int z )
 	} else {
 		return false;
 	}
+}
+
+bool TileRenderer::tesselateBrewingStandInWorld(Tile* tt,int x,int y,int z) {
+    // This mesh is queued in the terrain batch; never bind a texture here.
+    // Coordinator must select the authenticated native terrain clone at the
+    // batch owner (Java retains terrain.png). Slots 156/157 are audit-gated.
+    if (!Minecraft::instance || !Minecraft::instance->level ||
+        Minecraft::instance->level->isJavaServerLevel()) return false;
+    const float x0=tt->xx0,y0=tt->yy0,z0=tt->zz0;
+    const float x1=tt->xx1,y1=tt->yy1,z1=tt->zz1;
+    const int savedTexture=fixedTexture;
+    const bool savedCulling=noCulling,savedAO=applyAmbienceOcclusion;
+    Tesselator& t=Tesselator::instance;
+    const int savedColor=t.getColor();
+    noCulling=true;
+    for(int part=0;part<4;++part) {
+        NativeBrewingStandVisual::Box b=NativeBrewingStandVisual::box(part);
+        tt->setShape(b.x0,b.y0,b.z0,b.x1,b.y1,b.z1);
+        fixedTexture=savedTexture>=0?savedTexture:(part==0?157:156);
+        tesselateBlockInWorld(tt,x,y,z);
+    }
+    const float br=tt->getBrightness(level,x,y,z);
+    const int col=tt->getColor(level,x,y,z);
+    t.color(br*((col>>16)&255)/255.f,br*((col>>8)&255)/255.f,br*(col&255)/255.f);
+    const int data=level->getData(x,y,z);
+    for(int index=0;index<3;++index) {
+        NativeBrewingStandVisual::Arm a=NativeBrewingStandVisual::arm(index,data,savedTexture>=0?savedTexture:157);
+        t.vertexUV(x+a.x0,y+1,z+a.z0,a.u0,a.v0);
+        t.vertexUV(x+a.x0,y,z+a.z0,a.u0,a.v1);
+        t.vertexUV(x+a.x1,y,z+a.z1,a.u1,a.v1);
+        t.vertexUV(x+a.x1,y+1,z+a.z1,a.u1,a.v0);
+        t.vertexUV(x+a.x1,y+1,z+a.z1,a.u1,a.v0);
+        t.vertexUV(x+a.x1,y,z+a.z1,a.u1,a.v1);
+        t.vertexUV(x+a.x0,y,z+a.z0,a.u0,a.v1);
+        t.vertexUV(x+a.x0,y+1,z+a.z0,a.u0,a.v0);
+    }
+    tt->setShape(x0,y0,z0,x1,y1,z1);
+    fixedTexture=savedTexture;noCulling=savedCulling;applyAmbienceOcclusion=savedAO;
+    t.colorABGR(savedColor);
+    return true;
 }
 
 void TileRenderer::tesselateInWorldNoCulling( Tile* tile, int x, int y, int z )
@@ -2671,6 +2715,7 @@ void TileRenderer::renderTile( Tile* tile, int data )
 		t.begin();
 		t.normal(0, -1, 0);
 		tesselateRowTexture(tile, data, -0.5f, -0.5f, -0.5f);
+		t.draw(); // Rows must flush, just like the world and reference item paths.
 		//}  else if (shape == Tile::SHAPE_TORCH) {
 		////    t.begin();
 		////    t.normal(0, -1, 0);

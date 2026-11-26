@@ -292,6 +292,15 @@ LOCAL_SRC_FILES += ../../../src/world/level/dimension/HellDimension.cpp \
 # Native Nether gameplay sources must be built for every Android ABI too.
 LOCAL_SRC_FILES += ../../../src/world/item/BucketItem.cpp \
                    ../../../src/world/entity/projectile/Fireball.cpp
+LOCAL_SRC_FILES += ../../../src/world/item/alchemy/PotionBrewing.cpp \
+                   ../../../src/world/item/alchemy/NativePotionEffects.cpp \
+                   ../../../src/world/item/alchemy/PotionItem.cpp \
+                   ../../../src/world/item/alchemy/ThrownPotion.cpp \
+                   ../../../src/world/level/tile/BrewingStandTile.cpp \
+                   ../../../src/world/level/tile/entity/BrewingStandTileEntity.cpp \
+                   ../../../src/world/inventory/BrewingStandMenu.cpp \
+                   ../../../src/client/gui/screens/BrewingStandScreen.cpp \
+                   ../../../src/world/level/levelgen/NetherReferenceTerrain.cpp
 LOCAL_SHARED_LIBRARIES += tcpe_java_network
 LOCAL_C_INCLUDES += $(TCPE_PORT_ROOT)/include
 LOCAL_CPP_FEATURES := exceptions rtti

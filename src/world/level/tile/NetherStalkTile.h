@@ -33,7 +33,7 @@ public:
 	}
 
 	virtual int getRenderShape() {
-		return Tile::SHAPE_CROSS_TEXTURE;
+		return Tile::SHAPE_ROWS;
 	}
 
 	// 4jcraft: growCropsToMax — set to fully grown

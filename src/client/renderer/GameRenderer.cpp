@@ -1,5 +1,9 @@
 #include "network/java/JavaGameSession.h"
 #include "GameRenderer.h"
+#include "entity/NativePotionPresentation.h"
+#ifdef TCPE_GLES3
+#include "GLES3Compat.h"
+#endif
 #include "WeatherLightningRenderer.h"
 #include "WeatherPrecipitationPolicy.h"
 #include "gles.h"
@@ -267,6 +271,12 @@ void GameRenderer::render(float a) {
 
 /*public*/
 void GameRenderer::renderLevel(float a) {
+    // Native effect state is server-owned; Java presentation remains untouched.
+    // Scope this shader light boost to world passes, never menus or the HUD.
+#ifdef TCPE_GLES3
+    struct NativeVisionScope { float previous;~NativeVisionScope(){TCPEGL3::nightVision(previous);} } visionScope={TCPEGL3::nightVision()};
+    TCPEGL3::nightVision(nativeNightVision(mc->cameraTargetPlayer?mc->cameraTargetPlayer:mc->player,a));
+#endif
 
     if (mc->cameraTargetPlayer == NULL) {
 		if (mc->player)

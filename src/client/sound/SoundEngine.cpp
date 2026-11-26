@@ -1,6 +1,8 @@
 #include "SoundEngine.h"
 #include "JavaSoundBank.h"
 #if !defined(__APPLE__) && !defined(RPI)
+#include "Native4jSampleBank.h"
+#include "Native4jCueBank.h"
 #include "NetherAudioBridge.h"
 #endif
 #include <cmath>
@@ -13,6 +15,7 @@ void stopJavaSounds(SoundSystemAL*,const std::string&,int);
 #include "../Options.h"
 #include "../Minecraft.h"
 #include "../../world/entity/Mob.h"
+#include "../../world/level/Level.h"
 
 
 SoundEngine::SoundEngine( float maxDistance )
@@ -169,7 +172,19 @@ void SoundEngine::init( Minecraft* mc, Options* options )
 }
 
 void SoundEngine::initPlatformSounds() {
+    // Platform asset access is valid here on Linux and Android, not in ctor/init.
+    if (!mc || !mc->platform()) return;
+#if !defined(__APPLE__) && !defined(RPI)
+    native4jSamples().load(mc->platform(),sounds);
+    native4jSamples().loadCueSamples(mc->platform(),sounds);
+    auto cueAsset=mc->platform()->readAssetFile("sounds/native4j/cues.tsv");
+    if(cueAsset.data && cueAsset.size>0 && cueAsset.size<1024*1024)
+        native4jCues().load(std::string(cueAsset.data,cueAsset.data+cueAsset.size));
+    delete[] cueAsset.data;
+#endif
 #if defined(PRE_ANDROID23) && !defined(__APPLE__) && !defined(RPI)
+    for (const auto& entry : native4jSamples().entries())
+        mc->platform()->playSound("register|"+entry.second->androidPath+"|"+javaAudioBase64(netherSoundWav(entry.second->desc)),0,1);
     // App::init supplies the platform only after Minecraft's constructor.
     if (!mc || !mc->platform()) return;
     std::set<std::string> uploaded;
@@ -223,9 +238,42 @@ float SoundEngine::_getVolumeMult( float x, float y, float z )
 	return out;
 }
 
+bool SoundEngine::playNativeCue(const std::string& name,float x,float y,float z,float volume,float incomingPitch) {
+#if !defined(__APPLE__) && !defined(RPI)
+    if(!mc || !mc->level || mc->level->isJavaServerLevel() || !Native4jCueBank::mapped(name))return false;
+    if(!options || options->sound<=0 || volume<=0 || !std::isfinite(volume) || !std::isfinite(incomingPitch) || !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z))return true;
+    const auto* cue=native4jCues().find(name);
+    if(!cue)return true; // fail closed: NEVER substitute synthesized mapped cues
+    const double initial=random.nextFloat();
+    const double next=random.nextFloat();
+    const auto index=Native4jCueBank::select(*cue,initial,next);
+    const auto& id=cue->waves[index].id;
+    SoundDesc sample;
+    if(!sounds.get(id,sample))return true;
+    const float maximum=Native4jCueBank::range(name);
+    const float gain=volume*options->sound*cue->gain;
+    const float pitch=Native4jCueBank::pitch(*cue,incomingPitch);
+#if defined(PRE_ANDROID23)
+    const float dx=x-_x,dy=y-_y,dz=z-_z;
+    const float transportGain=Native4jCueBank::androidGain(gain,std::sqrt(dx*dx+dy*dy+dz*dz),maximum);
+    const auto command=native4jSamples().androidCommand(id);
+    if(transportGain>0 && !command.empty())mc->platform()->playSound(command,transportGain,pitch);
+#else
+    // Own tag, separate from @java stop/category identity. No legacy preattenuation
+    // or desktop gain clamp: Xbox caller volume can be 10 (Ghast) or 2 (charge).
+    sample.name=std::string("@native4j|")+(maximum==30.f?"30":"16")+"|"+id;
+    soundSystem.playAt(sample,x-_x,y-_y,z-_z,gain,pitch);
+#endif
+    return true;
+#else
+    return false;
+#endif
+}
+
 #if defined(PRE_ANDROID23)
 void SoundEngine::play(const std::string& name,float x,float y,float z,float volume,float pitch){
-    const std::string native=netherPlayCommand(name);
+    if(playNativeCue(name,x,y,z,volume,pitch))return;
+    const std::string native=name.find("native4j.sample.")==0 ? native4jSamples().androidCommand(name) : netherPlayCommand(name);
     if (!native.empty()) {
         const float gain=Mth::clamp(volume*options->sound*_getVolumeMult(x,y,z),0.f,1.f);
         if(gain>0)mc->platform()->playSound(native,gain,pitch);return;
@@ -233,7 +281,8 @@ void SoundEngine::play(const std::string& name,float x,float y,float z,float vol
     playServerSound("tcpe:"+name,x,y,z,volume,pitch,uint64_t(random.nextInt()));
 }
 void SoundEngine::playUI(const std::string& name,float volume,float pitch){
-    const std::string native=netherPlayCommand(name);
+    if(playNativeCue(name,_x,_y,_z,volume,pitch))return;
+    const std::string native=name.find("native4j.sample.")==0 ? native4jSamples().androidCommand(name) : netherPlayCommand(name);
     if(!native.empty()) {const float gain=Mth::clamp(volume*options->sound,0.f,1.f);if(gain>0)mc->platform()->playSound(native,gain,pitch);return;}
     playServerSound("tcpe:"+name,_x,_y,_z,volume,pitch,uint64_t(random.nextInt()));
 }
@@ -249,6 +298,7 @@ void SoundEngine::play(const std::string& name, float x, float y, float z, float
 	}
 }
 void SoundEngine::playUI(const std::string& name, float volume, float pitch) {
+    if(playNativeCue(name,_x,_y,_z,volume,pitch))return;
 	if ((volume *= options->sound) <= 0) return;
 
 	volume = Mth::clamp(volume, 0.0f, 1.0f);
@@ -264,6 +314,7 @@ void SoundEngine::play(const std::string& name, float x, float y, float z, float
 void SoundEngine::playUI(const std::string& name, float volume, float pitch) {}
 #else
 void SoundEngine::play(const std::string& name, float x, float y, float z, float volume, float pitch) {
+    if(playNativeCue(name,x,y,z,volume,pitch))return;
 	if ((volume *= options->sound) <= 0) return;
 
 	volume = Mth::clamp( volume * _getVolumeMult(x, y, z), 0.0f, 1.0f);
@@ -277,6 +328,7 @@ void SoundEngine::play(const std::string& name, float x, float y, float z, float
 	}
 }
 void SoundEngine::playUI(const std::string& name, float volume, float pitch) {
+    if(playNativeCue(name,_x,_y,_z,volume,pitch))return;
 	if ((volume *= options->sound) <= 0) return;
 
 	volume = Mth::clamp(volume, 0.0f, 1.0f);

@@ -16,7 +16,7 @@
 class BlazeRenderer: public MobRenderer {
 public:
     BlazeRenderer(): MobRenderer(new BlazeModel(),.5f) {}
-    std::string getTexture(Mob*) override {return "mob/blaze.png";}
+    std::string getTexture(Mob*) override {return "mob/nether_4j/blaze.png";}
     void render(Entity* e,float x,float y,float z,float r,float a) override {
         // Blaze is emissive, including its charging state; state is provided by gameplay.
         glColor4f2(1,1,1,1); MobRenderer::render(e,x,y,z,r,a);
@@ -38,7 +38,7 @@ public:
 class GhastRenderer: public MobRenderer {
 public:
     GhastRenderer(): MobRenderer(new GhastModel(),.5f) {}
-    std::string getTexture(Mob* m) override { return static_cast<Ghast*>(m)->isCharging()?"mob/ghast_shooting.png":"mob/ghast.png"; }
+    std::string getTexture(Mob* m) override { return static_cast<Ghast*>(m)->isCharging()?"mob/nether_4j/ghast_shooting.png":"mob/nether_4j/ghast.png"; }
     void scale(Mob* m,float partial) override {
         float charge=static_cast<Ghast*>(m)->getCharge(partial)/20.f;
         if(charge<0) charge=0;
@@ -51,7 +51,7 @@ public:
 class MagmaCubeRenderer: public MobRenderer {
 public:
     MagmaCubeRenderer(): MobRenderer(new MagmaCubeModel(),.25f) {}
-    std::string getTexture(Mob*) override {return "mob/lava_slime.png";}
+    std::string getTexture(Mob*) override {return "mob/nether_4j/lava_slime.png";}
     void scale(Mob* m,float a) override {
         Slime* s=static_cast<Slime*>(m);float size=float(s->getSlimeSize());
         float q=s->getSquish(a)/(size*.5f+1); float inv=1/(q+1);
@@ -77,6 +77,6 @@ public:
 class PigZombieRenderer: public HumanoidMobRenderer {
 public:
     PigZombieRenderer(): HumanoidMobRenderer(new HumanoidModel(),.5f) {}
-    std::string getTexture(Mob*) override {return "mob/pigzombie.png";}
+    std::string getTexture(Mob*) override {return "mob/nether_4j/pigzombie.png";}
 };
 #endif

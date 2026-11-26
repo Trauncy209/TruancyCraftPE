@@ -13,8 +13,8 @@ public:
     void die(Entity* source) override;
     bool isOnFire() override { return isCharged(); }
     bool canSpawn() override;
-    bool isCharged() { return charged; }
-    void setCharged(bool value) { charged=value; }
+    bool isCharged() { return entityData.getByte(16) != 0; }
+    void setCharged(bool value) { entityData.set(16, (SynchedEntityData::TypeChar)(value ? 1 : 0)); }
 protected:
     Entity* findAttackTarget() override { Player* p=nearestNetherTarget(this,30);return p && canSee(p)?p:nullptr; }
     void checkHurtTarget(Entity*,float) override;
@@ -26,7 +26,6 @@ protected:
     std::string getDeathSound() override { return "mob.blaze.death"; }
     float allowedHeightOffset;
     int nextHeightOffsetChangeTick, attackCounter;
-    bool charged;
     bool playerKill;
 };
 #endif

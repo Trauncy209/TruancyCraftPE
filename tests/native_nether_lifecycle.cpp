@@ -25,8 +25,20 @@ int main() {
     assertArrival(app); assertMembership(app);
     const Vec3 netherArrival(p->x,p->y,p->z);
     // Sustained contact cannot use the freshly arrived portal to bounce back.
-    int nx=Mth::floor(p->x),ny=Mth::floor(p->bb.y0),nz=Mth::floor(p->z)-1;
-    assert(hell->getTile(nx,ny,nz)==Tile::portalTile->id);
+    // Safe placement can choose either orientation/arrival side. Locate and
+    // validate the actual complete frame, not an assumed +Z arrangement.
+    auto completeFrame=[&](int x,int y,int z,int dx,int dz){
+        for(int u=-1;u<=2;++u)for(int h=-1;h<=3;++h){
+            const bool frame=u==-1||u==2||h==-1||h==3;
+            if(hell->getTile(x+u*dx,y+h,z+u*dz)!=(frame?49:Tile::portalTile->id))return false;
+        }return true;
+    };
+    int nx=-1,ny=-1,nz=-1;
+    for(int x=Mth::floor(p->x)-3;x<=Mth::floor(p->x)+3;++x)
+    for(int z=Mth::floor(p->z)-3;z<=Mth::floor(p->z)+3;++z)
+    for(int y=Mth::floor(p->bb.y0)-1;y<=Mth::floor(p->bb.y0)+2;++y)
+        if(completeFrame(x,y,z,1,0)||completeFrame(x,y,z,0,1)){nx=x;ny=y;nz=z;}
+    assert(nx>=0&&hell->getTile(nx,ny,nz)==Tile::portalTile->id);
     p->moveTo(nx+.5f,float(ny),nz+.5f,0,0);
     for(int i=0;i<120;++i) {hell->tickEntities();app->processPendingDimension();assert(app->level==hell);}
     assert(p->changingDimensionDelay>0&&p->portalTime==0);

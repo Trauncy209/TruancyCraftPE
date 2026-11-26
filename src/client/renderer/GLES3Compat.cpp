@@ -20,13 +20,16 @@ Mat identity(){Mat m{};m[0]=m[5]=m[10]=m[15]=1;return m;}
 Mat multiply(const Mat&a,const Mat&b){Mat m{};for(int c=0;c<4;c++)for(int r=0;r<4;r++)for(int k=0;k<4;k++)m[c*4+r]+=a[k*4+r]*b[c*4+k];return m;}
 struct Array{int size=4;GLenum type=GL_FLOAT;int stride=0;const void* pointer=nullptr;GLuint buffer=0;bool enabled=false;};
 struct Light{std::array<float,4>position{{0,0,1,0}},diffuse{{0,0,0,1}},ambient{{0,0,0,1}};};
-enum class Uniform { MV, PR, TX, Normal, Lighting, Normalize, Ambient, LightPosition0, LightPosition1, LightDiffuse0, LightDiffuse1, LightAmbient0, LightAmbient1, Lights0, Lights1, Texture, Textured, Flat, Alpha, AlphaFunc, Fog, FogMode, AlphaRef, Density, Start, End, FogColor, Count };
-static const char* const uniformNames[] = { "uMV", "uPR", "uTX", "uNormal", "uLighting", "uNormalize", "uAmbient", "uLightPosition[0]", "uLightPosition[1]", "uLightDiffuse[0]", "uLightDiffuse[1]", "uLightAmbient[0]", "uLightAmbient[1]", "uLights[0]", "uLights[1]", "uTexture", "uTextured", "uFlat", "uAlpha", "uAlphaFunc", "uFog", "uFogMode", "uAlphaRef", "uDensity", "uStart", "uEnd", "uFogColor" };
+enum class Uniform { MV, PR, TX, Normal, Lighting, Normalize, Ambient, LightPosition0, LightPosition1, LightDiffuse0, LightDiffuse1, LightAmbient0, LightAmbient1, Lights0, Lights1, Texture, Textured, Flat, Alpha, AlphaFunc, Fog, FogMode, AlphaRef, Density, Start, End, FogColor, NightVision, Count };
+static const char* const uniformNames[] = { "uMV", "uPR", "uTX", "uNormal", "uLighting", "uNormalize", "uAmbient", "uLightPosition[0]", "uLightPosition[1]", "uLightDiffuse[0]", "uLightDiffuse[1]", "uLightAmbient[0]", "uLightAmbient[1]", "uLights[0]", "uLights[1]", "uTexture", "uTextured", "uFlat", "uAlpha", "uAlphaFunc", "uFog", "uFogMode", "uAlphaRef", "uDensity", "uStart", "uEnd", "uFogColor", "uNightVision" };
 static_assert(sizeof(uniformNames)/sizeof(*uniformNames)==size_t(Uniform::Count), "Uniform table must match shader slots");
 // Each program owns independent locations and cached values.
 struct UniformValue { GLint location=-2; bool valid=false; int integer=0; float scalar=0; Mat values{}; };
 struct State{std::array<UniformValue,size_t(Uniform::Count)*2> uniforms;GLuint fastProgram=0;bool fastActive=false,fastFailed=false;GLenum mode=GL_MODELVIEW,alpha=GL_ALWAYS,fogMode=GL_EXP,shade=GL_SMOOTH;float alphaRef=0,density=1,start=0,end=1;std::vector<Mat>mv{identity()},pr{identity()},tx{identity()};std::set<GLenum>enables;std::array<float,4> color{{1,1,1,1}},fogColor{{0,0,0,0}},ambient{{.2,.2,.2,1}};std::array<float,3>normal{{0,0,1}};Array arrays[4];Light lights[2];GLuint program=0,vao=0,stream[4]{};GLenum error=GL_NO_ERROR;};
 static State s;
+static float nativeVision=0;
+void nightVision(GLfloat amount){nativeVision=std::isfinite(amount)?std::max(0.f,std::min(1.f,amount)):0.f;}
+GLfloat nightVision(){return nativeVision;}
 std::vector<Mat>& stack(){return s.mode==GL_PROJECTION?s.pr:s.mode==GL_TEXTURE?s.tx:s.mv;}
 bool legacy(GLenum e){return e==GL_TEXTURE_2D||e==GL_ALPHA_TEST||e==GL_LIGHTING||e==GL_LIGHT0||e==GL_LIGHT1||e==GL_COLOR_MATERIAL||e==GL_NORMALIZE||e==GL_RESCALE_NORMAL||e==GL_FOG;}
 void enable(GLenum e){if(legacy(e))s.enables.insert(e);else glEnable(e);}void disable(GLenum e){if(legacy(e))s.enables.erase(e);else glDisable(e);}GLboolean isEnabled(GLenum e){return legacy(e)?s.enables.count(e)!=0:glIsEnabled(e);}
@@ -44,9 +47,9 @@ void pointer(int i,int n,GLenum t,int stride,const void*p){GLint b=0;glGetIntege
 static const char*vs=R"(#version 300 es
 precision highp float;
 layout(location=0)in vec4 aPosition;layout(location=1)in vec2 aUV;layout(location=2)in vec4 aColor;layout(location=3)in vec3 aNormal;
-uniform mat4 uMV,uPR,uTX;uniform mat3 uNormal;uniform int uLighting,uNormalize;uniform vec4 uAmbient,uLightPosition[2],uLightDiffuse[2],uLightAmbient[2];uniform int uLights[2];
+uniform mat4 uMV,uPR,uTX;uniform float uNightVision;uniform mat3 uNormal;uniform int uLighting,uNormalize;uniform vec4 uAmbient,uLightPosition[2],uLightDiffuse[2],uLightAmbient[2];uniform int uLights[2];
 out vec2 vUV;out vec4 vColor;flat out vec4 fColor;out float vFog;
-void main(){vec4 eye=uMV*aPosition;gl_Position=uPR*eye;vUV=(uTX*vec4(aUV,0.,1.)).xy;vec4 c=aColor;if(uLighting!=0){vec3 n=uNormal*aNormal;if(uNormalize!=0)n=normalize(n);vec3 illumination=uAmbient.rgb;for(int i=0;i<2;i++){if(uLights[i]!=0){vec3 l=uLightPosition[i].w==0.?normalize(uLightPosition[i].xyz):normalize(uLightPosition[i].xyz-eye.xyz);illumination+=uLightAmbient[i].rgb+uLightDiffuse[i].rgb*max(0.,dot(n,l));}}c.rgb=clamp(c.rgb*illumination,0.,1.);}vColor=c;fColor=c;vFog=abs(eye.z);})";
+void main(){vec4 eye=uMV*aPosition;gl_Position=uPR*eye;vUV=(uTX*vec4(aUV,0.,1.)).xy;vec4 c=aColor;if(uLighting!=0){vec3 n=uNormal*aNormal;if(uNormalize!=0)n=normalize(n);vec3 illumination=uAmbient.rgb;for(int i=0;i<2;i++){if(uLights[i]!=0){vec3 l=uLightPosition[i].w==0.?normalize(uLightPosition[i].xyz):normalize(uLightPosition[i].xyz-eye.xyz);illumination+=uLightAmbient[i].rgb+uLightDiffuse[i].rgb*max(0.,dot(n,l));}}c.rgb=clamp(c.rgb*illumination,0.,1.);}if(uNightVision>0.)c.rgb=mix(c.rgb,c.rgb/max(.0001,max(c.r,max(c.g,c.b))),uNightVision);vColor=c;fColor=c;vFog=abs(eye.z);})";
 static const char*fs=R"(#version 300 es
 precision highp float;
 in vec2 vUV;in vec4 vColor;flat in vec4 fColor;in float vFog;layout(location=0)out vec4 outColor;
@@ -56,9 +59,9 @@ void main(){vec4 c=uFlat!=0?fColor:vColor;if(uTextured!=0)c*=texture(uTexture,vU
 static const char*fastVS=R"(#version 300 es
 precision highp float;
 layout(location=0)in vec4 aPosition;layout(location=1)in vec2 aUV;layout(location=2)in vec4 aColor;layout(location=3)in vec3 aNormal;
-uniform mat4 uMV,uPR,uTX;uniform mat3 uNormal;uniform int uLighting,uNormalize;uniform vec4 uAmbient,uLightPosition[2],uLightDiffuse[2],uLightAmbient[2];uniform int uLights[2];
+uniform mat4 uMV,uPR,uTX;uniform float uNightVision;uniform mat3 uNormal;uniform int uLighting,uNormalize;uniform vec4 uAmbient,uLightPosition[2],uLightDiffuse[2],uLightAmbient[2];uniform int uLights[2];
 out vec2 vUV;out vec4 vColor;out float vFog;
-void main(){vec4 eye=uMV*aPosition;gl_Position=uPR*eye;vUV=aUV;vec4 c=aColor;vColor=c;vFog=abs(eye.z);})";
+void main(){vec4 eye=uMV*aPosition;gl_Position=uPR*eye;vUV=aUV;vec4 c=aColor;if(uNightVision>0.)c.rgb=mix(c.rgb,c.rgb/max(.0001,max(c.r,max(c.g,c.b))),uNightVision);vColor=c;vFog=abs(eye.z);})";
 static const char*fastFS=R"(#version 300 es
 precision highp float;
 in vec2 vUV;in vec4 vColor;in float vFog;layout(location=0)out vec4 outColor;
@@ -66,7 +69,7 @@ uniform sampler2D uTexture;uniform int uTextured,uFlat,uAlpha,uAlphaFunc,uFog,uF
 void main(){vec4 c=vColor;c*=texture(uTexture,vUV);if(uAlpha!=0){bool pass=true;if(uAlphaFunc==512)pass=false;else if(uAlphaFunc==513)pass=c.a<uAlphaRef;else if(uAlphaFunc==514)pass=c.a==uAlphaRef;else if(uAlphaFunc==515)pass=c.a<=uAlphaRef;else if(uAlphaFunc==516)pass=c.a>uAlphaRef;else if(uAlphaFunc==517)pass=c.a!=uAlphaRef;else if(uAlphaFunc==518)pass=c.a>=uAlphaRef;if(!pass)discard;}if(uFog!=0){float f=uFogMode==9729?(uEnd-vFog)/max(.000001,uEnd-uStart):uFogMode==2048?exp(-uDensity*vFog):exp(-pow(uDensity*vFog,2.));c.rgb=mix(uFogColor.rgb,c.rgb,clamp(f,0.,1.));}outColor=c;})";
 GLuint compile(GLenum type,const char*source){GLuint id=glCreateShader(type);glShaderSource(id,1,&source,nullptr);glCompileShader(id);GLint ok=0;glGetShaderiv(id,GL_COMPILE_STATUS,&ok);if(!ok){char log[2048];glGetShaderInfoLog(id,sizeof(log),nullptr,log);std::fprintf(stderr,"GLES3 shader failed: %s\n",log);glDeleteShader(id);return 0;}return id;}
 bool initialize(){if(s.program)return true;const char*v=(const char*)glGetString(GL_VERSION);if(!v||!std::strstr(v,"OpenGL ES 3")){std::fprintf(stderr,"GLES3 required; actual context: %s\n",v?v:"none");return false;}GLuint a=compile(GL_VERTEX_SHADER,vs),b=compile(GL_FRAGMENT_SHADER,fs);if(!a||!b)return false;s.program=glCreateProgram();glAttachShader(s.program,a);glAttachShader(s.program,b);glLinkProgram(s.program);glDeleteShader(a);glDeleteShader(b);GLint ok;glGetProgramiv(s.program,GL_LINK_STATUS,&ok);if(!ok){char log[2048];glGetProgramInfoLog(s.program,sizeof(log),nullptr,log);std::fprintf(stderr,"GLES3 program failed: %s\n",log);glDeleteProgram(s.program);s.program=0;return false;}glGenVertexArrays(1,&s.vao);glGenBuffers(4,s.stream);std::fprintf(stderr,"TCPE shader renderer: %s\n",v);std::fprintf(stderr,"TCPE GLES3 GPU: %s / %s\n",glGetString(GL_VENDOR),glGetString(GL_RENDERER));return true;}
-void resetContext(){s=State{};}
+void resetContext(){s=State{};nativeVision=0;}
 GLenum getError(){if(s.error!=GL_NO_ERROR){auto e=s.error;s.error=GL_NO_ERROR;return e;}return glGetError();}
 GLuint activeProgram(){return s.fastActive?s.fastProgram:s.program;}
 size_t uniformIndex(Uniform id){return size_t(id)+(s.fastActive?size_t(Uniform::Count):0);}
@@ -128,7 +131,7 @@ void drawArrays(GLenum mode,GLint first,GLsizei count){if(count<=0||first<0)retu
  // ARRAY_BUFFER still restores exactly because it is visible to legacy arrays.
  glBindVertexArray(s.vao);glUseProgram(activeProgram());
  um(Uniform::MV,s.mv.back().data(),4);um(Uniform::PR,s.pr.back().data(),4);um(Uniform::TX,s.tx.back().data(),4);
- ui(Uniform::Lighting,lighting);
+ uf(Uniform::NightVision,nativeVision);ui(Uniform::Lighting,lighting);
  if(lighting){
  // Inverse-transpose upper 3x3, including nonuniform item scale.
  const auto&m=s.mv.back();float a=m[0],b=m[4],c=m[8],d=m[1],e=m[5],f=m[9],g=m[2],h=m[6],i=m[10];float det=a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g);float norm[9]{1,0,0,0,1,0,0,0,1};if(std::abs(det)>1e-20){float z=1/det;float q[9]{(e*i-f*h)*z,(b*i-c*h)*-z,(b*f-c*e)*z,(d*i-f*g)*-z,(a*i-c*g)*z,(a*f-c*d)*-z,(d*h-e*g)*z,(a*h-b*g)*-z,(a*e-b*d)*z};std::copy(q,q+9,norm);}um(Uniform::Normal,norm,3);

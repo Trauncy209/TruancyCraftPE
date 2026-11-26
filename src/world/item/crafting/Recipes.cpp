@@ -280,11 +280,15 @@ Recipes::Recipes()
 
 	//	'#', Item::ironIngot);
 
-	//addShapedRecipe(ItemInstance(Item::brewingStand, 1), //
-	//	" B ", //
-	//	"###", //
-
-	//	'#', Tile::stoneBrick, 'B', Item::blazeRod);
+	addShapedRecipe(ItemInstance(Item::brewingStand, 1), " B ", "###",
+		definition('#', Tile::stoneBrick, 'B', Item::blazeRod));
+	addShapedRecipe(ItemInstance(Item::glassBottle, 3), "# #", " # ", definition('#', Tile::glass));
+	addShapelessRecipe(ItemInstance(Item::fermentedSpiderEye),
+		definition('E', Item::spiderEye, 'M', Tile::mushroom1, 'S', Item::sugar));
+	// Pinned reference FoodRecipies.cpp uses ONE nugget, not modern eight-nugget melon.
+	addShapelessRecipe(ItemInstance(Item::speckledMelon), definition('M', Item::melon, 'G', Item::goldNugget));
+	addShapedRecipe(ItemInstance(Item::goldenCarrot), "###", "#C#", "###",
+		definition('#', Item::goldNugget, 'C', Item::carrots));
 
 	//addShapedRecipe(ItemInstance(Tile::litPumpkin, 1), //
 	//	"A", //

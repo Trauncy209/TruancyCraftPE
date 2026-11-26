@@ -1,4 +1,7 @@
 #include "ItemInclude.h"
+#include "alchemy/PotionItem.h"
+#include "alchemy/NativeMilkBucketItem.h"
+#include "BrewingStandItem.h"
 #include "ItemCategory.h"
 #include "../level/tile/Tile.h"
 #include "ItemInstance.h"
@@ -114,7 +117,7 @@ Item* Item::snowBall = NULL;
 //Item* Item::boat = NULL;
 
 Item* Item::leather = NULL;
-//Item* Item::milk = NULL;
+Item* Item::milk = NULL;
 Item* Item::brick = NULL;
 Item* Item::clay = NULL;
 Item* Item::reeds = NULL;
@@ -157,6 +160,14 @@ Item* Item::ghastTear = NULL;
 Item* Item::goldNugget = NULL;
 Item* Item::blazePowder = NULL;
 Item* Item::magmaCream = NULL;
+Item* Item::potion = NULL;
+Item* Item::glassBottle = NULL;
+Item* Item::spiderEye = NULL;
+Item* Item::fermentedSpiderEye = NULL;
+Item* Item::speckledMelon = NULL;
+Item* Item::goldenCarrot = NULL;
+Item* Item::carrots = NULL;
+Item* Item::brewingStand = NULL;
 
 //Item* Item::record_01 = NULL;
 //Item* Item::record_02 = NULL;
@@ -257,7 +268,7 @@ void Item::initItems() {
 	Item::snowBall = (new SnowballItem(76))->setIcon(14, 0)->setCategory(ItemCategory::Decorations)->setDescriptionId("snowball");
 	//Item::boat = (new BoatItem(77))->setIcon(8, 8)->setCategory(ItemCategory::Mechanisms)->setDescriptionId("boat");
 	Item::leather = (new Item(78))->setIcon(7, 6)->setCategory(ItemCategory::Tools)->setDescriptionId("leather");
-	//Item::milk = (new BucketItem(79, -1))->setIcon(13, 4)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("milk")->setCraftingRemainingItem(Item.bucket_empty);
+	Item::milk = (new NativeMilkBucketItem(79))->setIcon(13, 4)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("milk")->setCraftingRemainingItem(Item::bucket_empty);
 	Item::brick = (new Item(80))->setIcon(6, 1)->setCategory(ItemCategory::Structures)->setDescriptionId("brick");
 	Item::clay = (new Item(81))->setIcon(9, 3)->setCategory(ItemCategory::Structures)->setDescriptionId("clay");
 	Item::reeds = (new TilePlanterItem(82, Tile::reeds))->setIcon(11, 1)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("reeds");
@@ -295,7 +306,15 @@ void Item::initItems() {
 	Item::ghastTear = (new Item(114))->setIcon(11, 7)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("ghastTear");
 	Item::goldNugget = (new Item(115))->setIcon(12, 7)->setCategory(ItemCategory::Decorations)->setDescriptionId("goldNugget");
 	Item::blazePowder = (new Item(121))->setIcon(13, 7)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("blazePowder");
-	Item::magmaCream = (new Item(122))->setIcon(14, 7)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("magmaCream");
+	Item::magmaCream = (new Item(122))->setIcon(15, 15)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("magmaCream");
+	Item::potion = (new PotionItem(117))->setIcon(13,8)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("potion");
+	Item::glassBottle = (new GlassBottleItem(118))->setIcon(12,8)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("glassBottle");
+	Item::spiderEye = (new Item(119))->setMaxDamage(0)->setIcon(11,8)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("spiderEye");
+	Item::fermentedSpiderEye = (new Item(120))->setMaxDamage(0)->setIcon(10,8)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("fermentedSpiderEye");
+	Item::brewingStand = (new BrewingStandItem(123))->setIcon(12,10)->setCategory(ItemCategory::Mechanisms)->setDescriptionId("brewingStand");
+	Item::speckledMelon = (new Item(126))->setMaxDamage(0)->setIcon(9,8)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("speckledMelon");
+	Item::goldenCarrot = (new Item(140))->setMaxDamage(0)->setIcon(6,8)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("goldenCarrot");
+	Item::carrots = (new FoodItem(135,4,false))->setMaxDamage(0)->setIcon(8,7)->setCategory(ItemCategory::FoodArmor)->setDescriptionId("carrots");
 	// Raw materials are stackable ingredients, never repairable equipment.
 	Item* netherIngredients[] = { netherbrick, netherQuartz, netherStalkSeeds,
 		blazeRod, ghastTear, goldNugget, blazePowder, magmaCream };

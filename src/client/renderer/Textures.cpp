@@ -1,4 +1,6 @@
 #include "Textures.h"
+#include "../Minecraft.h"
+#include "../../world/level/Level.h"
 
 #include "TextureData.h"
 #include "ptexture/DynamicTexture.h"
@@ -70,6 +72,12 @@ TextureId Textures::loadAndBindTexture( const std::string& resourceName )
 
 TextureId Textures::loadTexture( const std::string& resourceName, bool inTextureFolder /* = true */ )
 {
+    // Resolve before the cache lookup: changing Java/native worlds must never
+    // leave an alias cached under the shared atlas name. Dynamic terrain effects
+    // use this same entry, so portals/fire/lava update the actual native clone.
+    if(resourceName=="terrain.png"&&Minecraft::instance&&Minecraft::instance->level&&
+       !Minecraft::instance->level->isJavaServerLevel())
+        return loadTexture("native-brewing-terrain.png",inTextureFolder);
 	TextureMap::iterator it = idMap.find(resourceName);
 	if (it != idMap.end())
 		return it->second;

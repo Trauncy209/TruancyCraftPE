@@ -48,6 +48,8 @@
 #define GL_QUADS 0x0007
 namespace TCPEGL3 {
 bool initialize();void resetContext();GLenum getError();
+void nightVision(GLfloat amount);
+GLfloat nightVision();
 void matrixMode(GLenum);void loadIdentity();void loadMatrix(const GLfloat*);void multMatrix(const GLfloat*);void pushMatrix();void popMatrix();void translate(GLfloat,GLfloat,GLfloat);void rotate(GLfloat,GLfloat,GLfloat,GLfloat);void scale(GLfloat,GLfloat,GLfloat);void ortho(GLfloat,GLfloat,GLfloat,GLfloat,GLfloat,GLfloat);
 void enable(GLenum);void disable(GLenum);GLboolean isEnabled(GLenum);void getFloat(GLenum,GLfloat*);void getInteger(GLenum,GLint*);void getBoolean(GLenum,GLboolean*);void hint(GLenum,GLenum);
 void color(GLfloat,GLfloat,GLfloat,GLfloat);void normal(GLfloat,GLfloat,GLfloat);void alphaFunc(GLenum,GLfloat);void fog(GLenum,GLfloat);void fogv(GLenum,const GLfloat*);void fogx(GLenum,GLint);void light(GLenum,GLenum,const GLfloat*);void lightModel(GLenum,const GLfloat*);void shade(GLenum);void colorMaterial(GLenum,GLenum);

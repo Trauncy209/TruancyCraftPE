@@ -7,6 +7,7 @@
 #include "Entity.h"
 #include "EntityTypes.h"
 #include "SynchedEntityData.h"
+#include "../item/alchemy/NativePotionEffects.h"
 
 
 class CompoundTag;
@@ -28,6 +29,9 @@ public:
 	static const int SWING_DURATION = 8;
 
     Mob(Level* level);
+	NativePotionEffects potionEffects;
+	void syncNativePotionEffects();
+	void applyNativePotionMetadata(const std::string& state);
 	virtual ~Mob();
 
 	void _init();

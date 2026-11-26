@@ -425,6 +425,8 @@ Level* Minecraft::getNativeDimension(int targetDimension) {
         LevelStorage* storage = overworldLevel->getLevelStorage()->createDimensionStorage(Dimension::NETHER);
         if (!storage) return NULL;
         LevelSettings settings(overworldLevel->getSeed(), overworldLevel->getLevelData()->getGameType());
+        settings.setNativeNetherGenerationVersion(overworldLevel->getLevelData()->getNativeNetherGenerationVersion());
+        settings.setHellScale(overworldLevel->getLevelData()->getHellScale());
         // Native Nether terrain has finite bounds even for an infinite native
         // Overworld. Never send a player into the generator's empty exterior.
         const int generator = overworldLevel->getLevelData()->getGeneratorVersion() == LGV_INFINITE ? LGV_ORIGINAL : overworldLevel->getLevelData()->getGeneratorVersion();
@@ -474,7 +476,7 @@ void Minecraft::attachNativeDimension(Level* target, float x, float y, float z, 
     if (netCallback && notifyCallback) netCallback->levelGenerated(target);
     player->isInsidePortal = false;
     player->portalTime = 0;
-    player->changingDimensionDelay = 80;
+    player->changingDimensionDelay = 10;
     pendingNativeDimension = -2;
 }
 
@@ -486,7 +488,9 @@ void Minecraft::changeDimension(int targetDimension) {
         targetDimension == level->dimension->id) return;
     Level* target = getNativeDimension(targetDimension);
     if (!target) return;
-    const float scale = targetDimension == Dimension::NETHER ? .125f : 8.f;
+    const float hellScale=overworldLevel->getLevelData()->getHellScale();
+    const float scale = targetDimension == Dimension::NETHER ? 1.f/hellScale : hellScale;
+    // Saved root data owns the scale; legacy saves retain their original 8:1.
     Vec3 arrival;
     Vec3 sourceArrival;
     const bool sourcePortal = PortalForcer::find(level, player->x, player->y-player->heightOffset, player->z, sourceArrival, 4);
@@ -1822,7 +1826,7 @@ void Minecraft::resetPlayer(Player* player) {
         level->addEntity(player);
         player->isInsidePortal = false;
         player->portalTime = 0;
-        player->changingDimensionDelay = 80;
+        player->changingDimensionDelay = 10;
     }
 
 	if (isCreativeMode())

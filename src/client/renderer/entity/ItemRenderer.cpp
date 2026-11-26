@@ -13,6 +13,8 @@
 #include "../ItemInHandRenderer.h"
 #include "../../gui/Gui.h"
 #include "../../../world/item/Item.h"
+#include "../NativeItemVisuals.h"
+#include "../../Minecraft.h"
 
 /*static*/
 TileRenderer* ItemRenderer::tileRenderer = new TileRenderer();
@@ -35,6 +37,7 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 	ItemEntity* itemEntity = (ItemEntity*) itemEntity_;
 	ItemInstance* item = &itemEntity->item;
     if(item->count<=0 || item->id<=0 || item->id>=Item::MAX_ITEMS || !item->getItem())return;
+    NativeItemVisuals::BatchPause batchPause(NativeItemVisuals::handles(itemEntity->level,item->id));
 	random.setSeed(187);
 
 	glPushMatrix2();
@@ -82,10 +85,9 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 	} else {
 		glScalef2(1 / 2.0f, 1 / 2.0f, 1 / 2.0f);
 		int icon = item->getIcon();
-		if (item->id < 256) {
-			bindTexture("terrain.png");
-		} else {
-			bindTexture("gui/items.png");
+		if (!NativeItemVisuals::handles(itemEntity->level,item->id)) {
+			if (item->id < 256) bindTexture("terrain.png");
+			else bindTexture("gui/items.png");
 		}
 		Tesselator& t = Tesselator::instance;
 
@@ -108,6 +110,11 @@ void ItemRenderer::render(Entity* itemEntity_, float x, float y, float z, float 
 				glTranslatef2(_xo, _yo, _zo);
 			}
 			glRotatef2(180 - entityRenderDispatcher->playerRotY, 0, 1, 0);
+			if (NativeItemVisuals::handles(itemEntity->level,item->id)) {
+				NativeItemVisuals::draw(Minecraft::instance->textures,*item,-xo,-yo,r,1,false,false,itemEntity->getBrightness(a));
+				glPopMatrix2();
+				continue;
+			}
 			t.begin();
 			//t.normal(0, 1, 0);
 			t.vertexUV(0 - xo, 0 - yo, 0, u0, v1);
@@ -183,6 +190,10 @@ void ItemRenderer::renderGuiItem(Font* font, Textures* textures, const ItemInsta
 	if (!Item::items[id])
 		return;
 
+	if (Minecraft::instance && NativeItemVisuals::handles(Minecraft::instance->level,id)) {
+		NativeItemVisuals::draw(textures,*item,x,y,w,h,true);
+		return;
+	}
 	int i = getAtlasPos(item);
 
 	if (i < 0) {
@@ -269,6 +280,10 @@ void ItemRenderer::renderGuiItemCorrect(Font* font, Textures* textures, const It
 		return;
 
 	//glDisable(GL_CULL_FACE);
+	if (Minecraft::instance && NativeItemVisuals::handles(Minecraft::instance->level,item->id)) {
+		NativeItemVisuals::draw(textures,*item,float(x),float(y),16,16,true);
+		return;
+	}
 	if (item->id > 0 && item->id < Tile::NUM_BLOCK_TYPES && Tile::tiles[item->id] && TileRenderer::canRender(Tile::tiles[item->id]->getRenderShape()))
 	{
 		int paint = item->id;

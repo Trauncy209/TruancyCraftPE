@@ -4,6 +4,7 @@
 //package net.minecraft.network.packet;
 
 #include "../Packet.h"
+#include "NativeDimensionPacket.h"
 
 #include "../../world/entity/SynchedEntityData.h"
 #include "../../util/RakDataIO.h"
@@ -34,7 +35,7 @@ public:
 		bitStream->Write(id);
 
 		RakDataOutput dos(*bitStream);
-		SynchedEntityData::pack(&packedItems, &dos);
+		SynchedEntityData::pack(&packedItems, &dos,nativePotions);
 	}
 
 	void read(RakNet::BitStream* bitStream)
@@ -56,6 +57,7 @@ public:
     }
 public:
     int id;
+    bool nativePotions=false;
 private:
 	bool deletePackedItems;
     SynchedEntityData::DataList packedItems;

@@ -72,7 +72,18 @@ void ServerSideNetworkHandler::selectLevel(Level* world) {
     raknetInstance = world ? world->raknetInstance : connection;
 }
 void ServerSideNetworkHandler::sendScoped(Level* world, const RakNet::RakNetGUID& id, Packet& packet) {
+    AddEntityPacket* spawn = dynamic_cast<AddEntityPacket*>(&packet);
     auto it = dimensionSessions.find(id.g);
+    const bool nativePotions=it!=dimensionSessions.end()&&it->second.epoch&&NativeEntityReplication::enabled(id);
+    if(auto* mob=dynamic_cast<AddMobPacket*>(&packet))mob->nativePotions=nativePotions;
+    if(auto* data=dynamic_cast<SetEntityDataPacket*>(&packet))data->nativePotions=nativePotions;
+    // Both the v1 capability and a dimension-framed session are required.
+    // Never reuse the previous recipient's setting in a mixed-version broadcast.
+    if (spawn) {
+        spawn->nativeState = it != dimensionSessions.end() && it->second.epoch &&
+            NativeEntityReplication::enabled(id);
+        if (spawn->correction && !spawn->nativeState) return;
+    }
     if (it == dimensionSessions.end()) {
         for (Player* player : world->players) if (player->owner == id && player != minecraft->player) {
             connection->send(id, packet); break;
@@ -120,6 +131,7 @@ ServerSideNetworkHandler::ServerSideNetworkHandler(Minecraft* minecraft, IRakNet
 
 ServerSideNetworkHandler::~ServerSideNetworkHandler()
 {
+    for(auto& entry:dimensionSessions){RakNet::RakNetGUID guid;guid.g=entry.first;NativeEntityReplication::negotiate(guid,false);}
     for (auto& entry : levelListeners) {
         entry.first->removeListener(entry.second.get());
         entry.first->raknetInstance = connection;
@@ -265,6 +277,7 @@ void ServerSideNetworkHandler::onNewClient(const RakNet::RakNetGUID& clientGuid)
 
 void ServerSideNetworkHandler::onDisconnect(const RakNet::RakNetGUID& guid)
 {
+    NativeEntityReplication::negotiate(guid,false);
     auto session = dimensionSessions.find(guid.g);
     if (session != dimensionSessions.end() && session->second.player) selectLevel(session->second.player->level);
     // A transport can disappear after Login but before READY_CLIENTGENERATION.
@@ -374,6 +387,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
         _pendingPlayers.pop_back(); delete newPlayer; rakPeer->CloseConnection(source, true); return;
     }
     dimensionSessions[source.g] = session;
+    NativeEntityReplication::negotiate(source,session.epoch && packet->nativeEntityReplication);
     selectLevel(newPlayer->level);
 
 	// Reset the player so he doesn't spawn inside blocks
@@ -402,6 +416,7 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, LoginPac
         );
         start.nativeEpoch = session.epoch;
         start.nativeDimension = newPlayer->dimension;
+        start.nativeEntityReplication=NativeEntityReplication::enabled(source);
         start.write(&bitStream);
 
         rakPeer->Send(&bitStream, HIGH_PRIORITY, RELIABLE_ORDERED, 0, source, false);
@@ -551,7 +566,8 @@ void ServerSideNetworkHandler::processDimensionTransfers() {
                 if (sourcePortal && (a.x-from.x)*(a.x-from.x)+(a.y-from.y)*(a.y-from.y)+(a.z-from.z)*(a.z-from.z) < 9 &&
                     PortalForcer::find(destination,b.x,b.y,b.z,arrival,3)) { linked = true; break; }
             }
-            const float scale = dimension == -1 ? .125f : 8.f;
+            const float hellScale=minecraft->overworldLevel->getLevelData()->getHellScale();
+            const float scale = dimension == -1 ? 1.f/hellScale : hellScale;
             if (!linked && !PortalForcer::prepare(destination, player->x*scale, player->y-player->heightOffset, player->z*scale, arrival)) continue;
             if (sourcePortal && !linked && links.size() < 4096) {
                 LevelData::NativePortalLink link;
@@ -581,7 +597,7 @@ void ServerSideNetworkHandler::processDimensionTransfers() {
         player->xo = player->xOld = player->x; player->yo = player->yOld = player->y; player->zo = player->zOld = player->z;
         player->xd = player->yd = player->zd = 0;
         player->fallDistance = 0;
-        player->isInsidePortal = false; player->portalTime = 0; player->changingDimensionDelay = 80;
+        player->isInsidePortal = false; player->portalTime = 0; player->changingDimensionDelay = 10;
         destination->addEntity(player);
         if (!destination->saveNetworkPlayer(player)) LOGE("Dimension player save failed: %s\n", player->name.c_str());
         NativeDimensionPacket change;

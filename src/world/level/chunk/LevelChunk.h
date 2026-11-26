@@ -76,7 +76,7 @@ public:
 	void removeTileEntity(int x, int y, int z);
 
     virtual bool isSkyLit(int x, int y, int z);
-	virtual void lightLava() {}
+	virtual void lightLava();
 	virtual void recalcBlockLights();
 	virtual void skyBrightnessChanged();
 

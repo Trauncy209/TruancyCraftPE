@@ -41,7 +41,10 @@ int main(int argc,char**argv) {
     long seed=strtol(argv[1],NULL,10); int order=atoi(argv[2]),fill=atoi(argv[3]);
     Mth::initMth(); Material::initMaterials(); Tile::initTiles(); Biome::initBiomes(); Item::initItems();
     MemoryLevelStorage storage;
-    Level level(&storage,"deterministic-nether",LevelSettings(seed,GameType::Survival),LGV_ORIGINAL,new HellDimension());
+    // This regression fixes the historical generator; reference-v1 has its own
+    // independent golden fixture and must not inherit the legacy wart assertion.
+    LevelSettings settings(seed,GameType::Survival);settings.setNativeNetherGenerationVersion(0);
+    Level level(&storage,"deterministic-nether",settings,LGV_ORIGINAL,new HellDimension());
     void* memory=::operator new(sizeof(HellRandomLevelSource));
     memset(memory,fill,sizeof(HellRandomLevelSource));
     HellRandomLevelSource* gen=new(memory) HellRandomLevelSource(&level,seed);

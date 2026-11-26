@@ -83,6 +83,7 @@ public:
     static const int SHAPE_TORCH = 2;
     static const int SHAPE_FIRE = 3;
     static const int SHAPE_PORTAL = 23; // thin, double-sided translucent plane
+    static const int SHAPE_BREWING_STAND = 24;
     static const int TEXTURE_PORTAL = 14; // independently animated native atlas slot
     static const int SHAPE_WATER = 4;
     static const int SHAPE_RED_DUST = 5;
@@ -211,6 +212,7 @@ public:
     static Tile* hellSand;
     static Tile* soulSand;
     static Tile* netherStalk;
+    static Tile* brewingStand;
     static Tile* lightGem;
 	static Tile* portalTile;
     static Tile* litPumpkin;

@@ -2,13 +2,13 @@
 #define TCPE_GHAST_MODEL_H
 #include "Model.h"
 #include "../../util/Mth.h"
-#include "../../util/Random.h"
+#include "NetherModelGeometry.h"
 class GhastModel: public Model {
 public:
     ModelPart body, tentacles[9];
     GhastModel(): body(0,0) {
-        texHeight=64; body.setModel(this); body.addBox(-8,-8,-8,16,16,16); body.y=8;
-        Random random(1660);
+        texHeight=32; body.setModel(this); body.addBox(-8,-8,-8,16,16,16); body.y=8;
+        NetherModelGeometry::Random random(1660);
         for(int i=0;i<9;++i) {
             tentacles[i].setModel(this); tentacles[i].texOffs(0,0);
             tentacles[i].addBox(-1,0,-1,2,random.nextInt(7)+8,2);

@@ -8,6 +8,7 @@
 #include "network/ClientSideNetworkHandler.h"
 #include "network/RakNetInstance.h"
 #include "world/level/Level.h"
+#include "world/level/LightLayer.h"
 #include "world/level/storage/LevelStorage.h"
 #include "client/renderer/GameRenderer.h"
 #include <cassert>
@@ -16,6 +17,7 @@
 #include <fstream>
 #include <vector>
 #include <png.h>
+#include <sys/prctl.h>
 #include <sys/wait.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -25,7 +27,7 @@ struct HostProcess {
     pid_t pid;
     explicit HostProcess(const char* path) {
         pid=fork();assert(pid>=0);
-        if(!pid) {int fd=open("lan-scene-host.log",O_WRONLY|O_CREAT|O_TRUNC,0600);dup2(fd,1);dup2(fd,2);close(fd);execl(path,path,"29174","serve",NULL);_exit(127);}
+        if(!pid) {assert(prctl(PR_SET_PDEATHSIG,SIGTERM)==0);int fd=open("lan-scene-host.log",O_WRONLY|O_CREAT|O_TRUNC,0600);dup2(fd,1);dup2(fd,2);close(fd);execl(path,path,"29174","serve",NULL);_exit(127);}
     }
     ~HostProcess(){if(pid>0){kill(pid,SIGTERM);waitpid(pid,NULL,0);}}
     void finish(){std::ofstream("host-stop")<<"stop\n";int status=0;assert(waitpid(pid,&status,0)==pid);pid=-1;assert(WIFEXITED(status)&&WEXITSTATUS(status)==0);}
@@ -78,6 +80,16 @@ int main(int argc,char** argv) {
     LocalPlayer* player=app->player;const int entityId=player->entityId;
     std::ofstream("request-nether")<<"transfer\n";
     waitDimension(-1);assert(app->player==player&&player->entityId==entityId);capture(app,"lan-nether.png");
+    std::ofstream("request-lighting")<<"actual snapshot proof\n";
+    auto lightingEnd=std::chrono::steady_clock::now()+std::chrono::seconds(30);
+    for(;;){frame();bool halo=true;auto* handler=dynamic_cast<ClientSideNetworkHandler*>(app->netCallback);assert(handler);
+        for(int cx=2;cx<=5;++cx)for(int cz=2;cz<=5;++cz)halo=halo&&handler->isChunkLoaded(cx,cz);
+        if(halo&&app->level->getTile(63,110,64)==89&&app->level->getTile(65,110,64)==1&&app->level->getData(65,110,64)==5)break;
+        assert(std::chrono::steady_clock::now()<lightingEnd);}
+    while(app->level->updateLights()){}
+    assert(app->level->getBrightness(LightLayer::Block,63,110,64)==15);
+    assert(app->level->getBrightness(LightLayer::Block,64,110,64)==14);
+    puts("PASS real framed native chunk snapshots initialize emitter and cross-chunk client light arrays; no local terrain generation");
     assert(!app->overworldLevel&&!app->netherLevel);
     std::ofstream("request-overworld")<<"transfer\n";
     waitDimension(0);assert(app->player==player&&player->entityId==entityId);capture(app,"lan-overworld-return.png");

@@ -1,4 +1,37 @@
 #include "SynchedEntityData.h"
+#include "Mob.h"
+
+std::string SynchedEntityData::encodeNativePotions(const NativePotionEffects& effects) {
+    static const char hex[] = "0123456789abcdef";
+    std::string state("1");
+    const std::vector<NativePotionEffect>& entries = effects.entries();
+    for (int id=1; id<=19; ++id) for (size_t i=0; i<entries.size(); ++i) {
+        const NativePotionEffect& e=entries[i];
+        if (e.id!=id || e.amplifier<0 || e.amplifier>4 || e.duration<=0 || e.duration>1200000) continue;
+        unsigned value=(unsigned(id | (e.amplifier<<5))<<24) | unsigned(e.duration);
+        for (int shift=28; shift>=0; shift-=4) state+=hex[(value>>shift)&15];
+        break;
+    }
+    return state;
+}
+
+bool SynchedEntityData::decodeNativePotions(const std::string& state, std::vector<NativePotionEffect>& effects) {
+    if (state.empty() || state[0]!='1' || state.size()>MAX_NATIVE_POTION_LENGTH || (state.size()-1)%8) return false;
+    std::vector<NativePotionEffect> decoded;
+    int last=0;
+    for (size_t pos=1; pos<state.size(); pos+=8) {
+        unsigned value=0;
+        for (int j=0; j<8; ++j) {
+            char c=state[pos+j];
+            if (!((c>='0'&&c<='9')||(c>='a'&&c<='f'))) return false;
+            value=(value<<4) | (c<='9'?c-'0':c-'a'+10);
+        }
+        int id=(value>>24)&31, amp=value>>29, duration=value&0xffffff;
+        if (id<=last || id>19 || amp>4 || duration<=0 || duration>1200000) return false;
+        decoded.push_back(NativePotionEffect(id,duration,amp)); last=id;
+    }
+    effects.swap(decoded); return true;
+}
 
 
 SynchedEntityData::SynchedEntityData()
@@ -14,11 +47,11 @@ SynchedEntityData::~SynchedEntityData()
 	}
 }
 
-void SynchedEntityData::pack( DataList* items, IDataOutput* output )
+void SynchedEntityData::pack( DataList* items, IDataOutput* output, bool includeNativePotions )
 {
 	if (items != NULL) {
 		for (DataList::iterator it = items->begin(); it != items->end(); ++it)
-			writeDataItem(output, *it);
+			if(includeNativePotions||(*it)->getId()!=DATA_NATIVE_POTIONS)writeDataItem(output, *it);
 	}
 	// add an eof
 	output->writeByte(EOF_MARKER);
@@ -41,10 +74,10 @@ SynchedEntityData::DataList SynchedEntityData::packDirty()
 	return result;
 }
 
-void SynchedEntityData::packAll( IDataOutput* output ) const
+void SynchedEntityData::packAll( IDataOutput* output, bool includeNativePotions ) const
 {
 	for (Map::const_iterator cit = itemsById.begin(); cit != itemsById.end(); ++cit)
-		SynchedEntityData::writeDataItem(output, cit->second);
+		if(includeNativePotions||cit->first!=DATA_NATIVE_POTIONS)SynchedEntityData::writeDataItem(output, cit->second);
 
 	// add an eof
 	output->writeByte(EOF_MARKER);
@@ -78,7 +111,13 @@ SynchedEntityData::DataList SynchedEntityData::unpack( IDataInput* input )
 			item = new DataItem2<TypeFloat>(itemType, itemId, input->readFloat());
 			break;
 		case TYPE_STRING:
-			item = new DataItem2<std::string>(itemType, itemId, input->readString());
+            if (itemId == DATA_NATIVE_POTIONS) {
+                int length=input->readShort();
+                if (length<1 || length>MAX_NATIVE_POTION_LENGTH) return result;
+                std::string state(length,' '); input->readBytes(&state[0],length);
+                std::vector<NativePotionEffect> decoded;
+                if (decodeNativePotions(state,decoded)) item=new DataItem2<std::string>(itemType,itemId,state);
+            } else item = new DataItem2<std::string>(itemType, itemId, input->readString());
 			break;
 		case TYPE_ITEMINSTANCE: {
 			int id = input->readShort();
@@ -95,7 +134,7 @@ SynchedEntityData::DataList SynchedEntityData::unpack( IDataInput* input )
 			}
 			break;
 		}
-		result.push_back(item);
+		if (item) result.push_back(item);
 
 		currentHeader = input->readByte();
 	}
@@ -109,6 +148,14 @@ void SynchedEntityData::assignValues( DataList* items )
 
 		//for (DataItem item : items) {
 		DataItem* item = *it;
+        if (!item) continue;
+        if (item->getId()==DATA_NATIVE_POTIONS) {
+            if (item->getType()!=TYPE_STRING) continue;
+            const std::string& state=static_cast<DataItem2<std::string>*>(item)->data;
+            std::vector<NativePotionEffect> decoded;
+            if (!decodeNativePotions(state,decoded)) continue;
+            if (nativePotionOwner) nativePotionOwner->applyNativePotionMetadata(state);
+        }
 		Map::iterator jt = itemsById.find(item->getId());
 		//DataItem dataItem = itemsById.get(item.getId());
 		if (jt != itemsById.end()) {

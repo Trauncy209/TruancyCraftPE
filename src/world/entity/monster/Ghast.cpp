@@ -8,6 +8,7 @@
 #include <cmath>
 Ghast::Ghast(Level* l) : FlyingMob(l), floatDuration(0), targetId(0),retargetTime(0),charge(0),oldCharge(0),xTarget(0),yTarget(0),zTarget(0) {
     setSize(4,4);health=getMaxHealth();fireImmune=true;
+    entityData.define(16, (SynchedEntityData::TypeChar)0);
     textureName="mob/ghast.png";entityRendererId=ER_GHAST_RENDERER;
 }
 void Ghast::tick() {
@@ -45,9 +46,9 @@ void Ghast::updateAi() {
     if(target && target->distanceToSqr(this)<64*64 && canSee(target)) {
         float dx=target->x-x,dy=(target->bb.y0+target->bb.y1)/2-(y+bbHeight/2),dz=target->z-z;
         yRot=-std::atan2(dx,dz)*180/3.14159265f;
-        if(charge==10) level->playSound(this,"mob.ghast.charge",1,1);
+        if(charge==10) level->levelEvent(NULL,1007,int(x),int(y),int(z),0);
         if(++charge==20) {
-            level->playSound(this,"mob.ghast.fireball",1,1);
+            level->levelEvent(NULL,1008,int(x),int(y),int(z),0);
             float horizontal=std::sqrt(dx*dx+dz*dz);
             float muzzleX=x+(horizontal>0?dx/horizontal*4:0);
             float muzzleY=y+bbHeight/2+0.5f;
@@ -58,6 +59,7 @@ void Ghast::updateAi() {
             level->addEntity(ball);charge=-40;
         }
     } else if(charge>0) --charge;
+    syncCharge();
 }
 bool Ghast::canSpawn() { return level->difficulty>Difficulty::PEACEFUL && random.nextInt(20)==0 && Mob::canSpawn(); }
 void Ghast::dropDeathLoot() {
@@ -65,4 +67,4 @@ void Ghast::dropDeathLoot() {
     for(int n=random.nextInt(3);n>0;--n) spawnAtLocation(289,1);
 }
 void Ghast::addAdditonalSaveData(CompoundTag* t) { Mob::addAdditonalSaveData(t);t->putInt("Charge",charge); }
-void Ghast::readAdditionalSaveData(CompoundTag* t) { Mob::readAdditionalSaveData(t);charge=t->getInt("Charge");if(charge < -40 || charge>20) charge=0;oldCharge=charge; }
+void Ghast::readAdditionalSaveData(CompoundTag* t) { Mob::readAdditionalSaveData(t);charge=t->getInt("Charge");if(charge < -40 || charge>20) charge=0;oldCharge=charge;syncCharge(); }

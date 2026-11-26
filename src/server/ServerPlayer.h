@@ -8,6 +8,7 @@
 
 class Minecraft;
 class FurnaceTileEntity;
+class BrewingStandTileEntity;
 class ItemInstance;
 class FillingContainer;
 class ChestTileEntity;
@@ -41,6 +42,7 @@ public:
 
 	void openContainer(ChestTileEntity* furnace);
 	void openFurnace(FurnaceTileEntity* furnace);
+	void openBrewingStand(BrewingStandTileEntity* stand) override;
 	void closeContainer();
 	void doCloseContainer();
 
