@@ -18,7 +18,7 @@ public:
 	};
 
 protected:
-	std::map<int, StructureStart *> cachedStructures;
+	std::map<std::pair<int,int>, StructureStart *> cachedStructures;
 
 public:
 	virtual ~StructureFeature();

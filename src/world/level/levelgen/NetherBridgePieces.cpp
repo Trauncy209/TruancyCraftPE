@@ -59,7 +59,9 @@ NetherBridgePieces::NetherBridgePiece::NetherBridgePiece(int genDepth) : Structu
 
 void NetherBridgePieces::NetherBridgePiece::placeBlock(Level* level,int block,int data,int x,int y,int z,BoundingBox* chunkBB) {
     int wx=getWorldX(x,z),wy=getWorldY(y),wz=getWorldZ(x,z);
-    if(!chunkBB->isInside(wx,wy,wz) || wy<=0 || wy>=Level::DEPTH-1 || wx<0 || wz<0 || wx>=LEVEL_WIDTH || wz>=LEVEL_DEPTH) return;
+    const bool unlimited=level->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
+    if(!chunkBB->isInside(wx,wy,wz) || wy<=0 || wy>=Level::DEPTH-1 ||
+        (!unlimited && (wx<0 || wz<0 || wx>=LEVEL_WIDTH || wz>=LEVEL_DEPTH))) return;
     // Deferred population must preserve EVERY existing tile entity/inventory,
     // including newly supported brewing stands and ordinary furnaces.
     if(level->getTileEntity(wx,wy,wz)) return;
@@ -312,6 +314,9 @@ StructurePiece *NetherBridgePieces::NetherBridgePiece::generateChildRight(StartP
 bool NetherBridgePieces::NetherBridgePiece::isOkBox(BoundingBox *box, StartPiece *startPiece)
 {
 	if (box == NULL) return false;
+	if(startPiece && startPiece->m_level && startPiece->m_level->getLevelData()->getGeneratorVersion()==LGV_INFINITE)
+		return box->y0>LOWEST_Y_POSITION && box->x0>-Level::MAX_LEVEL_SIZE+1 && box->z0>-Level::MAX_LEVEL_SIZE+1 &&
+			box->x1<Level::MAX_LEVEL_SIZE-1 && box->z1<Level::MAX_LEVEL_SIZE-1;
 	if(NetherBridgeRandomScope::active) return box->y0 > LOWEST_Y_POSITION &&
 		box->x0 > 1 && box->z0 > 1 && box->x1 < LEVEL_WIDTH-1 && box->z1 < LEVEL_DEPTH-1;
 	return box->y0 > LOWEST_Y_POSITION && box->y1 < Level::DEPTH-5 &&

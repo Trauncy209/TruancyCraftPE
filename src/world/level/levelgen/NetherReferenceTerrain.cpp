@@ -417,7 +417,7 @@ void Terrain::buildSurfaces(int xOffs, int zOffs, byteArray blocks)
 
 				// 4J Build walls around the level
 				bool blockSet = false;
-				if(xOffs <= -(m_XZSize/2))
+				if(!infinite && xOffs <= -(m_XZSize/2))
 				{
 					if( z - random->nextInt( 4 ) <= 0 || xOffs < -(m_XZSize/2) )
 					{
@@ -425,7 +425,7 @@ void Terrain::buildSurfaces(int xOffs, int zOffs, byteArray blocks)
 						blockSet = true;
 					}
 				}
-				if(zOffs <= -(m_XZSize/2))
+				if(!infinite && zOffs <= -(m_XZSize/2))
 				{
 					if( x - random->nextInt( 4 ) <= 0 || zOffs < -(m_XZSize/2))
 					{
@@ -433,7 +433,7 @@ void Terrain::buildSurfaces(int xOffs, int zOffs, byteArray blocks)
 						blockSet = true;
 					}
 				}
-				if(xOffs >= (m_XZSize/2)-1)
+				if(!infinite && xOffs >= (m_XZSize/2)-1)
 				{
 					if( z + random->nextInt(4) >= 15 || xOffs > (m_XZSize/2))
 					{
@@ -441,7 +441,7 @@ void Terrain::buildSurfaces(int xOffs, int zOffs, byteArray blocks)
 						blockSet = true;
 					}
 				}
-				if(zOffs >= (m_XZSize/2)-1)
+				if(!infinite && zOffs >= (m_XZSize/2)-1)
 				{
 					if( x + random->nextInt(4) >= 15 || zOffs > (m_XZSize/2) )
 					{

@@ -90,11 +90,12 @@ class Terrain {
  PerlinNoise n1,n2,n3,n4,n5,n6,n7;
  PerlinNoise *lperlinNoise1,*lperlinNoise2,*perlinNoise1,*perlinNoise2,*perlinNoise3,*scaleNoise,*depthNoise;
  int m_XZSize;
+ bool infinite;
  void prepareHeights(int,int,byteArray);
  void buildSurfaces(int,int,byteArray);
  doubleArray getHeights(doubleArray,int,int,int,int,int,int);
 public:
- explicit Terrain(int64_t seed):rng(seed),random(&rng),n1(random,16),n2(random,16),n3(random,8),n4(random,4),n5(random,4),n6(random,10),n7(random,16),lperlinNoise1(&n1),lperlinNoise2(&n2),perlinNoise1(&n3),perlinNoise2(&n4),perlinNoise3(&n5),scaleNoise(&n6),depthNoise(&n7),m_XZSize(16) {}
+ explicit Terrain(int64_t seed,bool unlimited=false):rng(seed),random(&rng),n1(random,16),n2(random,16),n3(random,8),n4(random,4),n5(random,4),n6(random,10),n7(random,16),lperlinNoise1(&n1),lperlinNoise2(&n2),perlinNoise1(&n3),perlinNoise2(&n4),perlinNoise3(&n5),scaleNoise(&n6),depthNoise(&n7),m_XZSize(16),infinite(unlimited) {}
  // TCPE chunk [0,15] maps to reference chunk [-8,7]. No wrapping.
  void generate(int x,int z,unsigned char* blocks) {
   int rx=x-8,rz=z-8;

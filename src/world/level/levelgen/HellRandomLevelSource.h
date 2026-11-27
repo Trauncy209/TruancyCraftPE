@@ -16,7 +16,7 @@
 class Level;
 class LevelChunk;
 
-typedef std::map<int, LevelChunk*> ChunkMap;
+typedef std::map<std::pair<int,int>, LevelChunk*> NetherChunkMap;
 
 // Nether terrain generator (port of 4jcraft Minecraft.World/HellRandomLevelSource,
 // adapted to the TCPE ChunkSource / unsigned-char blocks / float PerlinNoise API).
@@ -41,6 +41,7 @@ public:
 	bool tick();
 	bool shouldSave();
 	std::string gatherStats();
+	bool releaseRetiredChunk(LevelChunk* chunk);
 
 	Biome::MobList getMobsAt(const MobCategory& mobCategory, int x, int y, int z);
 
@@ -70,12 +71,13 @@ private:
 	PerlinNoise scaleNoise;
 	PerlinNoise depthNoise;
 
-	ChunkMap chunkMap;
+	NetherChunkMap chunkMap;
 	// Immutable terrain and source-owned decoration deltas. No feature reads
 	// live chunks, so exploration order and saved player edits cannot seed terrain.
 	struct Decoration { int x, y, z, tile; };
-	std::map<int, std::vector<unsigned char> > baseTerrain;
-	std::map<int, std::vector<Decoration> > decorations;
+	std::map<std::pair<int,int>, std::vector<unsigned char> > baseTerrain;
+	std::map<std::pair<int,int>, std::vector<Decoration> > decorations;
+	bool supportedNetherChunk(int x,int z) const;
 	const std::vector<unsigned char>& getBaseTerrain(int x, int z);
 	const std::vector<Decoration>& getDecorations(int x, int z);
 

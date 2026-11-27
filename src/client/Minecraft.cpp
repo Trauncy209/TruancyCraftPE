@@ -427,9 +427,8 @@ Level* Minecraft::getNativeDimension(int targetDimension) {
         LevelSettings settings(overworldLevel->getSeed(), overworldLevel->getLevelData()->getGameType());
         settings.setNativeNetherGenerationVersion(overworldLevel->getLevelData()->getNativeNetherGenerationVersion());
         settings.setHellScale(overworldLevel->getLevelData()->getHellScale());
-        // Native Nether terrain has finite bounds even for an infinite native
-        // Overworld. Never send a player into the generator's empty exterior.
-        const int generator = overworldLevel->getLevelData()->getGeneratorVersion() == LGV_INFINITE ? LGV_ORIGINAL : overworldLevel->getLevelData()->getGeneratorVersion();
+        // The existing world Unlimited toggle governs both native dimensions.
+        const int generator = overworldLevel->getLevelData()->getGeneratorVersion();
         netherLevel = new ServerLevel(storage, overworldLevel->getLevelData()->getLevelName(), settings,
             generator, Dimension::getNew(Dimension::NETHER));
         netherLevel->getLevelData()->setDimension(Dimension::NETHER);

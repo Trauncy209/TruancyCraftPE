@@ -7,7 +7,7 @@
 
 StructureFeature::~StructureFeature()
 {
-	for (std::map<int, StructureStart *>::iterator it = cachedStructures.begin(); it != cachedStructures.end(); it++)
+	for (std::map<std::pair<int,int>, StructureStart *>::iterator it = cachedStructures.begin(); it != cachedStructures.end(); it++)
 	{
 		delete it->second;
 	}
@@ -15,7 +15,7 @@ StructureFeature::~StructureFeature()
 
 void StructureFeature::addFeature(Level *level, int x, int z, int xOffs, int zOffs, unsigned char *blocks, int blocksSize)
 {
-	int key = ChunkPos::hashCode(x, z);
+	const auto key = std::make_pair(x,z);
 	if (cachedStructures.find(key) != cachedStructures.end())
 	{
 		return;
@@ -31,11 +31,11 @@ void StructureFeature::addFeature(Level *level, int x, int z, int xOffs, int zOf
 
 bool StructureFeature::postProcess(Level *level, Random *random, int chunkX, int chunkZ)
 {
-	int cx = (chunkX << 4);
-	int cz = (chunkZ << 4);
+	int cx = chunkX * 16;
+	int cz = chunkZ * 16;
 
 	bool intersection = false;
-	for (std::map<int, StructureStart *>::iterator it = cachedStructures.begin(); it != cachedStructures.end(); it++)
+	for (std::map<std::pair<int,int>, StructureStart *>::iterator it = cachedStructures.begin(); it != cachedStructures.end(); it++)
 	{
 		StructureStart *structureStart = it->second;
 		if (structureStart->isValid())
@@ -54,7 +54,7 @@ bool StructureFeature::postProcess(Level *level, Random *random, int chunkX, int
 
 bool StructureFeature::isIntersection(int cellX, int cellZ)
 {
-	for (std::map<int, StructureStart *>::iterator it = cachedStructures.begin(); it != cachedStructures.end(); it++)
+	for (std::map<std::pair<int,int>, StructureStart *>::iterator it = cachedStructures.begin(); it != cachedStructures.end(); it++)
 	{
 		StructureStart *structureStart = it->second;
 		if (structureStart->isValid())
@@ -77,7 +77,7 @@ bool StructureFeature::isIntersection(int cellX, int cellZ)
 
 bool StructureFeature::isInsideFeature(int cellX, int cellY, int cellZ)
 {
-	for (std::map<int, StructureStart *>::iterator it = cachedStructures.begin(); it != cachedStructures.end(); it++)
+	for (std::map<std::pair<int,int>, StructureStart *>::iterator it = cachedStructures.begin(); it != cachedStructures.end(); it++)
 	{
 		StructureStart *p = it->second;
 		if (p->isValid())

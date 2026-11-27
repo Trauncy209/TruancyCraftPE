@@ -102,6 +102,10 @@ void Level::_init(const std::string& levelName, const LevelSettings& settings, i
 
 	if (fixedDimension != NULL) {
 		dimension = fixedDimension;
+		// DIM-1 belongs to its parent world's mode, including existing saves
+		// written by older builds which incorrectly forced finite metadata.
+		if (dimension->id == Dimension::NETHER)
+			levelData.setGeneratorVersion(generatorVersion);
 	} else {
 		dimension = DimensionFactory::createDefaultDimension( &levelData );
 	}

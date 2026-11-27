@@ -55,7 +55,7 @@ struct Client : NetEventCallback {
     bool holdAck=false;
     NativeDimensionPacket lastChange;
     NativeInventorySnapshot inventoryState;
-    int messages=0,ghastWarnings=0,ghastShots=0;
+    int messages=0,ghastWarnings=0,ghastShots=0,exteriorSnapshots=0;
     explicit Client(const char* name,bool legacy=false,bool replication=false) : name(name),legacy(legacy),replication(replication) {}
     void onConnect(const RakNet::RakNetGUID& id) override {
         server=id;
@@ -83,6 +83,9 @@ struct Client : NetEventCallback {
         if(!holdAck)acknowledge();
     }
     void handle(const RakNet::RakNetGUID&,UpdateBlockPacket*) override {++blocks;}
+    void handle(const RakNet::RakNetGUID&,ChunkDataPacket* p) override {
+        if(p->x==-20&&p->z==41) {assert(p->chunkData.GetNumberOfUnreadBits()>0);++exteriorSnapshots;}
+    }
     void handle(const RakNet::RakNetGUID&,LevelEventPacket* event) override {
         if(event->eventId==1007){assert(event->x==70&&event->y==110&&event->z==64);++ghastWarnings;}
         if(event->eventId==1008){assert(event->x==70&&event->y==110&&event->z==64);++ghastShots;}
@@ -108,22 +111,30 @@ int main(int argc,char** argv) {
     delete game->raknetInstance;
     game->raknetInstance=new RakNetInstance();
     game->gameMode=new SurvivalMode(game);
-    auto* root=new ServerLevel(new ExternalFileLevelStorage("world","world"),"LAN fixture",LevelSettings(12345,GameType::Survival),LGV_ORIGINAL,Dimension::getNew(0));
+    const bool unlimited=std::getenv("TCPE_TEST_UNLIMITED")!=NULL;
+    auto* root=new ServerLevel(new ExternalFileLevelStorage("world","world"),"LAN fixture",LevelSettings(12345,GameType::Survival),unlimited?LGV_INFINITE:LGV_ORIGINAL,Dimension::getNew(0));
     root->setUpdateLights(false);root->setSpawnPos(Pos(128,70,128));
     game->level=game->overworldLevel=root;
     auto* server=new ServerSideNetworkHandler(game,game->raknetInstance);game->netCallback=server;
     const int port=std::atoi(argv[1]);assert(game->raknetInstance->host("Nether LAN acceptance",port,8));server->levelGenerated(root);
     if (argc==3&&std::string(argv[2])=="serve") {
         std::ofstream("host-ready")<<"ready\n";
-        bool brewingDevice=false;auto nextTick=std::chrono::steady_clock::now();unsigned statusTicks=0;
+        bool brewingDevice=false;auto nextTick=std::chrono::steady_clock::now();unsigned statusTicks=0,hostTicks=0;
         auto end=std::chrono::steady_clock::now()+std::chrono::seconds(900);
         while(access("host-stop",F_OK)!=0&&std::chrono::steady_clock::now()<end) {
             game->raknetInstance->runEvents(server);
             Player* player=named(root,"LANSceneTest");
             if(!player&&game->netherLevel)player=named(game->netherLevel,"LANSceneTest");
             if(player)for(auto request:{std::make_pair("request-nether",-1),std::make_pair("request-overworld",0)})
-                if(access(request.first,F_OK)==0) {server->queueDimension(player,request.second);unlink(request.first);}
+                if(access(request.first,F_OK)==0) {
+                    if(unlimited&&request.second==-1&&player->dimension==0)player->moveTo(-1600.5f,72,2640.5f,0,0);
+                    server->queueDimension(player,request.second);unlink(request.first);
+                }
             server->processDimensionTransfers();
+            if(player&&++hostTicks%100==0) {
+                std::ofstream state("host-state.tmp");state<<"{\"dimension\":"<<player->dimension<<",\"generator\":"<<player->level->getLevelData()->getGeneratorVersion()<<",\"x\":"<<player->x<<",\"y\":"<<player->y<<",\"z\":"<<player->z<<"}\n";
+                state.close();rename("host-state.tmp","host-state.json");
+            }
             if(player&&player->dimension==-1&&access("request-lighting",F_OK)==0) {
                 unlink("request-lighting");Level* world=player->level;
                 for(int x=61;x<=67;++x)for(int z=61;z<=67;++z)for(int y=108;y<=113;++y)world->setTileAndDataNoUpdate(x,y,z,0,0);
@@ -186,9 +197,21 @@ int main(int argc,char** argv) {
     ItemInstance rods(Item::blazeRod->id,7,0);alice->inventory->add(&rods);alice->health=13;
     const uint64_t initialNonce=static_cast<ServerPlayer*>(alice)->inventoryNonce;
     std::cout<<"PASS real three-peer login: negotiated and legacy clients\n";
+    if(unlimited)alice->moveTo(-1600.5f,72,2640.5f,0,0);
     server->queueDimension(alice,-1);server->processDimensionTransfers();
     until([&]{return a.dimension==-1&&a.inventories>=2;});settle();
     Level* nether=game->netherLevel;assert(nether&&alice->level==nether&&alice->dimension==-1);
+    if(unlimited) {
+        assert(nether->getLevelData()->getGeneratorVersion()==LGV_INFINITE&&a.lastChange.generator==LGV_INFINITE);
+        assert(alice->x<0&&alice->z>256&&a.x<0&&a.z>256);
+        assert(nether->setTileAndData(-315,90,661,41,3));settle();
+        RequestChunkPacket outside(-20,41);a.wire.send(outside);
+        until([&]{return a.exteriorSnapshots==1;});
+        assert(b.exteriorSnapshots==0&&legacy.exteriorSnapshots==0);
+        RequestChunkPacket outOfEngine(Level::MAX_LEVEL_SIZE/16,0);a.wire.send(outOfEngine);settle();
+        assert(alice->level==nether&&a.exteriorSnapshots==1);
+        std::cout<<"PASS Unlimited real-wire signed transfer, world mode, negative/exterior chunk snapshot and peer isolation\n";
+    }
     assert(root->players.size()==2&&nether->players.size()==1&&bob->level==root&&carol->level==root);
     assert(alice->health==13&&itemCount(alice,Item::blazeRod->id)==7&&!alice->removed&&alice->inChunk);
     for(int x=60;x<=74;++x)for(int z=60;z<=70;++z)for(int y=109;y<122;++y)nether->setTileNoUpdate(x,y,z,0);
@@ -210,6 +233,8 @@ int main(int argc,char** argv) {
     assert(root->getEntity(alice->entityId)==NULL&&nether->getEntity(alice->entityId)==alice);
     assert(a.changes==1&&b.changes==0&&legacy.changes==0);
     std::cout<<"PASS per-player transfer keeps unrelated/legacy peers in Overworld; inventory/health/ownership retained\n";
+    // Isolate this broadcast check from first-time terrain/population deltas.
+    nether->getChunk(2,2);settle();
     int ab=a.blocks,bb=b.blocks,cb=legacy.blocks;
     root->setTileAndData(40,110,40,1,0);settle();
     assert(a.blocks==ab&&b.blocks==bb+1&&legacy.blocks==cb+1);

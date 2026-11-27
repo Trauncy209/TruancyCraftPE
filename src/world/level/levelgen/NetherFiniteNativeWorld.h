@@ -16,7 +16,11 @@ struct NativeFinitePopulationWorld {
     typedef FiniteLava<NativeFinitePopulationWorld> Lava;
     Lava lava;
     explicit NativeFinitePopulationWorld(::Level* p):level(p),lava(*this) {}
-    bool inHorizontalBounds(int x,int z) const {return x>=0&&z>=0&&x<256&&z<256;}
+    bool inHorizontalBounds(int x,int z) const {
+        if(level->getLevelData()->getGeneratorVersion()==LGV_INFINITE)
+            return x>=-::Level::MAX_LEVEL_SIZE&&z>=-::Level::MAX_LEVEL_SIZE&&x<::Level::MAX_LEVEL_SIZE&&z<::Level::MAX_LEVEL_SIZE;
+        return x>=0&&z>=0&&x<256&&z<256;
+    }
     bool contains(int x,int y,int z) const {return inHorizontalBounds(x,z)&&y>=0&&y<128;}
     int getTile(int x,int y,int z) {return contains(x,y,z)?level->getTile(x,y,z):0;}
     int getData(int x,int y,int z) {return contains(x,y,z)?level->getData(x,y,z):0;}

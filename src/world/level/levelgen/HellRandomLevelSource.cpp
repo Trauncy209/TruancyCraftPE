@@ -31,10 +31,11 @@ namespace {
 // callbacks, lighting or random state from an already explored chunk.
 struct NetherFeatureRegion {
     int x0, z0;
+    bool infinite;
     std::vector<unsigned char> blocks;
-    NetherFeatureRegion(int x, int z) : x0(x), z0(z), blocks(48*48*Level::DEPTH, 7) {}
+    NetherFeatureRegion(int x, int z, bool unlimited) : x0(x), z0(z), infinite(unlimited), blocks(48*48*Level::DEPTH, 7) {}
     bool contains(int x, int y, int z) const {
-        return x >= 0 && z >= 0 && x < LEVEL_WIDTH && z < LEVEL_DEPTH &&
+        return (infinite || (x >= 0 && z >= 0 && x < LEVEL_WIDTH && z < LEVEL_DEPTH)) &&
             x >= x0 && x < x0+48 && z >= z0 && z < z0+48 && y > 0 && y < Level::DEPTH-1;
     }
     int index(int x,int y,int z) const { return ((x-x0)*48+(z-z0))*Level::DEPTH+y; }
@@ -70,13 +71,16 @@ long netherChunkSeed(long seed, int x, int z) {
     return (long)(uint64_t(seed) ^ (uint64_t(int64_t(x))*UINT64_C(341873128712)) ^
         (uint64_t(int64_t(z))*UINT64_C(132897987541)));
 }
-bool supportedNetherChunk(int x,int z) {
-    return x>=0 && z>=0 && x<CHUNK_CACHE_WIDTH && z<CHUNK_CACHE_WIDTH;
 }
+
+bool HellRandomLevelSource::supportedNetherChunk(int x,int z) const {
+    if(level->getLevelData()->getGeneratorVersion()==LGV_INFINITE)
+        return x>=-Level::MAX_LEVEL_SIZE/16 && z>=-Level::MAX_LEVEL_SIZE/16 && x<Level::MAX_LEVEL_SIZE/16 && z<Level::MAX_LEVEL_SIZE/16;
+    return x>=0 && z>=0 && x<CHUNK_CACHE_WIDTH && z<CHUNK_CACHE_WIDTH;
 }
 
 HellRandomLevelSource::HellRandomLevelSource(Level* level, long seed, NetherGenerationPolicy policy)
-	: generationPolicy(policy), referenceTerrain(policy == NetherGenerationPolicy::ReferenceFiniteV1 ? new ReferenceNether::Terrain(seed) : NULL), level(level),
+	: generationPolicy(policy), referenceTerrain(policy == NetherGenerationPolicy::ReferenceFiniteV1 ? new ReferenceNether::Terrain(seed,level->getLevelData()->getGeneratorVersion()==LGV_INFINITE) : NULL), level(level),
 	random(seed),
 	pprandom(seed),
 	lperlinNoise1(&random, 16),
@@ -244,9 +248,9 @@ LevelChunk* HellRandomLevelSource::create(int x, int z) {
 
 LevelChunk* HellRandomLevelSource::getChunk(int xOffs, int zOffs) {
 	if (!supportedNetherChunk(xOffs,zOffs)) return NULL;
-	int hashedPos = ChunkPos::hashCode(xOffs, zOffs);
+	const auto hashedPos = std::make_pair(xOffs,zOffs);
 
-	ChunkMap::iterator it = chunkMap.find(hashedPos);
+	NetherChunkMap::iterator it = chunkMap.find(hashedPos);
 	if (it != chunkMap.end()) return it->second;
 	const std::vector<unsigned char>& base = getBaseTerrain(xOffs,zOffs);
 	unsigned char* blocks = new unsigned char[LevelChunk::ChunkBlockCount];
@@ -259,7 +263,7 @@ LevelChunk* HellRandomLevelSource::getChunk(int xOffs, int zOffs) {
 		const std::vector<Decoration>& ds=getDecorations(sx,sz);
 		for(size_t i=0;i<ds.size();++i) {
 			const Decoration& d=ds[i];
-			if (d.x/16==xOffs && d.z/16==zOffs)
+			if (Mth::floor(d.x/16.f)==xOffs && Mth::floor(d.z/16.f)==zOffs)
 				blocks[((d.x&15)*16+(d.z&15))*Level::DEPTH+d.y]=(unsigned char)d.tile;
 		}
 	}
@@ -272,9 +276,10 @@ LevelChunk* HellRandomLevelSource::getChunk(int xOffs, int zOffs) {
 }
 
 const std::vector<unsigned char>& HellRandomLevelSource::getBaseTerrain(int x,int z) {
-	int key=ChunkPos::hashCode(x,z);
-	std::map<int,std::vector<unsigned char> >::iterator it=baseTerrain.find(key);
+	const auto key=std::make_pair(x,z);
+	auto it=baseTerrain.find(key);
 	if(it!=baseTerrain.end()) return it->second;
+	if(baseTerrain.size()>=2048)baseTerrain.erase(baseTerrain.begin());
 	std::vector<unsigned char>& blocks=baseTerrain[key];
 	blocks.resize(LevelChunk::ChunkBlockCount,0);
 	if(referenceTerrain) {
@@ -291,10 +296,10 @@ const std::vector<unsigned char>& HellRandomLevelSource::getBaseTerrain(int x,in
 }
 
 const std::vector<HellRandomLevelSource::Decoration>& HellRandomLevelSource::getDecorations(int xt,int zt) {
-	int key=ChunkPos::hashCode(xt,zt);
-	std::map<int,std::vector<Decoration> >::iterator found=decorations.find(key);
+	const auto key=std::make_pair(xt,zt);
+	auto found=decorations.find(key);
 	if(found!=decorations.end()) return found->second;
-	NetherFeatureRegion region((xt-1)*16,(zt-1)*16);
+	NetherFeatureRegion region((xt-1)*16,(zt-1)*16,level->getLevelData()->getGeneratorVersion()==LGV_INFINITE);
 	for(int cx=xt-1;cx<=xt+1;++cx) for(int cz=zt-1;cz<=zt+1;++cz) {
 		if(!supportedNetherChunk(cx,cz)) continue;
 		const std::vector<unsigned char>& base=getBaseTerrain(cx,cz);
@@ -365,6 +370,7 @@ const std::vector<HellRandomLevelSource::Decoration>& HellRandomLevelSource::get
 	}
 	} // legacy population
 
+	if(decorations.size()>=1024)decorations.erase(decorations.begin());
 	std::vector<Decoration>& result=decorations[key];
 	for(int x=region.x0;x<region.x0+48;++x) for(int z=region.z0;z<region.z0+48;++z)
 		for(int y=1;y<Level::DEPTH-1;++y) if(region.contains(x,y,z)) {
@@ -409,7 +415,16 @@ bool HellRandomLevelSource::hasChunk(int x, int z) {
 }
 
 bool HellRandomLevelSource::hasChunkNow(int x, int z) {
-	return supportedNetherChunk(x,z) && chunkMap.find(ChunkPos::hashCode(x, z)) != chunkMap.end();
+	return supportedNetherChunk(x,z) && chunkMap.find(std::make_pair(x,z)) != chunkMap.end();
+}
+
+bool HellRandomLevelSource::releaseRetiredChunk(LevelChunk* chunk) {
+    if(!chunk)return false;
+    const auto key=std::make_pair(chunk->x,chunk->z);
+    auto found=chunkMap.find(key);
+    if(found!=chunkMap.end()&&found->second==chunk)chunkMap.erase(found);
+    baseTerrain.erase(key);decorations.erase(key);
+    return true;
 }
 
 bool HellRandomLevelSource::tick() {
@@ -425,9 +440,9 @@ std::string HellRandomLevelSource::gatherStats() {
 }
 
 Biome::MobList HellRandomLevelSource::getMobsAt(const MobCategory& mobCategory, int x, int y, int z) {
-	if(x<0 || z<0 || x>=LEVEL_WIDTH || z>=LEVEL_DEPTH || y<=0 || y>=Level::DEPTH-1) return Biome::MobList();
+	if(!supportedNetherChunk(Mth::floor(x/16.f),Mth::floor(z/16.f)) || y<=0 || y>=Level::DEPTH-1) return Biome::MobList();
 	fortressFeature.setLevel(level);
-	fortressFeature.apply(this,level,x/16,z/16,NULL,0);
+	fortressFeature.apply(this,level,Mth::floor(x/16.f),Mth::floor(z/16.f),NULL,0);
 	// 4jcraft: if inside the Nether fortress, return fortress-specific enemies (Blaze/PigZombie/LavaSlime)
 	if (mobCategory.getBaseClassId() == MobCategory::monster.getBaseClassId() && fortressFeature.isInsideFeature(x, y, z)) {
 		return fortressFeature.getBridgeEnemies();

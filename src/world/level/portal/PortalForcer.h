@@ -33,7 +33,7 @@ class PortalForcer {
     }
 public:
     static float clamp(Level* l, float coordinate) {
-        const bool infinite=l->dimension->id!=-1 && l->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
+        const bool infinite=l->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
         const float low=infinite?-Level::MAX_LEVEL_SIZE+5.f:5.f;
         const float high=infinite?Level::MAX_LEVEL_SIZE-6.f:LEVEL_WIDTH-6.f;
         return std::max(low,std::min(high,coordinate));
@@ -41,7 +41,7 @@ public:
     // Finds the closest intact portal with a safe standing position. A broken
     // plane or a portal with lava/solid blocks at its exit is not an arrival.
     static bool find(Level* l, float px,float py,float pz, Vec3& result, int searchRadius = -1) {
-        const bool infinite=l->dimension->id!=-1 && l->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
+        const bool infinite=l->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
         const int low=infinite?-Level::MAX_LEVEL_SIZE:0;
         const int high=infinite?Level::MAX_LEVEL_SIZE:LEVEL_WIDTH;
         const int radius=searchRadius>=0?searchRadius:128;
@@ -75,7 +75,7 @@ public:
         px=clamp(l,px);pz=clamp(l,pz);
         if(find(l,px,py,pz,result))return true;
         const int xc=int(std::floor(px)),zc=int(std::floor(pz));
-        const bool infinite=l->dimension->id!=-1 && l->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
+        const bool infinite=l->getLevelData()->getGeneratorVersion()==LGV_INFINITE;
         const int low=infinite?-Level::MAX_LEVEL_SIZE+4:4;
         const int high=infinite?Level::MAX_LEVEL_SIZE-5:LEVEL_WIDTH-5;
         int bx=0,by=0,bz=0,bd=0;bool fallback=false,found=false;
