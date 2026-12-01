@@ -30,13 +30,15 @@ ITEMS = {
     'netherStalkSeeds': (372, (13, 7), (6, 7)),
 }
 TERRAIN = {'brewingStand_base': ((12, 9), (12, 9)),
-           'brewingStand': ((13, 9), (13, 9))}
+           'brewingStand': ((13, 9), (13, 9)),
+           'netherquartz': ((15, 11), (11, 13))}
 INPUTS = {
     'reference_map': REF / 'PreStitchedTextureMap.cpp',
     'reference_mesh': REF / 'TileRenderer.cpp',
     'reference_palette': REF / 'Common/res/TitleUpdate/res/colours.xml',
     'reference_items': REF / 'Common/res/1_2_2/gui/items.png',
     'reference_terrain': REF / 'Common/res/1_2_2/terrain.png',
+    'reference_quartz_terrain': REF / 'Common/res/TitleUpdate/res/terrain.png',
     'base_items': ROOT / 'data/images/gui/items.png',
     'base_terrain': ROOT / 'data/images/terrain.png',
     'native_item_registration': ROOT / 'src/world/item/Item.cpp',
@@ -100,6 +102,11 @@ def build(runtime, out):
     for entry in evidence['tiles']:
         if set(entry['icons']) & {156, 157} and entry['id'] not in stand_ids:
             raise ValueError(f'UNRESERVED TERRAIN SLOT: {entry}')
+        if 219 in entry['icons'] and entry['id'] != 153:
+            raise ValueError(f'UNRESERVED QUARTZ TERRAIN SLOT: {entry}')
+    quartz = [entry for entry in evidence['tiles'] if entry['id'] == 153]
+    if len(quartz) != 1 or 219 not in quartz[0]['icons']:
+        raise ValueError('expected initialized native quartz ore at main-atlas slot 219')
     out.mkdir(parents=True, exist_ok=True)
     results = []
     for kind, mappings, target in [
@@ -109,14 +116,16 @@ def build(runtime, out):
         result = base.copy()
         changed = set()
         for name, (src, dst) in mappings.items():
-            patch = cell(reference, src)
+            source = load('reference_quartz_terrain') if name == 'netherquartz' else reference
+            patch = cell(source, src)
             result.paste(patch, (dst[0]*16, dst[1]*16))
             changed.add(tuple(dst))
         path = out / target
         result.save(path)
         decoded = Image.open(path).convert('RGBA')
         for name, (src, dst) in mappings.items():
-            assert cell(decoded, dst).tobytes() == cell(reference, src).tobytes(), name
+            source = load('reference_quartz_terrain') if name == 'netherquartz' else reference
+            assert cell(decoded, dst).tobytes() == cell(source, src).tobytes(), name
         for y in range(16):
             for x in range(16):
                 if (x, y) not in changed:

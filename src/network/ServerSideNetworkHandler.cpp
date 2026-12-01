@@ -666,9 +666,13 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, RemoveBl
 	int x = packet->x, y = packet->y, z = packet->z;
 
 	// code copied from GameMode.cpp
+    // Legacy compatibility does not authorize remote edits or protected blocks.
+    if (!player->isAlive() || level->adventureSettings.immutableWorld ||
+        !level->inRange(x,y,z) || player->distanceToSqr(x+.5f,y+.5f,z+.5f)>64.f) return;
 	int oldId = level->getTile(x, y, z);
 	int data = level->getData(x, y, z);
 	Tile* oldTile = Tile::tiles[oldId];
+    if (!oldTile || oldTile == Tile::unbreakable || oldTile == Tile::invisible_bedrock) return;
 	bool changed = level->setTile(x, y, z, 0);
 	if (oldTile != NULL && changed) {
 		level->playSound(x + 0.5f, y + 0.5f, z + 0.5f, oldTile->soundType->getBreakSound(), (oldTile->soundType->getVolume() + 1) / 2, oldTile->soundType->getPitch() * 0.8f);
@@ -777,6 +781,8 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Interact
 	{
 		Player* player = (Player*) src;
 		if (player->owner != source || !player->isAlive() || entity == player || !entity->isAlive()) return;
+        if (!std::isfinite(player->x) || !std::isfinite(player->y) || !std::isfinite(player->z) ||
+            player->distanceToSqr(entity)>64.f) return;
 		if (InteractPacket::Attack == packet->action) {
 			player->swing();
 			minecraft->gameMode->attack(player, entity);
@@ -1042,6 +1048,10 @@ void ServerSideNetworkHandler::handle(const RakNet::RakNetGUID& source, Containe
 
 void ServerSideNetworkHandler::handle( const RakNet::RakNetGUID& source, SetHealthPacket* packet )
 {
+    if (!level) return;
+    // V1 food, potions and health are owned by the server; no legacy heal upload.
+    if (auto* remote=dynamic_cast<ServerPlayer*>(getPlayer(source)))
+        if (remote->inventoryV1) return;
 	for (unsigned int i = 0; i < level->players.size(); ++i) {
 		Player* p = level->players[i];
 		if (p->owner == source) {

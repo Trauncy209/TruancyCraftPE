@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include "player/Player.h"
+#include "projectile/Fireball.h"
 #include "SharedFlags.h"
 #include "../entity/EntityEvent.h"
 #include "../level/Level.h"
@@ -407,6 +408,15 @@ void Mob::heal( int heal )
 bool Mob::hurt( Entity* source, int dmg )
 {
 	if (level->isClientSide) return false;
+    if (!level->isJavaServerLevel() && source) {
+        const AdventureSettings& rules=level->adventureSettings;
+        if (source->isPlayer() && source!=this &&
+            ((isPlayer() && rules.noPvP) || (!isPlayer() && rules.noPvM))) return false;
+        // Missing ownership after disconnect/load must not bypass combat policy.
+        if (dynamic_cast<Fireball*>(source) &&
+            ((isPlayer() && (rules.noPvP || rules.noMvP)) ||
+             (!isPlayer() && rules.noPvM))) return false;
+    }
 	noActionTime = 0;
 	if (health <= 0) return false;
 
