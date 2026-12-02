@@ -369,7 +369,9 @@ void LevelChunk::recalcBlockLights()
 }
 void LevelChunk::lightLava() {
     if(!level || level->isJavaServerLevel() ||
-       level->dimension->id!=-1 || level->getLevelData()->getNativeNetherGenerationVersion()!=1)return;
+       level->dimension->id!=-1)return;
+    // Light is derived from blocks, not terrain-version metadata. Legacy worlds
+    // need the same emitter initialization/reload repair as reference terrain.
     // Called by ChunkCache only AFTER this chunk is resident. Seed real block
     // emission, then use the existing engine for cross-chunk propagation.
     for(int xx=0;xx<16;++xx)for(int zz=0;zz<16;++zz)for(int yy=0;yy<Level::DEPTH;++yy)

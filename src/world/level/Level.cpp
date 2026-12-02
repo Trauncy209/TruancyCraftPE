@@ -941,7 +941,7 @@ void Level::setBrightness(const LightLayer& layer, int x, int y, int z, int brig
 }
 
 float Level::getBrightness(int x, int y, int z) {
-	return dimension->brightnessRamp[getRawBrightness(x, y, z)];
+    return dimension->brightnessRamp[getRawBrightness(x, y, z)];
 }
 
 bool Level::isDay() {

@@ -3,6 +3,7 @@
 #include "material/Material.h"
 #include "tile/Tile.h"
 #include "Level.h"
+#include "dimension/NativeNetherBrightness.h"
 
 Region::Region(Level* level, int x1, int y1, int z1, int x2, int y2, int z2) {
     this->level = level;
@@ -81,7 +82,8 @@ bool Region::isEmptyTile( int x, int y, int z )
 
 float Region::getBrightness(int x, int y, int z) {
     if (level->isJavaServerLevel()) return level->getBrightness(x,y,z);
-    return level->dimension->brightnessRamp[getRawBrightness(x, y, z)];
+    const float ramp=level->dimension->brightnessRamp[getRawBrightness(x,y,z)];
+    return level->dimension->id==Dimension::NETHER?NativeNetherBrightness::display(ramp):ramp;
 }
 
 int Region::getRawBrightness(int x, int y, int z) {

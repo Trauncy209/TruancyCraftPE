@@ -188,9 +188,9 @@ public:
             resident = newChunk;
             newChunk->lightLava();
 
-            const bool referenceNetherLight=!level->isClientSide&&!level->isJavaServerLevel()&&
-                level->dimension->id==-1&&level->getLevelData()->getNativeNetherGenerationVersion()==1;
-			if (updateLights && !referenceNetherLight)
+            const bool nativeNetherLight=!level->isClientSide&&!level->isJavaServerLevel()&&
+                level->dimension->id==-1;
+            if (updateLights && !nativeNetherLight)
 			{
 				for (int cx = 0; cx < 16; cx++)
 				{
