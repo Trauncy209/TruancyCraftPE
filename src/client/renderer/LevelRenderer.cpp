@@ -345,6 +345,7 @@ void LevelRenderer::_renderSunOrMoon(float alpha, bool moon) {
 
 void LevelRenderer::setLevel( Level* level )
 {
+    lightChanges.clear();
 	if (this->level != NULL) {
 		this->level->removeListener(this);
 	}
@@ -368,6 +369,7 @@ void LevelRenderer::setLevel( Level* level )
 
 void LevelRenderer::allChanged()
 {
+    lightChanges.clear();
 	deleteChunks();
 
 	bool fancy = mc->options.fancyGraphics;
@@ -853,6 +855,18 @@ void LevelRenderer::tick()
 
 bool LevelRenderer::updateDirtyChunks( Mob* player, bool force )
 {
+    // Flush before iterating/rebuilding: never mutate dirtyChunks inside a
+    // lighting callback invoked by Chunk::rebuild itself. Updates produced
+    // during this pass remain queued for the next frame.
+    auto changed=lightChanges.take();
+    if(changed.all){
+        for(int i=0;i<chunksLength;++i)if(chunks[i]&&!chunks[i]->isDirty()){
+            chunks[i]->setDirty();dirtyChunks.push_back(chunks[i]);
+        }
+    }else for(const auto& key:changed.sections){
+        int x=std::get<0>(key)*16,y=std::get<1>(key)*16,z=std::get<2>(key)*16;
+        setDirty(x,y,z,x+15,y+15,z+15);
+    }
 	bool slow = false;
 
 	if (slow) {

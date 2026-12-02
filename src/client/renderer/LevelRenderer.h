@@ -6,6 +6,7 @@
 #include "../../world/level/LevelListener.h"
 #include "../../world/phys/Vec3.h"
 #include "RenderList.h"
+#include "DeferredLightChunks.h"
 #include "gles.h"
 #include <vector>
 
@@ -55,6 +56,7 @@ public:
 	bool updateDirtyChunks(Mob* player, bool force);
 	void setDirty(int x0, int y0, int z0, int x1, int y1, int z1);
     void tileChanged(int x, int y, int z);
+    void tileBrightnessChanged(int x,int y,int z) override { lightChanges.record(x,y,z); }
     void setTilesDirty(int x0, int y0, int z0, int x1, int y1, int z1);
 	void cull(Culler* culler, float a);
 	void setAllVisible();
@@ -103,6 +105,7 @@ private:
 
 	Level* level;
 	std::vector<Chunk*> dirtyChunks;
+    DeferredLightChunks lightChanges;
 
 	Chunk** chunks;
     Chunk** sortedChunks;

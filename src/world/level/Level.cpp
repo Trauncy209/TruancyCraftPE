@@ -933,14 +933,11 @@ void Level::setBrightness(const LightLayer& layer, int x, int y, int z, int brig
     if (!hasChunk(x >> 4, z >> 4)) return;
     LevelChunk* c = getChunk(x >> 4, z >> 4);
     if (!c || c->isEmpty()) return;
+    if (c->getBrightness(layer,x & 15,y,z & 15)==brightness) return;
     c->setBrightness(layer, x & 15, y, z & 15, brightness);
-
-    // On modern Android/Adreno, the game-mode toggle can enqueue hundreds of
-    // lighting writes while the renderer is rebuilding chunks on the GL thread.
-    // Calling tileBrightnessChanged for every nibble write dirties render chunks
-    // re-entrantly and has produced use-after-free/corrupted-header crashes.
-    // Tile changes still dirty geometry through tileChanged/setTilesDirty; pure
-    // light updates are safe to leave for the normal rebuild cadence.
+    // The renderer queues/coalesces these notifications and drains them only
+    // before a rebuild pass. Dropping the notification left stale dark meshes.
+    for(LevelListener* listener:_listeners)listener->tileBrightnessChanged(x,y,z);
 }
 
 float Level::getBrightness(int x, int y, int z) {

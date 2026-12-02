@@ -19,6 +19,12 @@ static int tickNether(Level* level, bool enemies) {
     int total=level->countInstanceOfBaseType(MobTypes::BaseEnemy), added=0;
     const int cap=MobCategory::monster.getMaxInstancesPerLevel();
     if(total>=cap) return 0;
+    // Air candidates vastly outnumber valid floor candidates. The shared enemy
+    // cap alone lets Ghasts consume the entire mobile-world population budget.
+    int ghasts=0,activePlayers=0;
+    for(Player* p:level->players)if(p&&!p->removed)++activePlayers;
+    const int ghastCap=std::min(cap,std::max(2,activePlayers*2));
+    for(Entity* e:level->entities)if(!e->removed&&e->isAlive()&&e->getEntityTypeId()==MobTypes::Ghast)++ghasts;
     std::map<ChunkPos,bool> chunks;
     for(Player* p:level->players) {
         if(!p || p->removed) continue;
@@ -38,7 +44,8 @@ static int tickNether(Level* level, bool enemies) {
             Biome::MobSpawnerData selected=level->getRandomMobSpawnAt(MobCategory::monster,x,y,z);
             if(!selected.isValid()) continue;
             const int id=selected.mobClassId;
-            if(x<3 || z<3 || x>=253 || z>=253 || y<1 || y+5>=level->maxBuildHeight() || !level->hasChunksAtNow(x-3,y-1,z-3,x+3,y+5,z+3)) continue;
+            if(id==MobTypes::Ghast&&ghasts>=ghastCap)continue;
+            if(!level->inRange(x-3,y-1,z-3)||!level->inRange(x+3,y+5,z+3)||!level->hasChunksAtNow(x-3,y-1,z-3,x+3,y+5,z+3))continue;
             if(level->getMaterial(x,y,z)!=Material::air || (id!=MobTypes::Ghast && !level->isSolidBlockingTile(x,y-1,z))) continue;
             if(level->getNearestPlayer(x+0.5f,y,z+0.5f,24)) continue;
             bool inRange=false;
@@ -49,7 +56,7 @@ static int tickNether(Level* level, bool enemies) {
             if(!mob->canSpawn()) {delete mob;continue;}
             if(!level->addEntity(mob)) {delete mob;continue;}
             ++local;++total;++added;
-            if(id==MobTypes::Ghast) break;
+            if(id==MobTypes::Ghast){++ghasts;break;}
         }
     }
     return added;

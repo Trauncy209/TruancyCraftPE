@@ -6,6 +6,7 @@
 #include "../../../nbt/CompoundTag.h"
 #include "NetherTarget.h"
 #include <cmath>
+#include <algorithm>
 Ghast::Ghast(Level* l) : FlyingMob(l), floatDuration(0), targetId(0),retargetTime(0),charge(0),oldCharge(0),xTarget(0),yTarget(0),zTarget(0) {
     setSize(4,4);health=getMaxHealth();fireImmune=true;
     entityData.define(16, (SynchedEntityData::TypeChar)0);
@@ -19,9 +20,9 @@ void Ghast::tick() {
 bool Ghast::canReach(float tx,float ty,float tz,float distance) {
     if(distance<0.001f) return true;
     AABB box=bb;
-    for(int i=1;i<distance;++i) {
+    for(int i=0;i<int(std::ceil(distance));++i) {
         box.move((tx-x)/distance,(ty-y)/distance,(tz-z)/distance);
-        if(!level->getCubes(this,box).empty()) return false;
+        if(!level->getCubes(this,box).empty() || level->containsAnyLiquid(box)) return false;
     }
     return true;
 }
@@ -38,6 +39,14 @@ void Ghast::updateAi() {
         floatDuration=random.nextInt(5)+2;
         if(d>0.001f && canReach(xTarget,yTarget,zTarget,d)) {xd+=dx/d*0.1f;yd+=dy/d*0.1f;zd+=dz/d*0.1f;}
         else {xTarget=x;yTarget=y;zTarget=z;}
+    }
+    // Collision boxes deliberately omit liquids. Check the swept velocity too:
+    // residual momentum can otherwise carry a valid air route into lava.
+    AABB next=bb;next.move(xd,yd,zd);
+    if(level->containsAnyLiquid(bb)||level->containsAnyLiquid(next)){
+        xd=zd=0;yd=0.2f;
+        xTarget=x;yTarget=std::min(float(level->maxBuildHeight()-bbHeight),y+8);zTarget=z;
+        floatDuration=0;
     }
     Entity* target=level->getEntity(targetId);
     if(!target || target->removed || !target->isAlive() || retargetTime--<=0) {

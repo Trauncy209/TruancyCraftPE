@@ -19,7 +19,9 @@ public:
 	virtual void setTilesDirty(int x0, int y0, int z0, int x1, int y1, int z1) {}
 	virtual void tileChanged(int x, int y, int z) {}
 
-	virtual void tileBrightnessChanged(int x, int y, int z) { tileChanged(x, y, z); }
+    virtual void tileBrightnessChanged(int x, int y, int z) {}
+    // Lighting is not a block edit. Network listeners must not echo block
+    // packets for every changed light nibble; renderers opt in explicitly.
 	virtual void skyColorChanged() {}
 	virtual void allChanged() {}
 
