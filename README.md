@@ -11,13 +11,13 @@ We want to preserve what made early Pocket Edition special, fix what was broken,
 [![Download Latest Release](https://img.shields.io/badge/Download-Latest%20Release-2ea44f?style=for-the-badge)](https://github.com/Trauncy209/TruancyCraftPE/releases/latest)
 [![Join the Discord](https://img.shields.io/badge/Join%20the%20Discord-5865F2?style=for-the-badge)](https://discord.gg/zeuspvp)
 
-**v0.5.25.6 · Performance Update** — less wasted rendering work, with the same Pocket Edition feel. Includes the world-save, inventory, mob and native-server stability fixes from 0.5.25.5.
+**v0.5.26 · The Nether Update** — the Nether is in: portals, fortresses, Blaze, Ghast, Magma Cube and Pig Zombie, Nether brewing and resources, corrected Nether lighting, and a new ambient-light slider that works in every dimension. Includes the performance and stability work from 0.5.25.6.
 
 | Your device | Download |
 | :--- | :--- |
-| Android 64-bit — most newer phones | [64-bit APK](https://github.com/Trauncy209/TruancyCraftPE/releases/download/v0.5.25.6/TruancyCraftPE-0.5.25.6-Android-arm64-v8a.apk) |
-| Android 32-bit — older ARM phones | [32-bit APK](https://github.com/Trauncy209/TruancyCraftPE/releases/download/v0.5.25.6/TruancyCraftPE-0.5.25.6-Android-armeabi-v7a.apk) |
-| Linux x86_64 — desktop/laptop | [Linux archive](https://github.com/Trauncy209/TruancyCraftPE/releases/download/v0.5.25.6/TruancyCraftPE-0.5.25.6-Linux-x86_64.tar.gz) |
+| Android 64-bit — most newer phones | [64-bit APK](https://github.com/Trauncy209/TruancyCraftPE/releases/download/v0.5.26/TruancyCraftPE-0.5.26-Android-arm64-v8a.apk) |
+| Android 32-bit — older ARM phones | [32-bit APK](https://github.com/Trauncy209/TruancyCraftPE/releases/download/v0.5.26/TruancyCraftPE-0.5.26-Android-armeabi-v7a.apk) |
+| Linux x86_64 — desktop/laptop | [Linux archive](https://github.com/Trauncy209/TruancyCraftPE/releases/download/v0.5.26/TruancyCraftPE-0.5.26-Linux-x86_64.tar.gz) |
 
 On Linux, extract the full archive and run `launch.sh`. Keep `data` and `lib` beside the game. Android and Linux require **GLES3-capable graphics**.
 
@@ -39,7 +39,7 @@ The performance update measured roughly **33% more FPS at 854×480 and 45% at 10
 
 ## Native TCPE servers
 
-Our **[server software](https://github.com/Trauncy209/TruancyCraftPE-Server)** runs native TCPE survival. [Download the matching server](https://github.com/Trauncy209/TruancyCraftPE-Server/releases/tag/v0.5.25.6) for Linux x86_64, or use the Docker setup in the server repo.
+Our **[server software](https://github.com/Trauncy209/TruancyCraftPE-Server)** runs native TCPE survival. [Download the matching server](https://github.com/Trauncy209/TruancyCraftPE-Server/releases/tag/v0.5.26) for Linux x86_64, or use the Docker setup in the server repo.
 
 Come play **TCSMP** at **`45.41.206.239:25566`**, added as **Type: TCPE**. Native TruancyCraftPE survival with infinite Extreme Terrain and custom generation, hosted through Chicago. World administration is restricted to server operators; see the server repo for setup and alpha limitations.
 
@@ -137,7 +137,7 @@ bash tools/build-android-network.sh "$ABI"
   APP_ABI="$ABI" TCPE_GLES3=1 \
   NDK_MODULE_PATH="$PWD/project/lib_projects"
 python3 tools/build-android-apk.py --abi "$ABI" --gles3 \
-  --output "build/TruancyCraftPE-0.5.25.6-Android-$ABI-development.apk"
+  --output "build/TruancyCraftPE-0.5.26-Android-$ABI-development.apk"
 ```
 
 To build Android 32-bit, set `ABI=armeabi-v7a` and repeat the networking, NDK and packaging steps. Keep each ABI's networking library in `mobile-libs/<ABI>/`.
