@@ -10,6 +10,7 @@ const char* OptionStrings::Graphics_ViewBobbing        = "gfx_viewbobbing";
 const char* OptionStrings::Graphics_Anaglyph           = "gfx_anaglyph";
 const char* OptionStrings::Graphics_LimitFramerate     = "gfx_limitframerate";
 const char* OptionStrings::Graphics_AmbientOcclusion   = "gfx_ambientocclusion";
+const char* OptionStrings::Graphics_AmbientLight       = "gfx_ambientlight";
 const char* OptionStrings::Graphics_Vsync              = "gfx_vsync";
 const char* OptionStrings::Graphics_GUIScale           = "gfx_guiscale";
 

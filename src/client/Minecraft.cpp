@@ -40,6 +40,7 @@
 #include "../world/level/chunk/ChunkCache.h"
 #include "../world/level/GrassColor.h"
 #include "../world/level/FoliageColor.h"
+#include "../world/level/dimension/AmbientLight.h"
 #include "../world/level/tile/Tile.h"
 #include "../world/level/storage/LevelStorageSource.h"
 #include "../world/level/storage/LevelStorage.h"
@@ -2022,6 +2023,12 @@ void Minecraft::optionUpdated( const Options::Option* option, float value ) {
 		if (value < 1.0f) value = 1.0f;
 		if (value > 20.0f) value = 20.0f;
 		timer.timeScale = value;
+	}
+	if(option == &Options::Option::AMBIENT_LIGHT) {
+		AmbientLight::set(value);
+#ifndef STANDALONE_SERVER
+		if (levelRenderer != NULL) levelRenderer->allChanged();
+#endif
 	}
 #ifndef STANDALONE_SERVER
 	if(option == &Options::Option::PIXELS_PER_MILLIMETER) {

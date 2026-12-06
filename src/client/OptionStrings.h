@@ -13,6 +13,7 @@ public:
     static const char* Graphics_Anaglyph;
     static const char* Graphics_LimitFramerate;
     static const char* Graphics_AmbientOcclusion;
+    static const char* Graphics_AmbientLight;
     static const char* Graphics_GUIScale;
 	static const char* Graphics_Vsync;
     static const char* Controls_Sensitivity;

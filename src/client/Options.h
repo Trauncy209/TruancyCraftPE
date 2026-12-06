@@ -38,6 +38,7 @@ public:
 		static const Option DIFFICULTY;
 		static const Option GRAPHICS;
 		static const Option AMBIENT_OCCLUSION;
+		static const Option AMBIENT_LIGHT;
 		static const Option GUI_SCALE;
         
 		static const Option THIRD_PERSON;
@@ -128,6 +129,7 @@ public:
     bool vsync;
     bool fancyGraphics;
     bool ambientOcclusion;
+    float ambientLight;
 	bool useMouseForDigging;
 	bool isLeftHanded;
 	bool destroyVibration;
@@ -218,6 +220,8 @@ public:
             sensitivity = value;
 		} else if (item == &Option::FOV) {
 			fov = value;
+		} else if (item == &Option::AMBIENT_LIGHT) {
+			ambientLight = value;
 		} else if (item == &Option::PIXELS_PER_MILLIMETER) {
 			 pixelsPerMillimeter = value;
 		} else if (item == &Option::DEBUG_TICK_SPEED) {
@@ -281,6 +285,7 @@ public:
         if (item == &Option::SOUND) return sound;
         if (item == &Option::SENSITIVITY) return sensitivity;
 		if (item == &Option::FOV) return fov;
+		if (item == &Option::AMBIENT_LIGHT) return ambientLight;
 		if (item == &Option::PIXELS_PER_MILLIMETER) return pixelsPerMillimeter;
 		if (item == &Option::DEBUG_TICK_SPEED) return debugTickSpeed;
 		if (item == &Option::RENDER_DISTANCE) return viewDistance;

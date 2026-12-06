@@ -4,6 +4,7 @@
 #include "../platform/log.h"
 #include "../world/Difficulty.h"
 #include "../locale/I18n.h"
+#include "../world/level/dimension/AmbientLight.h"
 #include <algorithm>
 #include <cmath>
 #include <sstream>
@@ -76,6 +77,7 @@ void Options::initDefaultValues() {
 	vsync = true;
 	fancyGraphics = true;//false;
 	ambientOcclusion = false;
+	ambientLight = 0.5f;
 	if(minecraft->supportNonTouchScreen())
 		useTouchScreen = false;
 	else
@@ -206,7 +208,8 @@ const Options::Option
 	Options::Option::PIXELS_PER_MILLIMETER(21, "options.pixelspermilimeter", true, false),
 	Options::Option::VSYNC               (22, "options.vsync",             false, true),
 	Options::Option::DEBUG_TICK_SPEED    (23, "options.debugtickspeed",    true, false),
-	Options::Option::DEBUG_MENU          (24, "options.debugmenu",         false, true);
+	Options::Option::DEBUG_MENU          (24, "options.debugmenu",         false, true),
+	Options::Option::AMBIENT_LIGHT      (25, "options.ambientLight",      true, false);
 
 /* private */
 const float Options::SOUND_MIN_VALUE = 0.0f;
@@ -347,6 +350,9 @@ void Options::update()
 			readBool(value, ambientOcclusion);
 		if (key == OptionStrings::Graphics_Vsync)
 			readBool(value, vsync);
+		if (key == OptionStrings::Graphics_AmbientLight) {
+			if (readFloat(value, ambientLight)) AmbientLight::set(ambientLight);
+		}
 		if (key == OptionStrings::Graphics_GUIScale) {
 			int v;
 			if (readInt(value, v)) guiScale = v % 5;
@@ -454,6 +460,7 @@ void Options::save()
 	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_Anaglyph, anaglyph3d);
 	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_LimitFramerate, limitFramerate);
 	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_AmbientOcclusion, ambientOcclusion);
+	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_AmbientLight, ambientLight);
 	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_Vsync, vsync);
 	addOptionToSaveOutput(stringVec, OptionStrings::Graphics_GUIScale, guiScale);
 	addOptionToSaveOutput(stringVec, OptionStrings::Audio_Music, music);

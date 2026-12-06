@@ -4,6 +4,8 @@
 #include "tile/Tile.h"
 #include "Level.h"
 #include "dimension/NativeNetherBrightness.h"
+#include "dimension/AmbientLight.h"
+#include <algorithm>
 
 Region::Region(Level* level, int x1, int y1, int z1, int x2, int y2, int z2) {
     this->level = level;
@@ -83,7 +85,12 @@ bool Region::isEmptyTile( int x, int y, int z )
 float Region::getBrightness(int x, int y, int z) {
     if (level->isJavaServerLevel()) return level->getBrightness(x,y,z);
     const float ramp=level->dimension->brightnessRamp[getRawBrightness(x,y,z)];
-    return level->dimension->id==Dimension::NETHER?NativeNetherBrightness::display(ramp):ramp;
+    const float display=level->dimension->id==Dimension::NETHER?NativeNetherBrightness::display(ramp):ramp;
+    // Client ambient-light slider (Graphics). 0.5 = neutral (unchanged). Applied
+    // to terrain display in EVERY dimension (Overworld and Nether). Clamped to
+    // [0,1] so the low end darkens without negative-light artifacts and the high
+    // end saturates cleanly; gameplay/AI keep raw brightness, untouched.
+    return std::min(1.f, std::max(0.f, display + AmbientLight::adjust()));
 }
 
 int Region::getRawBrightness(int x, int y, int z) {
