@@ -18,6 +18,7 @@ NetherBridgeFeature::NetherBridgeFeature()
 	bridgeEnemies.push_back(Biome::MobSpawnerData(MobTypes::Blaze, 10, 2, 3));
 	bridgeEnemies.push_back(Biome::MobSpawnerData(MobTypes::PigZombie, 10, 4, 4));
 	bridgeEnemies.push_back(Biome::MobSpawnerData(MobTypes::LavaSlime, 3, 4, 4));
+	bridgeEnemies.push_back(Biome::MobSpawnerData(MobTypes::WitherSkeleton, 8, 4, 4));
 }
 
 NetherBridgeFeature::~NetherBridgeFeature()

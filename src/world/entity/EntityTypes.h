@@ -57,6 +57,7 @@ public:
 	static const int Blaze		= 37;
 	static const int LavaSlime	= 38;
 	static const int Ghast		= 39;
+	static const int WitherSkeleton = 40;
     static const int Slime = 55;
 };
 

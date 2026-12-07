@@ -16,7 +16,7 @@ We want to preserve what made early Pocket Edition special, fix what was broken,
 [![Issues](https://img.shields.io/github/issues/Trauncy209/TruancyCraftPE?style=for-the-badge)](https://github.com/Trauncy209/TruancyCraftPE/issues)
 [![Last Commit](https://img.shields.io/github/last-commit/Trauncy209/TruancyCraftPE?style=for-the-badge)](https://github.com/Trauncy209/TruancyCraftPE/commits/main)
 
-**v0.5.26 · The Nether Update** — the Nether is in: portals, fortresses, Blaze, Ghast, Magma Cube and Pig Zombie, Nether brewing and resources, corrected Nether lighting, and a new ambient-light slider that works in every dimension. Includes the performance and stability work from 0.5.25.6.
+**v0.5.26 · The Nether Update** — the Nether is in: portals, fortresses, Blaze, Ghast, Magma Cube, Wither Skeleton and Pig Zombie, Nether brewing and resources, corrected Nether lighting, and a new ambient-light slider that works in every dimension. Includes the performance and stability work from 0.5.25.6.
 
 | Your device | Download |
 | :--- | :--- |

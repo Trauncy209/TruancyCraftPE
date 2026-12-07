@@ -34,7 +34,10 @@ protected:
     void checkHurtTarget(Entity* target, float d);
     /*@Override*/
     void dropDeathLoot(/*bool wasKilledByPlayer, int playerBonusLevel*/);
-	virtual int getUseDuration();
+    virtual int getUseDuration();
+public:
+    // True for overworld skeletons (they burn in daylight); Nether undead override.
+    virtual bool burnsInSunlight();
 private:
 	ItemInstance bow;
 	int fireCheckTick;

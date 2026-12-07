@@ -126,11 +126,12 @@ void Biome::initBiomes() {
 	hell				= (new Biome())->setColor(0x351010)->clearMobs(true, true, false)->setName("Nether");
 	hell->topMaterial = (char) Tile::netherrack->id;
 	hell->material = (char) Tile::netherrack->id;
-	// Nether biome mob table — exact 4jcraft HellBiome reference:
-	//   Ghast 50, PigZombie 100, LavaSlime 1 (Blaze is fortress-only via getBridgeEnemies)
+	// Nether biome mob table — 4jcraft HellBiome reference, with the Magma Cube
+	// weight raised from 1 to 20 so they are actually encounterable in play:
+	//   Ghast 50, PigZombie 100, LavaSlime 20 (Blaze is fortress-only via getBridgeEnemies)
 	hell->getMobs(MobCategory::monster).push_back(MobSpawnerData(MobTypes::Ghast, 50, 4, 4));
 	hell->getMobs(MobCategory::monster).push_back(MobSpawnerData(MobTypes::PigZombie, 100, 4, 4));
-	hell->getMobs(MobCategory::monster).push_back(MobSpawnerData(MobTypes::LavaSlime, 1, 4, 4));
+	hell->getMobs(MobCategory::monster).push_back(MobSpawnerData(MobTypes::LavaSlime, 20, 4, 4));
 	
 	recalc();
 }
