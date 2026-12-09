@@ -282,6 +282,8 @@ LOCAL_SRC_FILES += ../../../src/world/level/dimension/HellDimension.cpp \
                    ../../../src/world/entity/monster/Ghast.cpp \
                    ../../../src/world/entity/monster/LavaSlime.cpp \
                    ../../../src/world/entity/monster/Slime.cpp \
+                   ../../../src/world/entity/monster/Wither.cpp \
+                   ../../../src/world/entity/monster/WitherSkeleton.cpp \
                    ../../../src/world/level/levelgen/HellRandomLevelSource.cpp \
                    ../../../src/world/level/levelgen/NetherBridgeFeature.cpp \
                    ../../../src/world/level/levelgen/NetherBridgePieces.cpp \
