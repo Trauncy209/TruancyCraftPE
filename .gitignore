@@ -220,3 +220,6 @@ __pycache__/
 
 # Recreated from data/ by the Android packager (existing tracked assets remain).
 project/android/assets/
+
+# Local build/test output dir
+build-test/

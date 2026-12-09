@@ -46,6 +46,7 @@ Level::Level(LevelStorage* levelStorage, const std::string& levelName, const Lev
 	_randValue(42184323),
 	_addend(1013904223),
 	_maxRecurse(0),
+	_instaTickCount(0),
 	_updateLights(true),
 	_pathFinder(NULL),
 	_spawnFriendlies(true),
@@ -1479,7 +1480,28 @@ void Level::addToTickNextTick(int x, int y, int z, int tileId, int tickDelay) {
         if (hasScheduledTickNeighborhood(*this,td.x,td.y,td.z,r)) {
             int id = getTile(td.x, td.y, td.z) & 0xff;
             if (id == td.tileId && id > 0 && id < Tile::NUM_BLOCK_TYPES && Tile::tiles[id]) {
-                Tile::tiles[id]->tick(this, td.x, td.y, td.z, &random);
+                // Re-entrancy guard: never insta-tick a cell that is already on
+                // the synchronous tick stack. Fire on netherrack reschedules its
+                // own cell every tick (infiniBurn), so without this the recursion
+                // is unbounded and overflows the stack during finite-Nether
+                // generation (Android SIGSEGV). The depth cap also bounds any
+                // multi-cell fire-spread chain.
+                bool onStack = false;
+                for (int i = 0; i < _instaTickCount; ++i) {
+                    if (_instaTickStack[i].x == x && _instaTickStack[i].y == y &&
+                        _instaTickStack[i].z == z && _instaTickStack[i].tileId == tileId) {
+                        onStack = true; break;
+                    }
+                }
+                if (!onStack && _instaTickCount < MAX_INSTA_TICK_DEPTH) {
+                    _instaTickStack[_instaTickCount].x = x;
+                    _instaTickStack[_instaTickCount].y = y;
+                    _instaTickStack[_instaTickCount].z = z;
+                    _instaTickStack[_instaTickCount].tileId = tileId;
+                    ++_instaTickCount;
+                    Tile::tiles[id]->tick(this, td.x, td.y, td.z, &random);
+                    --_instaTickCount;
+                }
             }
         }
         return;

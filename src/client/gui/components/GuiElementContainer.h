@@ -20,6 +20,10 @@ public:
 
 	virtual void mouseReleased( Minecraft* minecraft, int x, int y, int buttonNum );
 
+	// Read-only access so sibling/derived widgets (e.g. OptionsPane's
+	// drag-vs-widget hit test) can walk the tree without friend declarations.
+	const std::vector<GuiElement*>& getChildren() const { return children; }
+
 protected:
 	std::vector<GuiElement*> children;
 };

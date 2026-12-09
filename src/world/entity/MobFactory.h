@@ -57,6 +57,9 @@ public:
 			case MobTypes::WitherSkeleton:
 				mob = new WitherSkeleton(level);
 				break;
+			case MobTypes::Wither:
+				mob = new Wither(level);
+				break;
 			default:
                 LOGE("Unknown mob type requested: %d\n", mobType);
                 break;

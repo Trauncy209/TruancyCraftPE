@@ -29,6 +29,7 @@ public:
 
 	virtual void mouseClicked(int x, int y, int buttonNum);
 	virtual void mouseReleased(int x, int y, int buttonNum);
+	virtual void mouseScrolled(int dy);
 	virtual void tick();
 
 private:

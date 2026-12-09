@@ -221,6 +221,27 @@ public:
 
 	static Item* camera;
 
+	// Wither boss materials (0.5.26.1)
+	static Item* witherSkeletonSkull;
+	static Item* netherStar;
+
+	// Spawn eggs (raw ids 151-164)
+	static Item* spawnEgg_chicken;
+	static Item* spawnEgg_cow;
+	static Item* spawnEgg_pig;
+	static Item* spawnEgg_sheep;
+	static Item* spawnEgg_zombie;
+	static Item* spawnEgg_creeper;
+	static Item* spawnEgg_skeleton;
+	static Item* spawnEgg_spider;
+	static Item* spawnEgg_pigZombie;
+	static Item* spawnEgg_blaze;
+	static Item* spawnEgg_lavaSlime;
+	static Item* spawnEgg_ghast;
+	static Item* spawnEgg_witherSkeleton;
+	static Item* spawnEgg_slime;
+	static Item* spawnEgg_wither;
+
 	static void initItems();
 	static void teardownItems();
 

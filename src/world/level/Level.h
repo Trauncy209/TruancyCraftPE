@@ -349,6 +349,15 @@ private:
 	bool _updateLights;
 
 	int  _maxRecurse;
+	// Re-entrancy guard for the instaTick synchronous re-tick path. A tile
+	// that reschedules its own cell inside tick() (fire on netherrack burns
+	// forever by design) would otherwise insta-tick the same cell unboundedly
+	// during finite-Nether generation and overflow the stack. The stack also
+	// blocks multi-cell ping-pong cycles and caps total insta-tick depth.
+	static const int MAX_INSTA_TICK_DEPTH = 128;
+	struct InstaTickCell { int x, y, z, tileId; };
+	InstaTickCell _instaTickStack[MAX_INSTA_TICK_DEPTH];
+	int _instaTickCount;
 	bool _isNew;
 	bool _nightMode;
 	PathFinder* _pathFinder;

@@ -1,13 +1,16 @@
 #include "OptionsPane.h"
 #include "OptionsGroup.h"
 #include "OptionsItem.h"
+#include "Button.h"
 #include "ImageButton.h"
 #include "Slider.h"
 #include "../../Minecraft.h"
 #include "../Gui.h"
+#include "../Screen.h"
+#include "../../../platform/input/Mouse.h"
 #include <algorithm>
 
-OptionsPane::OptionsPane() : scrollOffset(0), contentHeight(0) {
+OptionsPane::OptionsPane() : scrollOffset(0), contentHeight(0), dragging(false), dragY(0) {
 
 }
 
@@ -32,6 +35,10 @@ void OptionsPane::scrollPage(int direction){
     scrollOffset=std::max(0,std::min(scrollOffset+direction*std::max(20,height-20),std::max(0,contentHeight-height)));
     setupPositions();
 }
+void OptionsPane::scrollBy(int delta){
+    scrollOffset=std::max(0,std::min(scrollOffset+delta,std::max(0,contentHeight-height)));
+    setupPositions();
+}
 void OptionsPane::render(Minecraft* minecraft,int xm,int ym){
     GLint previous[4];glGetIntegerv(GL_SCISSOR_BOX,previous);
     const GLboolean enabled=glIsEnabled(GL_SCISSOR_TEST);
@@ -42,10 +49,52 @@ void OptionsPane::render(Minecraft* minecraft,int xm,int ym){
     if(!enabled)glDisable2(GL_SCISSOR_TEST);
 }
 void OptionsPane::mouseClicked(Minecraft* minecraft,int px,int py,int button){
-    if(px>=x&&px<x+width&&py>=y&&py<y+height)super::mouseClicked(minecraft,px,py,button);
+    if(px>=x&&px<x+width&&py>=y&&py<y+height){
+        // Start drag-scroll only when the press is NOT on an interactive widget
+        // (slider/button); those keep their own gestures. Containers are layout
+        // only, so a press on a label/empty area still starts a drag.
+        dragging = (button == MouseAction::ACTION_LEFT) && !isOverInteractive(px, py);
+        dragY = py;
+        super::mouseClicked(minecraft,px,py,button);
+    }
 }
 void OptionsPane::mouseReleased(Minecraft* minecraft,int px,int py,int button){
     super::mouseReleased(minecraft,px,py,button);
+    dragging = false;
+}
+void OptionsPane::tick(Minecraft* minecraft){
+    // Drag-to-scroll: desktop drag and Android touch both arrive as Mouse LEFT
+    // events, so Mouse::getY() tracks the pointer on both platforms. Convert to
+    // screen GUI space (same mapping Screen::mouseEvent uses) so the delta is
+    // consistent with the press position.
+    if(dragging && minecraft->screen != NULL){
+        int px = Mouse::getX();
+        int py = Mouse::getY();
+        minecraft->screen->toGUICoordinate(px, py);
+        int dy = py - dragY;
+        if(dy != 0){
+            scrollBy(-dy);
+            dragY = py;
+        }
+    }
+    super::tick(minecraft);
+}
+bool OptionsPane::isOverInteractive(int px, int py) const{
+    return isOverInteractiveDeep(children, px, py);
+}
+bool OptionsPane::isOverInteractiveDeep(const std::vector<GuiElement*>& elements, int px, int py) const{
+    for(auto* child : elements){
+        if(!child->visible) continue;
+        if(auto* container = dynamic_cast<GuiElementContainer*>(child)){
+            // OptionsGroup/OptionsItem are layout containers; recurse to find
+            // the actual widget rather than treating the whole row as a target.
+            if(isOverInteractiveDeep(container->getChildren(), px, py)) return true;
+        } else if(child->pointInside(px, py)){
+            // Leaf widget (Slider, OptionButton, ...): interactive.
+            return true;
+        }
+    }
+    return false;
 }
 
 OptionsGroup& OptionsPane::createOptionsGroup( std::string label ) {

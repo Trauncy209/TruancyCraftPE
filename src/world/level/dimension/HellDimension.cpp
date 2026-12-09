@@ -21,7 +21,11 @@ void HellDimension::init()
 	Biome::MobList& enemies=Biome::hell->getMobs(MobCategory::monster);
 	enemies.push_back(Biome::MobSpawnerData(MobTypes::Ghast,50,4,4));
 	enemies.push_back(Biome::MobSpawnerData(MobTypes::PigZombie,100,4,4));
-	enemies.push_back(Biome::MobSpawnerData(MobTypes::LavaSlime,1,4,4));
+	// 0.5.26.1 audit fix: this per-level init() runs AFTER Biome::initBiomes()
+	// and overwrites its mob list, so the encounterable Magma Cube weight (20)
+	// must be set here too — otherwise it silently reverts to 1 and Magma
+	// Cubes are effectively invisible in play. Keep in sync with Biome.cpp.
+	enemies.push_back(Biome::MobSpawnerData(MobTypes::LavaSlime,20,4,4));
 	biomeSource = new FixedBiomeSource(level, Biome::hell, 1.0f, 0.0f);
 	ultraWarm = true;
 	hasCeiling = true;

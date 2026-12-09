@@ -7,6 +7,7 @@
 #include "../../Minecraft.h"
 #include "../../../AppPlatform.h"
 #include "../../../platform/input/Keyboard.h"
+#include "../../../platform/input/Mouse.h"
 #include "../../../platform/input/ControllerActionKeys.h"
 #include "CreditsScreen.h"
 #include "JavaAccountScreen.h"
@@ -328,8 +329,33 @@ void OptionsScreen::mouseReleased(int x, int y, int buttonNum) {
 	super::mouseReleased(x, y, buttonNum);
 }
 
+void OptionsScreen::mouseScrolled(int dy) {
+	// Desktop mouse wheel replaces the < > arrows: dy>0 = wheel up.
+	if (dy == 0) return;
+	if (selectedCategory == 4) {
+		// Keyboard category: wheel pages through the key bindings.
+		int pages = (Options::KeyMappingCount + bindRows - 1) / bindRows;
+		int newPage = bindPage + (dy > 0 ? -1 : 1);
+		if (newPage < 0) newPage = 0;
+		if (newPage > pages - 1) newPage = pages - 1;
+		if (newPage != bindPage) {
+			bindPage = newPage;
+			captureBinding = -1;
+			updateBindButtons();
+		}
+		return;
+	}
+	if (currentOptionPane != NULL) {
+		int step = currentOptionPane->height / 6;
+		if (step < 24) step = 24;
+		currentOptionPane->scrollBy(-dy * step);
+	}
+}
+
 void OptionsScreen::tick() {
-	if (currentOptionPane != NULL) currentOptionPane->tick(minecraft);
+	if (currentOptionPane != NULL) {
+		currentOptionPane->tick(minecraft);
+	}
 	super::tick();
 }
 

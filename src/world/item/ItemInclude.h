@@ -34,5 +34,6 @@
 #include "NetherStalkSeedItem.h"
 #include "HangingEntityItem.h"
 #include "SignItem.h"
+#include "SpawnEggItem.h"
 
 #endif /*NET_MINECRAFT_WORLD_ITEM__ItemInclude_H__*/

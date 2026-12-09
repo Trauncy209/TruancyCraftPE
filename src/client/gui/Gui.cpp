@@ -28,6 +28,7 @@
 #include "../../world/item/ItemInstance.h"
 #include "../../platform/input/Mouse.h"
 #include "../../world/level/Level.h"
+#include "../../world/entity/Mob.h"
 #include "../../world/PosTranslator.h"
 #include "../../platform/time.h"
 #include <cmath>
@@ -127,6 +128,8 @@ void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
 		glEnable(GL_DEPTH_TEST);
 	}
 
+	renderNativeBossBars(screenWidth, screenHeight);
+
 	renderToolBar(a, ySlot, screenWidth);
  if(minecraft->javaSession){renderJavaExperience(screenWidth,ySlot);renderJavaActionBar(screenWidth,ySlot,a);renderJavaTitles(screenWidth,screenHeight,a);renderJavaBossBars(screenWidth,screenHeight);renderJavaScoreboard(screenWidth,screenHeight);}
 
@@ -143,6 +146,8 @@ void Gui::render(float a, bool mouseFree, int xMouse, int yMouse) {
 	if (minecraft->options.renderDebug)
 		renderDebugInfo();
 #endif
+
+	renderPortalOverlay(screenWidth, screenHeight);
 
     glDisable(GL_BLEND);
 	glEnable2(GL_ALPHA_TEST);
@@ -780,6 +785,65 @@ void Gui::renderSleepAnimation( const int screenWidth, const int screenHeight ) 
 
 	int color = (int) (220.0f * amount) << 24 | (0x101020);
 	fill(0, 0, screenWidth, screenHeight, color);
+}
+
+void Gui::renderNativeBossBars(int screenWidth, int screenHeight) {
+	if (!minecraft->font || screenWidth < 20) return;
+
+	// Nearest Wither boss within 100 blocks of the player
+	EntityList bosses;
+	float px = minecraft->player->x, py = minecraft->player->y, pz = minecraft->player->z;
+	minecraft->level->getEntitiesOfClass(MobTypes::Wither,
+		AABB(px - 100, py - 100, pz - 100, px + 100, py + 100, pz + 100), bosses);
+	if (bosses.empty()) return;
+
+	Mob* boss = (Mob*)bosses[0];
+	float healthPct = (float)boss->health / (float)boss->getMaxHealth();
+	if (healthPct < 0) healthPct = 0;
+	if (healthPct > 1) healthPct = 1;
+
+	// Vanilla-style: 182px wide, 5px tall, centered near top
+	const int barWidth = 182, barHeight = 5;
+	int barX = (screenWidth - barWidth) / 2;
+	int barY = 32;
+
+	// Boss name above bar
+	std::string name = I18n::get("entity.Wither.name");
+	if (!name.empty()) {
+		int tw = minecraft->font->width(name);
+		minecraft->font->drawShadow(name, (screenWidth - tw) * 0.5f, barY - 10, 0xffffffff);
+	}
+
+	// Background (dark) + foreground (white = wither bar color)
+	fill(barX, barY, barX + barWidth, barY + barHeight, 0xff303030);
+	int fillW = (int)(barWidth * healthPct);
+	if (fillW > 0)
+		fill(barX, barY, barX + fillW, barY + barHeight, 0xffffffff);
+}
+
+void Gui::renderPortalOverlay(int screenWidth, int screenHeight) {
+	float portalTime = minecraft->player->portalTime;
+	if (portalTime <= 0.01f) return;
+
+	minecraft->textures->loadAndBindTexture("environment/portal_overlay.png");
+	glEnable2(GL_BLEND);
+	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	Tesselator& t = Tesselator::instance;
+	t.beginOverride();
+	// White tint, alpha fades in with portalTime (ABGR: alpha in high byte)
+	int alpha = (int)(portalTime * 200.0f);
+	t.colorABGR((alpha << 24) | 0x00ffffff);
+
+	// Full-screen quad, UVs scroll with portalTime for swirl effect
+	float s = portalTime * 2.0f;
+	t.vertexUV(0, 0, blitOffset, s, s);
+	t.vertexUV(screenWidth, 0, blitOffset, s + 1.0f, s);
+	t.vertexUV(screenWidth, screenHeight, blitOffset, s + 1.0f, s + 1.0f);
+	t.vertexUV(0, screenHeight, blitOffset, s, s + 1.0f);
+
+	t.endOverrideAndDraw();
+	glDisable2(GL_BLEND);
 }
 
 void Gui::renderOnSelectItemNameText( const int screenWidth, Font* font, int ySlot ) {

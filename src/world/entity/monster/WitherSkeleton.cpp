@@ -47,4 +47,8 @@ void WitherSkeleton::dropDeathLoot() {
     for (int i = 0; i < count; i++) {
         spawnAtLocation(Item::bone->id, 1);
     }
+    // 2.5% chance to drop wither skeleton skull (vanilla rate).
+    if (random.nextInt(1000) < 25) {
+        spawnAtLocation(Item::witherSkeletonSkull->id, 1);
+    }
 }

@@ -12,4 +12,5 @@
 #include "Blaze.h"
 #include "Ghast.h"
 #include "WitherSkeleton.h"
+#include "Wither.h"
 #endif /*NET_MINECRAFT_WORLD_ENTITY_MONSTER__MonsterInclude_H__*/

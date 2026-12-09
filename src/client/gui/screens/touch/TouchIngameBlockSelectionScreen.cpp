@@ -480,6 +480,52 @@ void IngameBlockSelectionScreen::rebuildCreativeItems()
 		addCreativeItem(ItemInstance(Item::hoe_iron));
 		addCreativeItem(ItemInstance(Item::hoe_emerald));
 		addCreativeItem(ItemInstance(Item::hoe_gold));
+		// 0.5.26.1: Nether materials, brewing, buckets, misc + all spawn eggs
+		addCreativeItem(ItemInstance(Item::blazeRod));
+		addCreativeItem(ItemInstance(Item::blazePowder));
+		addCreativeItem(ItemInstance(Item::ghastTear));
+		addCreativeItem(ItemInstance(Item::magmaCream));
+		addCreativeItem(ItemInstance(Item::netherStalkSeeds));
+		addCreativeItem(ItemInstance(Item::goldNugget));
+		addCreativeItem(ItemInstance(Item::potion));
+		addCreativeItem(ItemInstance(Item::glassBottle));
+		addCreativeItem(ItemInstance(Item::brewingStand));
+		addCreativeItem(ItemInstance(Item::spiderEye));
+		addCreativeItem(ItemInstance(Item::fermentedSpiderEye));
+		addCreativeItem(ItemInstance(Item::bowl));
+		addCreativeItem(ItemInstance(Item::bucket_empty));
+		addCreativeItem(ItemInstance(Item::bucket_water));
+		addCreativeItem(ItemInstance(Item::bucket_lava));
+		addCreativeItem(ItemInstance(Item::milk));
+		addCreativeItem(ItemInstance(Item::slimeBall));
+		addCreativeItem(ItemInstance(Item::snowBall));
+		addCreativeItem(ItemInstance(Item::feather));
+		addCreativeItem(ItemInstance(Item::string));
+		addCreativeItem(ItemInstance(Item::sulphur));
+		addCreativeItem(ItemInstance(Item::yellowDust));
+		addCreativeItem(ItemInstance(Item::dye_powder));
+		addCreativeItem(ItemInstance(Item::stick));
+		addCreativeItem(ItemInstance(Item::rottenFlesh));
+		addCreativeItem(ItemInstance(Item::speckledMelon));
+		addCreativeItem(ItemInstance(Item::camera));
+		// Spawn eggs (0.5.26.1)
+		addCreativeItem(ItemInstance(Item::spawnEgg_chicken));
+		addCreativeItem(ItemInstance(Item::spawnEgg_cow));
+		addCreativeItem(ItemInstance(Item::spawnEgg_pig));
+		addCreativeItem(ItemInstance(Item::spawnEgg_sheep));
+		addCreativeItem(ItemInstance(Item::spawnEgg_zombie));
+		addCreativeItem(ItemInstance(Item::spawnEgg_creeper));
+		addCreativeItem(ItemInstance(Item::spawnEgg_skeleton));
+		addCreativeItem(ItemInstance(Item::spawnEgg_spider));
+		addCreativeItem(ItemInstance(Item::spawnEgg_pigZombie));
+		addCreativeItem(ItemInstance(Item::spawnEgg_blaze));
+		addCreativeItem(ItemInstance(Item::spawnEgg_lavaSlime));
+		addCreativeItem(ItemInstance(Item::spawnEgg_ghast));
+		addCreativeItem(ItemInstance(Item::spawnEgg_witherSkeleton));
+		addCreativeItem(ItemInstance(Item::spawnEgg_slime));
+		addCreativeItem(ItemInstance(Item::spawnEgg_wither));
+		addCreativeItem(ItemInstance(Item::witherSkeletonSkull));
+		addCreativeItem(ItemInstance(Item::netherStar));
 	} else if (creativeCategory == CATEGORY_FOOD) {
 		addCreativeItem(ItemInstance(Item::apple));
 		addCreativeItem(ItemInstance(Item::mushroomStew));
@@ -492,6 +538,8 @@ void IngameBlockSelectionScreen::rebuildCreativeItems()
 		addCreativeItem(ItemInstance(Item::chicken_cooked));
 		addCreativeItem(ItemInstance(Item::melon));
 		addCreativeItem(ItemInstance(Item::wheat));
+		addCreativeItem(ItemInstance(Item::carrots));
+		addCreativeItem(ItemInstance(Item::goldenCarrot));
 	} else if (creativeCategory == CATEGORY_ARMOR) {
 		addCreativeItem(ItemInstance(Item::helmet_cloth));
 		addCreativeItem(ItemInstance(Item::chestplate_cloth));

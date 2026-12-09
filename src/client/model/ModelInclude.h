@@ -13,5 +13,6 @@
 #include "SkeletonModel.h"
 
 #include "SignModel.h"
+#include "WitherModel.h"
 
 #endif /*NET_MINECRAFT_CLIENT_MODEL__ModelInclude_H__*/

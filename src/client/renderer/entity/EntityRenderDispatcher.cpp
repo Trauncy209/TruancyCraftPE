@@ -34,6 +34,8 @@
 #include "../../model/BlazeModel.h"
 #include "../../model/GhastModel.h"
 #include "../../model/SlimeModel.h"
+#include "../../model/WitherModel.h"
+#include "../../../world/entity/monster/Wither.h"
 
 
 /*static*/
@@ -66,6 +68,7 @@ EntityRenderDispatcher::EntityRenderDispatcher()
 	assign( ER_BLAZE_RENDERER,    new BlazeRenderer());
 	assign( ER_GHAST_RENDERER,    new GhastRenderer());
 	assign( ER_SLIME_RENDERER,    new SlimeRenderer());
+	assign( ER_WITHER_RENDERER,   new MobRenderer(new WitherModel(), 0.5f));
     _nativeTypeRenderers[int(MobTypes::PigZombie)] = new PigZombieRenderer();
     _nativeTypeRenderers[38] = new MagmaCubeRenderer();
     _nativeTypeRenderers[85] = new FireballRenderer();

@@ -128,6 +128,25 @@ Item* Item::slimeBall = NULL;
 //Item* Item::minecart_furnace = NULL;
 Item* Item::egg = NULL;
 Item* Item::compass = NULL;
+
+// Spawn eggs
+Item* Item::witherSkeletonSkull = NULL;
+Item* Item::netherStar = NULL;
+Item* Item::spawnEgg_chicken = NULL;
+Item* Item::spawnEgg_cow = NULL;
+Item* Item::spawnEgg_pig = NULL;
+Item* Item::spawnEgg_sheep = NULL;
+Item* Item::spawnEgg_zombie = NULL;
+Item* Item::spawnEgg_creeper = NULL;
+Item* Item::spawnEgg_skeleton = NULL;
+Item* Item::spawnEgg_spider = NULL;
+Item* Item::spawnEgg_pigZombie = NULL;
+Item* Item::spawnEgg_blaze = NULL;
+Item* Item::spawnEgg_lavaSlime = NULL;
+Item* Item::spawnEgg_ghast = NULL;
+Item* Item::spawnEgg_witherSkeleton = NULL;
+Item* Item::spawnEgg_slime = NULL;
+Item* Item::spawnEgg_wither = NULL;
 //Item* Item::fishingRod = NULL;
 Item* Item::clock = NULL;
 Item* Item::yellowDust = NULL;
@@ -324,6 +343,27 @@ void Item::initItems() {
 	//Item::record_01 = (new RecordingItem(2000, "13"))->setIcon(0, 15)->setCategory(ItemCategory::Decorations)->setDescriptionId("record");
 	//Item::record_02 = (new RecordingItem(2001, "cat"))->setIcon(1, 15)->setCategory(ItemCategory::Decorations)->setDescriptionId("record");
 	Item::camera = (new CameraItem(200))->setIcon(2, 15)->setCategory(ItemCategory::Decorations)->setDescriptionId("camera");
+
+	// Spawn eggs (raw ids 151-164). Icons written into items.png free cells.
+	Item::spawnEgg_chicken       = (new SpawnEggItem(151, MobTypes::Chicken))->setIcon(6,6)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggChicken");
+	Item::spawnEgg_cow           = (new SpawnEggItem(152, MobTypes::Cow))->setIcon(7,7)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggCow");
+	Item::spawnEgg_pig           = (new SpawnEggItem(153, MobTypes::Pig))->setIcon(8,7)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggPig");
+	Item::spawnEgg_sheep         = (new SpawnEggItem(154, MobTypes::Sheep))->setIcon(6,8)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggSheep");
+	Item::spawnEgg_zombie        = (new SpawnEggItem(155, MobTypes::Zombie))->setIcon(0,9)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggZombie");
+	Item::spawnEgg_creeper       = (new SpawnEggItem(156, MobTypes::Creeper))->setIcon(1,9)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggCreeper");
+	Item::spawnEgg_skeleton      = (new SpawnEggItem(157, MobTypes::Skeleton))->setIcon(2,9)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggSkeleton");
+	Item::spawnEgg_spider        = (new SpawnEggItem(158, MobTypes::Spider))->setIcon(3,9)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggSpider");
+	Item::spawnEgg_pigZombie     = (new SpawnEggItem(159, MobTypes::PigZombie))->setIcon(4,9)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggPigZombie");
+	Item::spawnEgg_blaze         = (new SpawnEggItem(160, MobTypes::Blaze))->setIcon(6,9)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggBlaze");
+	Item::spawnEgg_lavaSlime     = (new SpawnEggItem(161, MobTypes::LavaSlime))->setIcon(8,9)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggLavaSlime");
+	Item::spawnEgg_ghast         = (new SpawnEggItem(162, MobTypes::Ghast))->setIcon(0,10)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggGhast");
+	Item::spawnEgg_witherSkeleton= (new SpawnEggItem(163, MobTypes::WitherSkeleton))->setIcon(1,10)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggWitherSkeleton");
+	Item::spawnEgg_slime         = (new SpawnEggItem(164, MobTypes::Slime))->setIcon(2,10)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggSlime");
+	Item::spawnEgg_wither        = (new SpawnEggItem(165, MobTypes::Wither))->setIcon(3,10)->setCategory(ItemCategory::Decorations)->setDescriptionId("spawnEggWither");
+
+	// Wither boss materials (0.5.26.1)
+	Item::witherSkeletonSkull = (new Item(166))->setIcon(4,10)->setCategory(ItemCategory::Decorations)->setDescriptionId("witherSkeletonSkull");
+	Item::netherStar = (new Item(167))->setIcon(0,11)->setCategory(ItemCategory::Decorations)->setDescriptionId("netherStar");
 
 	for (int i = 256; i < MAX_ITEMS; ++i) {
 		if (items[i] && items[i]->category == -1)

@@ -28,10 +28,19 @@ public:
     void render(Minecraft*, int, int);
     void mouseClicked(Minecraft*, int, int, int);
     void mouseReleased(Minecraft*, int, int, int);
+    void tick(Minecraft*);
     void scrollPage(int direction);
+    void scrollBy(int delta);
     bool canScroll(int direction) const;
 private:
     int scrollOffset, contentHeight;
+    // Drag-to-scroll state (desktop drag and Android touch both arrive as
+    // Mouse LEFT-button events; sliders/buttons are excluded so their own
+    // gestures keep working).
+    bool dragging;
+    int dragY;
+    bool isOverInteractive(int px, int py) const;
+    bool isOverInteractiveDeep(const std::vector<GuiElement*>& elements, int px, int py) const;
 };
 
 #endif /*ITEMPANE_H__*/
