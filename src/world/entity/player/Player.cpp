@@ -281,6 +281,21 @@ void Player::tick() {
 	//	if (containerMenu != NULL && !containerMenu->stillValid(this)) {
 	//		closeContainer();
 	//	}
+	} else if (!level->isJavaServerLevel()) {
+		// Client-side preview: recompute portal contact each tick (the tile
+		// callback only latches isInsidePortal true, never false), ramp
+		// portalTime so Gui::renderPortalOverlay draws the swirl. The server
+		// owns the actual dimension switch.
+		bool contact = false;
+		if (health > 0) {
+			for (int px=Mth::floor(bb.x0+.001f);px<=Mth::floor(bb.x1-.001f);++px)
+			for (int pz=Mth::floor(bb.z0+.001f);pz<=Mth::floor(bb.z1-.001f);++pz)
+			for (int py=Mth::floor(bb.y0+.001f);py<=Mth::floor(bb.y1-.001f);++py)
+				if (level->getTile(px,py,pz)==Tile::portalTile->id) contact=true;
+		}
+		isInsidePortal = contact;
+		if (contact) portalTime = std::min(1.f, portalTime + 1.f/80.f);
+		else portalTime = std::max(0.f, portalTime - 1.f/20.f);
 	}
 }
 

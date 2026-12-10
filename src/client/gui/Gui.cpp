@@ -826,6 +826,10 @@ void Gui::renderPortalOverlay(int screenWidth, int screenHeight) {
 	if (portalTime <= 0.01f) return;
 
 	minecraft->textures->loadAndBindTexture("environment/portal_overlay.png");
+	// Same state dance as renderSleepAnimation: the quad sits at blitOffset
+	// (-90) and must not be depth-/alpha-tested against the world behind it.
+	glDisable2(GL_DEPTH_TEST);
+	glDisable2(GL_ALPHA_TEST);
 	glEnable2(GL_BLEND);
 	glBlendFunc2(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -844,6 +848,8 @@ void Gui::renderPortalOverlay(int screenWidth, int screenHeight) {
 
 	t.endOverrideAndDraw();
 	glDisable2(GL_BLEND);
+	glEnable2(GL_ALPHA_TEST);
+	glEnable2(GL_DEPTH_TEST);
 }
 
 void Gui::renderOnSelectItemNameText( const int screenWidth, Font* font, int ySlot ) {

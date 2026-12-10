@@ -149,6 +149,11 @@ void Inventory::setupDefault() {
 		addItem(new ItemInstance(Tile::treeTrunk, 1, 2));
 		addItem(new ItemInstance(Tile::netherBrick));
 		addItem(new ItemInstance(Tile::netherrack));
+		// 0.5.26.1: the rest of the ported Nether blocks
+		addItem(new ItemInstance(Tile::hellSand));
+		addItem(new ItemInstance(Tile::netherFence));
+		addItem(new ItemInstance(Tile::netherStalk));
+		addItem(new ItemInstance(Tile::glowingObsidian));
 		addItem(new ItemInstance(Tile::stairs_stone));
 		addItem(new ItemInstance(Tile::stairs_wood));
 		Sel[6] = addItem(new ItemInstance(Tile::stairs_brick));

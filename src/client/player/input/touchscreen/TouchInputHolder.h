@@ -388,7 +388,9 @@ public:
                         // A short entity tap retains the native attack gesture.
                         if(queuedJava)continue; // collected above; wait for this tap's own pick result
                         const bool javaUse=_minecraft->javaSession && _minecraft->hitResult.type!=ENTITY;
-                        *bai = BuildActionIntention(BuildActionIntention::BAI_BUILD | (javaUse?BuildActionIntention::BAI_INTERACT:BuildActionIntention::BAI_ATTACK));
+                        // Native air taps must carry INTERACT too, or useItem()
+                        // never fires and spawn eggs / flint-and-steel do nothing.
+                        *bai = BuildActionIntention(BuildActionIntention::BAI_BUILD | BuildActionIntention::BAI_INTERACT | (javaUse?0:BuildActionIntention::BAI_ATTACK));
 						handled = true;
 					}
 				}

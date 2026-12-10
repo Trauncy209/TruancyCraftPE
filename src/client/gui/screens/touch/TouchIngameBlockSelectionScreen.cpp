@@ -424,6 +424,14 @@ void IngameBlockSelectionScreen::rebuildCreativeItems()
 		addCreativeItem(ItemInstance(Tile::quartzBlock, 1, QuartzBlockTile::TYPE_DEFAULT));
 		addCreativeItem(ItemInstance(Tile::quartzBlock, 1, QuartzBlockTile::TYPE_LINES));
 		addCreativeItem(ItemInstance(Tile::quartzBlock, 1, QuartzBlockTile::TYPE_CHISELED));
+		// 0.5.26.1: the rest of the ported Nether blocks
+		addCreativeItem(ItemInstance(Tile::netherQuartz));
+		addCreativeItem(ItemInstance(Tile::hellSand));
+		addCreativeItem(ItemInstance(Tile::netherFence));
+		addCreativeItem(ItemInstance(Tile::netherStalk));
+		addCreativeItem(ItemInstance(Tile::stairs_netherBricks));
+		addCreativeItem(ItemInstance(Tile::stairs_quartz));
+		addCreativeItem(ItemInstance(Tile::glowingObsidian));
 	} else if (creativeCategory == CATEGORY_ITEMS) {
 		addCreativeItem(ItemInstance(Item::flintAndSteel));
 		addCreativeItem(ItemInstance(Item::bow));
