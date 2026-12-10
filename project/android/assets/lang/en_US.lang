@@ -155,6 +155,7 @@ options.renderDistance.far=Far
 options.viewBobbing=View Bobbing
 options.ao=Smooth Lighting
 options.ambientLight=Ambient Light
+options.fireSpread=Fire Spread
 options.anaglyph=3D Anaglyph
 options.framerateLimit=Performance
 options.difficulty=Difficulty

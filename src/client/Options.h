@@ -39,6 +39,7 @@ public:
 		static const Option GRAPHICS;
 		static const Option AMBIENT_OCCLUSION;
 		static const Option AMBIENT_LIGHT;
+		static const Option FIRE_SPREAD;
 		static const Option GUI_SCALE;
         
 		static const Option THIRD_PERSON;
@@ -130,6 +131,7 @@ public:
     bool fancyGraphics;
     bool ambientOcclusion;
     float ambientLight;
+    bool fireSpread;
 	bool useMouseForDigging;
 	bool isLeftHanded;
 	bool destroyVibration;
@@ -254,6 +256,7 @@ public:
 		if (option == &Option::CLASSIC_CONTROLS) useClassicControls = !useClassicControls;
 		if (option == &Option::DESTROY_VIBRATION) destroyVibration = !destroyVibration;
 		if (option == &Option::DEBUG_MENU) renderDebug = !renderDebug;
+		if (option == &Option::FIRE_SPREAD) fireSpread = !fireSpread;
 		if (option == &Option::ANAGLYPH) {
             anaglyph3d = !anaglyph3d;
             //minecraft->textures.reloadAll();
@@ -327,6 +330,8 @@ public:
 			return destroyVibration;
 		if (item == &Option::DEBUG_MENU)
 			return renderDebug;
+		if (item == &Option::FIRE_SPREAD)
+			return fireSpread;
 		return false;
 	}
 

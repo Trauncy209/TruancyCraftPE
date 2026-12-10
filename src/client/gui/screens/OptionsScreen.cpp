@@ -266,7 +266,8 @@ void OptionsScreen::generateOptionScreens() {
 		.addOptionItem(&Options::Option::SERVER_VISIBLE, minecraft)
 		.addOptionItem(&Options::Option::THIRD_PERSON, minecraft)
 		.addOptionItem(&Options::Option::HIDE_GUI, minecraft)
-		.addOptionItem(&Options::Option::GUI_SCALE, minecraft);
+		.addOptionItem(&Options::Option::GUI_SCALE, minecraft)
+		.addOptionItem(&Options::Option::FIRE_SPREAD, minecraft);
 
 	optionPanes[1]->createOptionsGroup("options.group.controls")
 		.addOptionItem(&Options::Option::SENSITIVITY, minecraft)

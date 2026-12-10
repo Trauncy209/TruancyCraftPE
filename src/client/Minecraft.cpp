@@ -41,6 +41,7 @@
 #include "../world/level/GrassColor.h"
 #include "../world/level/FoliageColor.h"
 #include "../world/level/dimension/AmbientLight.h"
+#include "../world/level/dimension/FireSpread.h"
 #include "../world/level/tile/Tile.h"
 #include "../world/level/storage/LevelStorageSource.h"
 #include "../world/level/storage/LevelStorage.h"
@@ -2003,6 +2004,7 @@ ICreator* Minecraft::getCreator()
 }
 
 void Minecraft::optionUpdated( const Options::Option* option, bool value ) {
+	if (option == &Options::Option::FIRE_SPREAD) FireSpread::set(value);
 	if(netCallback != NULL && option == &Options::Option::SERVER_VISIBLE) {
 		ServerSideNetworkHandler* ss = (ServerSideNetworkHandler*) netCallback;
 		ss->allowIncomingConnections(value);

@@ -5,6 +5,7 @@
 #include "../world/Difficulty.h"
 #include "../locale/I18n.h"
 #include "../world/level/dimension/AmbientLight.h"
+#include "../world/level/dimension/FireSpread.h"
 #include <algorithm>
 #include <cmath>
 #include <sstream>
@@ -78,6 +79,7 @@ void Options::initDefaultValues() {
 	fancyGraphics = true;//false;
 	ambientOcclusion = false;
 	ambientLight = 0.5f;
+	fireSpread = true;
 	if(minecraft->supportNonTouchScreen())
 		useTouchScreen = false;
 	else
@@ -209,7 +211,8 @@ const Options::Option
 	Options::Option::VSYNC               (22, "options.vsync",             false, true),
 	Options::Option::DEBUG_TICK_SPEED    (23, "options.debugtickspeed",    true, false),
 	Options::Option::DEBUG_MENU          (24, "options.debugmenu",         false, true),
-	Options::Option::AMBIENT_LIGHT      (25, "options.ambientLight",      true, false);
+	Options::Option::AMBIENT_LIGHT      (25, "options.ambientLight",      true, false),
+	Options::Option::FIRE_SPREAD        (26, "options.fireSpread",        false, true);
 
 /* private */
 const float Options::SOUND_MIN_VALUE = 0.0f;
@@ -368,6 +371,10 @@ void Options::update()
 			readBool(value, hideGui);
 		if (key == OptionStrings::Game_DebugMenu)
 			readBool(value, renderDebug);
+		if (key == OptionStrings::Game_FireSpread) {
+			readBool(value, fireSpread);
+			FireSpread::set(fireSpread);
+		}
 		if (key == OptionStrings::Game_DebugTickSpeed) {
 			if (readFloat(value, debugTickSpeed)) {
 				if (debugTickSpeed < DEBUG_TICK_SPEED_MIN_VALUE) debugTickSpeed = DEBUG_TICK_SPEED_MIN_VALUE;
@@ -443,6 +450,7 @@ void Options::save()
 	addOptionToSaveOutput(stringVec, OptionStrings::Game_HideGui, hideGui);
 	addOptionToSaveOutput(stringVec, OptionStrings::Game_DebugMenu, renderDebug);
 	addOptionToSaveOutput(stringVec, OptionStrings::Game_DebugTickSpeed, debugTickSpeed);
+	addOptionToSaveOutput(stringVec, OptionStrings::Game_FireSpread, fireSpread);
 
 	// Input
 	addOptionToSaveOutput(stringVec, OptionStrings::Controls_InvertMouse, invertYMouse);

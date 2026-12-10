@@ -7,6 +7,7 @@
 #include "../material/Material.h"
 #include "../Level.h"
 #include "../WeatherEcology.h"
+#include "../dimension/FireSpread.h"
 
 #include "Tile.h"
 #include "PortalTile.h"
@@ -39,6 +40,9 @@ public:
         setFlammable(Tile::bookshelf->id, FLAME_EASY, BURN_MEDIUM);
         setFlammable(Tile::tnt->id, FLAME_MEDIUM, BURN_INSTANT);
         setFlammable(Tile::cloth->id, FLAME_EASY, BURN_EASY);
+        setFlammable(Tile::fence->id, FLAME_HARD, BURN_MEDIUM);
+        setFlammable(Tile::stairs_wood->id, FLAME_HARD, BURN_MEDIUM);
+        setFlammable(Tile::tallgrass->id, FLAME_INSTANT, BURN_INSTANT);
 
         // Simulation already schedules its own ticks in onPlace. Do not also
         // random-tick fire; ambient particles/sounds run independently below.
@@ -111,14 +115,16 @@ public:
             }
         }
 
-        if (age % 2 == 0 && age > 2) {
-            checkBurn(level, x + 1, y, z, 300, random);
-            checkBurn(level, x - 1, y, z, 300, random);
-            checkBurn(level, x, y - 1, z, 250, random);
-            checkBurn(level, x, y + 1, z, 250, random);
-            checkBurn(level, x, y, z - 1, 300, random);
-            checkBurn(level, x, y, z + 1, 300, random);
+        // 4jcraft parity: checkBurnOut (age-gated ignition) on all 6 neighbors.
+        checkBurnOut(level, x + 1, y, z, 300, random, age);
+        checkBurnOut(level, x - 1, y, z, 300, random, age);
+        checkBurnOut(level, x, y - 1, z, 250, random, age);
+        checkBurnOut(level, x, y + 1, z, 250, random, age);
+        checkBurnOut(level, x, y, z - 1, 300, random, age);
+        checkBurnOut(level, x, y, z + 1, 300, random, age);
 
+        // 4jcraft parity: neighborhood spread gated by the FireSpreads toggle.
+        if (FireSpread::enabled()) {
             for (int xx = x - 1; xx <= x + 1; xx++) {
                 for (int zz = z - 1; zz <= z + 1; zz++) {
                     for (int yy = y - 1; yy <= y + 4; yy++) {
@@ -129,21 +135,22 @@ public:
                             rate += ((yy - (y + 1)) * 100);
                         }
 
-                        int odds = getFireOdds(level, xx, yy, zz);
-                        if (odds > 0 && random->nextInt(rate) <= odds) {
-                            level->setTile(xx, yy, zz, this->id);
+                        int fodds = getFireOdds(level, xx, yy, zz);
+                        if (fodds > 0) {
+                            // 4jcraft age-based odds: older fire spreads slower.
+                            int odds = (fodds + 40) / (age + 30);
+                            if (odds > 0 && random->nextInt(rate) <= odds) {
+                                // Don't spread into rain-exposed cells.
+                                if (!WeatherEcology::exposedToRain(*level, xx, yy, zz)) {
+                                    int tAge = age + random->nextInt(5) / 4;
+                                    if (tAge > 15) tAge = 15;
+                                    level->setTileAndData(xx, yy, zz, this->id, tAge);
+                                }
+                            }
                         }
                     }
                 }
             }
-        }
-        if (age == 15) {
-            checkBurn(level, x + 1, y, z, 1, random);
-            checkBurn(level, x - 1, y, z, 1, random);
-            checkBurn(level, x, y - 1, z, 1, random);
-            checkBurn(level, x, y + 1, z, 1, random);
-            checkBurn(level, x, y, z - 1, 1, random);
-            checkBurn(level, x, y, z + 1, 1, random);
         }
     }
 
@@ -275,14 +282,18 @@ private:
         burnOdds[id] = burn;
     }
 
-    void checkBurn(Level* level, int x, int y, int z, int chance, Random* random) {
-		int tile = level->getTile(x, y, z) & 0xff;
-		if (tile <= 0 || tile >= Tile::NUM_BLOCK_TYPES) return;
-		int odds = burnOdds[tile];
+    // 4jcraft parity: age-gated ignition. Burning blocks have a 5/(age+10)
+    // chance to catch fire (vs. being consumed) when FireSpreads is enabled.
+    void checkBurnOut(Level* level, int x, int y, int z, int chance, Random* random, int age) {
+        int tile = level->getTile(x, y, z) & 0xff;
+        if (tile <= 0 || tile >= Tile::NUM_BLOCK_TYPES) return;
+        int odds = burnOdds[tile];
         if (random->nextInt(chance) < odds) {
             bool wasTnt = tile == Tile::tnt->id;
-            if (random->nextInt(2) == 0) {
-                level->setTile(x, y, z, this->id);
+            if (random->nextInt(age + 10) < 5 && !WeatherEcology::exposedToRain(*level, x, y, z) && FireSpread::enabled()) {
+                int tAge = age + random->nextInt(5) / 4;
+                if (tAge > 15) tAge = 15;
+                level->setTileAndData(x, y, z, this->id, tAge);
             } else {
                 level->setTile(x, y, z, 0);
             }
