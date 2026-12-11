@@ -1,6 +1,6 @@
 # Download verification
 
-Current stable: **0.5.25.6**. Download checksums and signatures are attached to the [release](https://github.com/Trauncy209/TruancyCraftPE/releases/tag/v0.5.25.6). [Build verification](release-0.5.25.6.json) and [performance checks](../docs/PERFORMANCE-2026-11-19.md) describe this update. No new VirusTotal scans were performed for 0.5.25.6.
+Current prerelease: **0.5.26.2** (Fire Spread Update). Download checksums (`SHA256SUMS.txt`) and detached CMS signatures (`.p7s`) are attached to the [release](https://github.com/Trauncy209/TruancyCraftPE/releases/tag/v0.5.26.2), signed with the Truancy209 release certificate. No new VirusTotal scans were performed for 0.5.26.2.
 
 ## Historical 0.5.23 checks
 
