@@ -505,6 +505,13 @@ void GameRenderer::moveCameraToPlayer(float a) {
 	//printf("rot: %f %f\n", cameraRollO, cameraRoll);
     glRotatef2(cameraRollO + (cameraRoll - cameraRollO) * a, 0, 0, 1);
 
+    // Confusion (nausea) camera sway (4jcraft GameRenderer.cpp:692)
+    float confusionSway = mc->player->potionEffects.getConfusionSway();
+    if (confusionSway > 0.0f) {
+        float sway = Mth::sin((_tick + a) * 0.3f) * confusionSway;
+        glRotatef2(sway, 0, 0, 1);
+    }
+
 	//LOGI("player. alive, removed: %d, %d\n", player->isAlive(), player->removed);
 	if(player->isPlayer() && ((Player*)player)->isSleeping()) {
 		heightOffset += 1.0;

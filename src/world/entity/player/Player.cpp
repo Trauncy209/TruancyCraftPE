@@ -295,6 +295,10 @@ void Player::tick() {
 		}
 		isInsidePortal = contact;
 		if (contact) portalTime = std::min(1.f, portalTime + 1.f/80.f);
+            // Apply confusion (nausea) effect while in portal (vanilla behavior)
+            if (portalTime > 0.1f && potionEffects.amplifier(9) < 0) {
+                potionEffects.add(this, NativePotionEffect(9, 100, 0)); // 5 seconds, amp 0
+            }
 		else portalTime = std::max(0.f, portalTime - 1.f/20.f);
 	}
 }

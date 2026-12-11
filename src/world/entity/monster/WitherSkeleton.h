@@ -8,7 +8,7 @@ class Entity;
 
 // Nether fortress undead. Subclasses Skeleton so the undead potion-effect
 // inversion in NativePotionEffects (dynamic_cast<Skeleton*>) applies, but
-// fights in melee instead of firing arrows and does not burn in daylight.
+// fights in melee with a stone sword instead of firing arrows and does not burn in daylight.
 class WitherSkeleton : public Skeleton
 {
     typedef Skeleton super;
@@ -19,6 +19,8 @@ public:
     virtual int getEntityTypeId() const override;
     // Nether undead do not ignite in daylight.
     bool burnsInSunlight() override { return false; }
+    // Wields a stone sword (vanilla behavior)
+    ItemInstance* getCarriedItem() override;
 
 protected:
     const char* getAmbientSound() override;
@@ -27,6 +29,9 @@ protected:
 
     void checkHurtTarget(Entity* target, float distance) override;
     void dropDeathLoot() override;
+
+private:
+    ItemInstance sword;
 };
 
 #endif

@@ -2,9 +2,11 @@
 #include "../../item/Item.h"
 #include "../../level/Level.h"
 #include "../../../util/Mth.h"
+#include "../../item/alchemy/NativePotionEffects.h"
 
 WitherSkeleton::WitherSkeleton(Level* level)
-: super(level)
+: super(level),
+  sword(Item::sword_stone, 1)
 {
     health = getMaxHealth();
     entityRendererId = ER_SKELETON_RENDERER;
@@ -15,6 +17,10 @@ WitherSkeleton::WitherSkeleton(Level* level)
 
 int WitherSkeleton::getEntityTypeId() const {
     return MobTypes::WitherSkeleton;
+}
+
+ItemInstance* WitherSkeleton::getCarriedItem() {
+    return &sword;
 }
 
 const char* WitherSkeleton::getAmbientSound() {
@@ -30,10 +36,16 @@ std::string WitherSkeleton::getDeathSound() {
 }
 
 // Melee only: Wither Skeletons never draw a bow. Mirrors Monster::checkHurtTarget.
+// Applies Wither effect (id 19) for 200 ticks (10 seconds) on hit (vanilla behavior).
 void WitherSkeleton::checkHurtTarget(Entity* target, float distance) {
     if (attackTime <= 0 && distance < 2.0f && target->bb.y1 > bb.y0 && target->bb.y0 < bb.y1) {
         attackTime = getAttackTime();
         doHurtTarget(target);
+        // Apply Wither effect (id 19, duration 200 ticks = 10s, amplifier 0)
+        if (target->isMob()) {
+            Mob* mob = (Mob*)target;
+            mob->potionEffects.add(mob, NativePotionEffect(19, 200, 0));
+        }
     }
 }
 

@@ -80,3 +80,14 @@ void NativePotionEffects::load(CompoundTag* tag) {
         if(!exists)active.push_back(NativePotionEffect(id,duration,amp));
     }
 }
+
+// Confusion (nausea) effect: id 9, camera sway
+// 4jcraft GameRenderer.cpp:692 applies camera rotation when player has confusion
+float NativePotionEffects::getConfusionSway() const {
+    if (has(9)) {
+        int amp = amplifier(9);
+        // Sway intensity increases with amplifier
+        return 0.5f + 0.3f * amp;
+    }
+    return 0.0f;
+}
