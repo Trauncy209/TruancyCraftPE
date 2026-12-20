@@ -52,6 +52,7 @@ std::vector<NativePotionEffect> PotionBrewing::effects(int brew) {
     case 4:id=19;amplify=true;modifier=.25;break;
     case 5:id=6;amplify=true;break;
     case 6:id=16;break;
+    case 7:id=9;modifier=.25;break; // confusion/nausea, 4jcraft durationModifier .25
     case 8:id=18;modifier=.5;break;
     case 9:id=5;amplify=true;break;
     case 10:id=2;modifier=.5;break;

@@ -12,7 +12,6 @@ public:
     int amplifier(int id) const;
     bool has(int id) const {return amplifier(id)>=0;}
     float movementMultiplier() const;
-    float getConfusionSway() const;
     int modifyAttackDamage(int base) const;
     void clear() {active.clear();}
     void save(CompoundTag*) const;

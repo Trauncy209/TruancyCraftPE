@@ -505,11 +505,17 @@ void GameRenderer::moveCameraToPlayer(float a) {
 	//printf("rot: %f %f\n", cameraRollO, cameraRoll);
     glRotatef2(cameraRollO + (cameraRoll - cameraRollO) * a, 0, 0, 1);
 
-    // Confusion (nausea) camera sway (4jcraft GameRenderer.cpp:692)
-    float confusionSway = mc->player->potionEffects.getConfusionSway();
-    if (confusionSway > 0.0f) {
-        float sway = Mth::sin((_tick + a) * 0.3f) * confusionSway;
-        glRotatef2(sway, 0, 0, 1);
+    // Portal camera distortion, ported from 4jcraft GameRenderer.cpp:688.
+    // Skew grows with portalTime; nauseated (confusion) players get a slower,
+    // stronger warp. This is what makes the nether portal screen swim.
+    float pt = mc->player->portalTime;
+    if (pt > 0) {
+        int multiplier = mc->player->potionEffects.has(9) ? 7 : 20;
+        float skew = 5 / (pt * pt + 5) - pt * 0.04f;
+        skew *= skew;
+        glRotatef2((_tick + a) * multiplier, 0, 1, 1);
+        glScalef2(1 / skew, 1, 1);
+        glRotatef2(-(_tick + a) * multiplier, 0, 1, 1);
     }
 
 	//LOGI("player. alive, removed: %d, %d\n", player->isAlive(), player->removed);

@@ -36,15 +36,15 @@ std::string WitherSkeleton::getDeathSound() {
 }
 
 // Melee only: Wither Skeletons never draw a bow. Mirrors Monster::checkHurtTarget.
-// Applies Wither effect (id 19) for 200 ticks (10 seconds) on hit (vanilla behavior).
+// Applies Wither effect (id 20) for 200 ticks (10 seconds) on hit (vanilla behavior).
 void WitherSkeleton::checkHurtTarget(Entity* target, float distance) {
     if (attackTime <= 0 && distance < 2.0f && target->bb.y1 > bb.y0 && target->bb.y0 < bb.y1) {
         attackTime = getAttackTime();
         doHurtTarget(target);
-        // Apply Wither effect (id 19, duration 200 ticks = 10s, amplifier 0)
+        // Apply Wither effect (id 20, duration 200 ticks = 10s, amplifier 0)
         if (target->isMob()) {
             Mob* mob = (Mob*)target;
-            mob->potionEffects.add(mob, NativePotionEffect(19, 200, 0));
+            mob->potionEffects.add(mob, NativePotionEffect(20, 200, 0));
         }
     }
 }

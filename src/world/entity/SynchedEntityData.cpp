@@ -5,7 +5,7 @@ std::string SynchedEntityData::encodeNativePotions(const NativePotionEffects& ef
     static const char hex[] = "0123456789abcdef";
     std::string state("1");
     const std::vector<NativePotionEffect>& entries = effects.entries();
-    for (int id=1; id<=19; ++id) for (size_t i=0; i<entries.size(); ++i) {
+    for (int id=1; id<=20; ++id) for (size_t i=0; i<entries.size(); ++i) {
         const NativePotionEffect& e=entries[i];
         if (e.id!=id || e.amplifier<0 || e.amplifier>4 || e.duration<=0 || e.duration>1200000) continue;
         unsigned value=(unsigned(id | (e.amplifier<<5))<<24) | unsigned(e.duration);
@@ -27,7 +27,7 @@ bool SynchedEntityData::decodeNativePotions(const std::string& state, std::vecto
             value=(value<<4) | (c<='9'?c-'0':c-'a'+10);
         }
         int id=(value>>24)&31, amp=value>>29, duration=value&0xffffff;
-        if (id<=last || id>19 || amp>4 || duration<=0 || duration>1200000) return false;
+        if (id<=last || id>20 || amp>4 || duration<=0 || duration>1200000) return false;
         decoded.push_back(NativePotionEffect(id,duration,amp)); last=id;
     }
     effects.swap(decoded); return true;

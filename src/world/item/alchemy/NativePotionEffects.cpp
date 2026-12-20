@@ -17,7 +17,7 @@ void magicHurt(Mob* target,int amount) {
 }
 }
 void NativePotionEffects::add(Mob* m,NativePotionEffect e,double scale) {
-    if(!m||!m->level||m->level->isClientSide||m->level->isJavaServerLevel()||e.id<=0||e.id>19||e.duration<=0||e.amplifier<0||e.amplifier>4)return;
+    if(!m||!m->level||m->level->isClientSide||m->level->isJavaServerLevel()||e.id<=0||e.id>20||e.duration<=0||e.amplifier<0||e.amplifier>4)return;
     // Reference undead inversion, including PigZombie (a Zombie subclass).
     bool undead=dynamic_cast<Zombie*>(m)||dynamic_cast<Skeleton*>(m);
     if(e.id==6||e.id==7) {
@@ -38,10 +38,12 @@ void NativePotionEffects::tick(Mob* m) {
     if(!m||!m->level||m->level->isClientSide||m->level->isJavaServerLevel())return;
     for(size_t i=0;i<active.size();) {
         NativePotionEffect& e=active[i];
-        int period=e.id==10?(50>>e.amplifier):e.id==19?(25>>e.amplifier):0;
-        if((e.id==10||e.id==19)&&(period<=0||e.duration%period==0)) {
+        int period=e.id==10?(50>>e.amplifier):e.id==19?(25>>e.amplifier):e.id==20?(40>>e.amplifier):0;
+        if((e.id==10||e.id==19||e.id==20)&&(period<=0||e.duration%period==0)) {
             if(e.id==10&&m->health<m->getMaxHealth())m->heal(1);
             if(e.id==19&&m->health>1)magicHurt(m,1);
+            // Wither (id 20): vanilla ticks 1 HP per 40>>amp, can kill, affects undead.
+            if(e.id==20)magicHurt(m,1);
         }
         if(--e.duration<=0)active.erase(active.begin()+i);else ++i;
     }
@@ -75,19 +77,8 @@ void NativePotionEffects::load(CompoundTag* tag) {
         CompoundTag* e=static_cast<CompoundTag*>(t);
         if(!e->contains("Id",Tag::TAG_Byte)||!e->contains("Amplifier",Tag::TAG_Byte)||!e->contains("Duration",Tag::TAG_Int))continue;
         int id=e->getByte("Id"),amp=e->getByte("Amplifier"),duration=e->getInt("Duration");
-        if(id<=0||id>19||amp<0||amp>4||duration<=0||duration>1200000)continue;
+        if(id<=0||id>20||amp<0||amp>4||duration<=0||duration>1200000)continue;
         bool exists=false;for(size_t j=0;j<active.size();++j)if(active[j].id==id)exists=true;
         if(!exists)active.push_back(NativePotionEffect(id,duration,amp));
     }
-}
-
-// Confusion (nausea) effect: id 9, camera sway
-// 4jcraft GameRenderer.cpp:692 applies camera rotation when player has confusion
-float NativePotionEffects::getConfusionSway() const {
-    if (has(9)) {
-        int amp = amplifier(9);
-        // Sway intensity increases with amplifier
-        return 0.5f + 0.3f * amp;
-    }
-    return 0.0f;
 }
