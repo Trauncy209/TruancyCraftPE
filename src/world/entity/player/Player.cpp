@@ -273,6 +273,9 @@ void Player::tick() {
             // PortalTile owns the first-contact trigger sound; do not emit a
             // second voice here or depend on a client LocalPlayer type.
             portalTime = std::min(1.f, portalTime + 1.f/80.f);
+            // Vanilla Bedrock: portals nauseate. 4jcraft keeps the screen
+            // swirling while confusion lingers (LocalPlayer.cpp:260).
+            potionEffects.add(this, NativePotionEffect(9, 100, 0));
             if (portalTime >= .9999f && Minecraft::instance) {
                 Minecraft::instance->requestDimension(this, level->dimension->id == -1 ? 0 : -1);
                 portalTime = 0;
@@ -295,6 +298,9 @@ void Player::tick() {
 		}
 		isInsidePortal = contact;
 		if (contact) portalTime = std::min(1.f, portalTime + 1.f/80.f);
+		// 4jcraft LocalPlayer.cpp:260: lingering confusion keeps the portal
+		// swirl alive after leaving the portal.
+		else if (potionEffects.has(9)) portalTime = std::min(1.f, portalTime + 1.f/150.f);
 		else portalTime = std::max(0.f, portalTime - 1.f/20.f);
 	}
 }

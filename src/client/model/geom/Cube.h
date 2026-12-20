@@ -22,6 +22,11 @@ private:
 	PolygonQuad polygons[6];
 	std::string id;
 	const float x0, y0, z0, x1, y1, z1;
+public:
+	// Public extent accessors for geometry verification (ModelPart exposes cubes publicly).
+	float minX() const { return x0; } float maxX() const { return x1; }
+	float minY() const { return y0; } float maxY() const { return y1; }
+	float minZ() const { return z0; } float maxZ() const { return z1; }
 
 	friend class ModelPart;
 };

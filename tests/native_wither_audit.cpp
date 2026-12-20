@@ -17,6 +17,9 @@
 #include "world/item/SpawnEggItem.h"
 #include "world/item/alchemy/NativePotionEffects.h"
 #include "world/item/alchemy/PotionBrewing.h"
+#include "client/renderer/gles.h"
+#include "client/model/WitherModel.h"
+#include "client/model/geom/Cube.h"
 #include "network/RakNetInstance.h"
 #include <cassert>
 #include <cstdio>
@@ -28,6 +31,13 @@ static Level* arena() {
     for(int cx=0;cx<8;cx++)for(int cz=0;cz<8;cz++)l->getChunk(cx,cz);
     for(int x=0;x<64;x++)for(int z=0;z<64;z++){for(int y=64;y<96;y++)l->setTileNoUpdate(x,y,z,0);l->setTileNoUpdate(x,63,z,1);}
     return l;
+}
+
+// Harness stub: gles.cpp (anGenBuffers) is not in the server object set and
+// --unresolved-symbols=ignore-all would resolve it to NULL, crashing
+// ModelPart::_init. Geometry checks only need construction, not GL state.
+void anGenBuffers(GLsizei n, GLuint* buffers) {
+    for(GLsizei i=0;i<n;++i)buffers[i]=(GLuint)(i+1);
 }
 
 int main(){
@@ -109,6 +119,35 @@ int main(){
         pass++;
     }
 
-    printf("\n%d/5 behavioral checks PASS (ad-hoc verification, not a suite run)\n",pass);
-    return pass==5?0:1;
+    // 6. WitherModel geometry: hangs from origin (y>=0), vanilla sizes, no
+    //    double-offset (all parts at origin). Derived from part->cubes->extents.
+    {
+        WitherModel m;
+        assert(m.body.x==0&&m.body.y==0&&m.body.z==0 && "body part at origin");
+        assert(m.head1.x==0&&m.head1.y==0&&m.head1.z==0 && "head1 part at origin");
+        assert(m.head2.x==0&&m.head2.y==0&&m.head2.z==0 && "head2 part at origin");
+        assert(m.head3.x==0&&m.head3.y==0&&m.head3.z==0 && "head3 part at origin");
+        int cubes=0; float minY=1e9f, maxY=-1e9f;
+        for(ModelPart* p : {&m.body,&m.head1,&m.head2,&m.head3})
+            for(Cube* c : p->cubes) {
+                ++cubes;
+                if(c->minY()<minY)minY=c->minY();
+                if(c->maxY()>maxY)maxY=c->maxY();
+            }
+        assert(cubes==9 && "9 cubes (bar+spine+3ribs+neck+3heads)");
+        assert(minY>=-0.01f && "model hangs from origin (no negative y)");
+        // Vanilla geo spans y[7.1,28]; TCPE hangs from origin (cf. GhastModel
+        // body y[0,16], tentacles y=15->~25). y_tcpe=28-vanilla_top => span
+        // y[0,20.9], lifted by MobRenderer's -24*ascale origin raise.
+        assert(maxY>19.0f && "model spans ~21 units tall (hangs from origin)");
+        // Center head 8^3, side heads 6^3 (vanilla sizes).
+        assert(m.head1.cubes.size()==1 && m.head2.cubes.size()==1 && m.head3.cubes.size()==1);
+        assert(m.head1.cubes[0]->maxX()-m.head1.cubes[0]->minX()==8 && "center head 8 wide");
+        assert(m.head2.cubes[0]->maxX()-m.head2.cubes[0]->minX()==6 && "side head 6 wide");
+        printf("PASS 6: WitherModel geometry y[%.1f,%.1f], 9 cubes, 8/6/6 heads\n",minY,maxY);
+        pass++;
+    }
+
+    printf("\n%d/6 behavioral checks PASS (ad-hoc verification, not a suite run)\n",pass);
+    return pass==6?0:1;
 }
