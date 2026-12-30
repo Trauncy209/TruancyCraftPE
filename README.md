@@ -1,5 +1,7 @@
 # TruancyCraftPE
 
+**I'll be taking some time away from this. I'm not sure the future of it. thank you all so much for the support, it genuinely meant the world.**
+
 TruancyCraftPE is a community restoration and expansion of **Minecraft: Pocket Edition 0.6.1 alpha**.
 
 This project is about keeping the soul of old MCPE while pushing it forward on modern devices.
